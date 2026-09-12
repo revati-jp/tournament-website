@@ -5,7 +5,9 @@
 - 名前:
   - `/community`: REVATI Community CUP
 - URL: https://tournament.revati.jp
-- リポジトリ: https://github.com/revati-jp/tournament-website
+- リポジトリ:
+  - 開発 (Private): https://github.com/revati-jp/tournament-website-dev
+  - ミラー (Public): https://github.com/revati-jp/tournament-website
 - 対応言語: 日本語のみ
 
 ## サイトマップ
