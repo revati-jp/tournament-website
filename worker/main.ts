@@ -1,10 +1,13 @@
 import {
+  getCurrentDateInJapan,
   getLatestTournament,
   getLatestTournamentByType,
+  getOngoingTournamentsByType,
   getPathToTournament,
+  isTournamentEnded,
   TOURNAMENTS,
 } from "@constants/tournaments";
-import type { TournamentType } from "@app-types";
+import type { Tournament, TournamentType } from "@app-types";
 
 const latest = getPathToTournament(getLatestTournament());
 
@@ -25,6 +28,73 @@ function redirect(location: string) {
 
 function isTournamentType(type: string): type is TournamentType {
   return TOURNAMENTS.some((t) => t.type === type);
+}
+
+function getTournamentFromPath(segments: string[]): Tournament | undefined {
+  const [type, slug] = segments;
+  if (type === undefined || slug === undefined) return undefined;
+
+  return TOURNAMENTS.find(
+    (tournament) => tournament.type === type && tournament.slug === slug,
+  );
+}
+
+function rewriteTournamentPage(
+  response: Response,
+  tournament: Tournament,
+): Response {
+  const currentDate = getCurrentDateInJapan();
+  const isEnded = isTournamentEnded(tournament, currentDate);
+  const ongoingTournamentKeys = new Set(
+    getOngoingTournamentsByType(tournament.type, currentDate).map(
+      ({ type, slug }) => `${type}/${slug}`,
+    ),
+  );
+
+  const rewriter = new HTMLRewriter()
+    .on("[data-tournament-announcement]", {
+      element(element) {
+        if (isEnded) {
+          element.removeAttribute("hidden");
+        } else {
+          element.setAttribute("hidden", "");
+        }
+      },
+    })
+    .on("[data-ongoing-tournaments]", {
+      element(element) {
+        if (0 < ongoingTournamentKeys.size) {
+          element.removeAttribute("hidden");
+        } else {
+          element.setAttribute("hidden", "");
+        }
+      },
+    })
+    .on("[data-ongoing-tournament-link]", {
+      element(element) {
+        const tournamentKey = element.getAttribute("data-tournament-key");
+
+        if (
+          tournamentKey !== null &&
+          ongoingTournamentKeys.has(tournamentKey)
+        ) {
+          element.removeAttribute("hidden");
+        } else {
+          element.setAttribute("hidden", "");
+        }
+      },
+    });
+
+  const headers = new Headers(response.headers);
+  headers.set("Cache-Control", "no-store");
+
+  return rewriter.transform(
+    new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    }),
+  );
 }
 
 export default {
@@ -53,7 +123,19 @@ export default {
       return redirect(`${url.pathname.slice(0, -1)}${url.search}`);
     }
 
-    // それ以外はAstroの静的ファイルを返す
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+    const tournament = getTournamentFromPath(segments);
+    const contentType = response.headers.get("Content-Type");
+
+    if (
+      tournament !== undefined &&
+      contentType !== null &&
+      contentType.includes("text/html")
+    ) {
+      return rewriteTournamentPage(response, tournament);
+    }
+
+    // 大会ページ以外はAstroの静的ファイルをそのまま返す
+    return response;
   },
 };
