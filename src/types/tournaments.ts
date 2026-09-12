@@ -2,7 +2,6 @@ export interface Tournament {
   label: string;
   slug: string;
   type: TournamentType;
-  description: string;
   startDate: string;
   endDate: string;
 }

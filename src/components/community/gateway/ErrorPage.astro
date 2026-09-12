@@ -13,6 +13,7 @@ const { statusCode, title, message } = Astro.props;
 
 <GatewayLayout
   title={`${statusCode} - ${title}`}
+  meta={{ description: "ページの表示中にエラーが発生しました。" }}
   seo={{ noindex: true, disableCanonical: true }}
 >
   <div class="error-page">

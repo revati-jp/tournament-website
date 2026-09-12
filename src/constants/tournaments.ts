@@ -6,7 +6,6 @@ export const TOURNAMENTS = [
     label: 'REVATI Community CUP "Gateway"',
     slug: "gateway",
     type: "community",
-    description: "gatewayのdescription",
     startDate: "2026-05-02",
     endDate: "2026-05-06",
   },

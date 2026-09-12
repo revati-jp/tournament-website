@@ -11,8 +11,8 @@ import keyVisual from "@assets/community/gateway/kv_full.webp";
 
 interface Props {
   title: string;
-  meta?: {
-    description?: string;
+  meta: {
+    description: string;
   };
   seo?: {
     noindex?: boolean;
@@ -43,17 +43,11 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
 
     <title>{fullTitle}</title>
     <meta name="title" content={title} />
-    <meta
-      name="description"
-      content={meta?.description ?? tournament.description}
-    />
+    <meta name="description" content={meta.description} />
     <meta name="copyright" content={COPYRIGHT} />
 
     <meta property="og:title" content={title} />
-    <meta
-      property="og:description"
-      content={meta?.description ?? tournament.description}
-    />
+    <meta property="og:description" content={meta.description} />
 
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
