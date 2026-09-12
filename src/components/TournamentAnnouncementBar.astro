@@ -1,0 +1,194 @@
+---
+import {
+  getCurrentDateInJapan,
+  getOngoingTournamentsByType,
+  getPathToTournament,
+  isTournamentEnded,
+  TOURNAMENTS,
+} from "@constants/tournaments";
+import type { Tournament } from "@app-types";
+
+interface Props {
+  tournament: Tournament;
+}
+
+const { tournament } = Astro.props;
+const currentDate = getCurrentDateInJapan();
+const isEnded = isTournamentEnded(tournament, currentDate);
+const ongoingTournamentKeys = new Set(
+  getOngoingTournamentsByType(tournament.type, currentDate).map(
+    ({ type, slug }) => `${type}/${slug}`,
+  ),
+);
+const candidates = TOURNAMENTS.filter(
+  (candidate) => candidate.type === tournament.type,
+);
+---
+
+<aside
+  class="announcement"
+  data-tournament-announcement
+  aria-label="大会に関するお知らせ"
+  hidden={!isEnded}
+>
+  <div class="content">
+    <span>この大会は終了しました。</span>
+    <span
+      class="ongoing-tournaments"
+      data-ongoing-tournaments
+      hidden={ongoingTournamentKeys.size === 0}
+    >
+      現在開催中の大会はこちら：
+      {
+        candidates.map((candidate) => {
+          const candidateKey = `${candidate.type}/${candidate.slug}`;
+
+          return (
+            <a
+              href={getPathToTournament(candidate)}
+              aria-label={`${candidate.label}のサイトへ移動`}
+              title={candidate.label}
+              data-ongoing-tournament-link
+              data-tournament-key={candidateKey}
+              hidden={!ongoingTournamentKeys.has(candidateKey)}
+            >
+              {candidate.label}
+            </a>
+          );
+        })
+      }
+    </span>
+  </div>
+  <button
+    class="close-button"
+    type="button"
+    aria-label="お知らせを閉じる"
+    hidden
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18"></path>
+    </svg>
+  </button>
+</aside>
+
+<script>
+  function initializeTournamentAnnouncement() {
+    const announcement = document.querySelector<HTMLElement>(
+      "[data-tournament-announcement]",
+    );
+
+    if (announcement === null || announcement.hidden) return;
+
+    const closeButton =
+      announcement.querySelector<HTMLButtonElement>(".close-button");
+
+    if (closeButton === null) return;
+
+    closeButton.hidden = false;
+    closeButton.onclick = () => {
+      announcement.hidden = true;
+    };
+  }
+
+  document.addEventListener(
+    "astro:page-load",
+    initializeTournamentAnnouncement,
+  );
+</script>
+
+<style lang="scss">
+  .announcement {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 36px;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 16px;
+    color: #fff;
+    background: #202020;
+
+    @media screen and (max-width: 480px) {
+      grid-template-columns: 32px minmax(0, 1fr) 32px;
+      gap: 4px;
+      padding-inline: 8px;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .content {
+    grid-column: 2;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 2px 8px;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .ongoing-tournaments {
+    min-width: 0;
+    max-width: 100%;
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 2px 8px;
+  }
+
+  .ongoing-tournaments[hidden],
+  [data-ongoing-tournament-link][hidden] {
+    display: none;
+  }
+
+  a {
+    color: inherit;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: nowrap;
+    font-size: clamp(10px, 3.2vw, 1em);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media screen and (max-width: 360px) {
+    a {
+      white-space: normal;
+    }
+  }
+
+  .close-button {
+    grid-column: 3;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    padding: 6px;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+
+    @media screen and (max-width: 480px) {
+      width: 32px;
+      height: 32px;
+      padding: 5px;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+  }
+</style>

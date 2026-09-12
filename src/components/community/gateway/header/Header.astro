@@ -258,16 +258,20 @@ const mobileSocialLinks = SOCIALS.map(({ label, href, size, iconImg }) => ({
 
 <style lang="scss">
   header {
-    position: fixed;
+    position: sticky;
     top: 0;
-    left: 0;
-    width: 100vw;
+    width: 100%;
     height: commGateway.$header-height;
     $filter: blur(16px);
     backdrop-filter: $filter;
     -webkit-backdrop-filter: $filter;
     background-color: rgba(commGateway.$color-background, 0.75);
     z-index: 255;
+
+    &:has(.hamburger-btn[aria-expanded="true"]) {
+      position: fixed;
+      inset: 0 0 auto;
+    }
   }
 
   .container {
