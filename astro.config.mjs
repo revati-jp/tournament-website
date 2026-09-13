@@ -2,6 +2,13 @@
 import { defineConfig, fontProviders } from "astro/config";
 
 import svelte from "@astrojs/svelte";
+import license from "rollup-plugin-license";
+
+const ALLOWED_LICENSES = ["MIT", "ISC"];
+
+
+/** @type {string[]} */
+const VERIFIED_UNLICENSED_PACKAGES = [];
 
 // https://astro.build/config
 export default defineConfig({
@@ -38,6 +45,26 @@ export default defineConfig({
         },
       },
     },
+    plugins: [
+      license({
+        thirdParty: {
+          allow: {
+            test: ({ name, license }) => {
+              if (license === undefined || license === null || license === "")
+                return (
+                  name !== null && VERIFIED_UNLICENSED_PACKAGES.includes(name)
+                );
+              return ALLOWED_LICENSES.some(
+                (allowed) => license === allowed || license === `(${allowed})`,
+              );
+            },
+            failOnUnlicensed: true,
+            failOnViolation: true,
+          },
+          output: () => {},
+        },
+      }),
+    ],
   },
 
   integrations: [svelte()],
