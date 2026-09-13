@@ -6,7 +6,6 @@ import license from "rollup-plugin-license";
 
 const ALLOWED_LICENSES = ["MIT", "ISC"];
 
-
 /** @type {string[]} */
 const VERIFIED_UNLICENSED_PACKAGES = [];
 
