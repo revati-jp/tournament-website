@@ -2,59 +2,26 @@
 import { Image } from "astro:assets";
 import MobileDrawer from "./MobileDrawer.svelte";
 import {
-  REVATI_TWITTER_URL,
-  REVATI_WEBSITE_URL,
-  REVATI_YOUTUBE_URL,
-} from "@utils";
+  GATEWAY_NAV_ITEMS,
+  GATEWAY_SOCIALS,
+} from "@constants/community/gateway/header";
 import { BREAKPOINT_HB } from "@utils/community/gateway";
 
-import twitterXIcon from "@assets/logos/x_logo_white.svg";
-import youtubeIcon from "@assets/logos/yt_icon_mono_dark.webp";
-import revatiIcon from "@assets/revati/icon_white.svg";
 import gatewayLogo from "@assets/community/gateway/Gateway-logo_white_680x448.webp";
 
-export const navItems = [
-  { label: "ABOUT", href: "/community/gateway#about" },
-  { label: "SCHEDULE", href: "/community/gateway#schedule" },
-  { label: "REGULATIONS", href: "/community/gateway#regulations" },
-  { label: "CAST", href: "/community/gateway#cast" },
-  { label: "TEAMS", href: "/community/gateway#teams" },
-  { label: "WATCH PARTY", href: "/community/gateway#watch-party" },
-  { label: "SPONSORS", href: "/community/gateway#sponsors" },
-];
-
-export const SOCIALS = [
-  {
-    label: "X.com",
-    href: REVATI_TWITTER_URL,
-    size: 28,
-    iconImg: twitterXIcon,
-  },
-  {
-    label: "YouTube",
-    href: REVATI_YOUTUBE_URL,
-    size: 34,
-    iconImg: youtubeIcon,
-  },
-  {
-    label: "REVATI",
-    href: REVATI_WEBSITE_URL,
-    size: 38,
-    iconImg: revatiIcon,
-  },
-];
-
 // Svelte コンポーネント `MobileDrawer` に渡すためのシリアライズ可能なソーシャルリンクデータ。
-const mobileSocialLinks = SOCIALS.map(({ label, href, size, iconImg }) => ({
-  label,
-  href,
-  size,
-  iconImg: {
-    path: iconImg.src,
-    width: iconImg.width,
-    height: iconImg.height,
-  },
-}));
+const mobileSocialLinks = GATEWAY_SOCIALS.map(
+  ({ label, href, size, iconImg }) => ({
+    label,
+    href,
+    size,
+    iconImg: {
+      path: iconImg.src,
+      width: iconImg.width,
+      height: iconImg.height,
+    },
+  }),
+);
 ---
 
 {
@@ -128,7 +95,7 @@ const mobileSocialLinks = SOCIALS.map(({ label, href, size, iconImg }) => ({
       <nav>
         <ul>
           {
-            navItems.map((item) => (
+            GATEWAY_NAV_ITEMS.map((item) => (
               <li>
                 {/* ↓ 整形によって予期せぬ空白文字が入るため */}
                 {/* prettier-ignore */}
@@ -143,7 +110,7 @@ const mobileSocialLinks = SOCIALS.map(({ label, href, size, iconImg }) => ({
       <nav>
         <ul>
           {
-            SOCIALS.map((item) => (
+            GATEWAY_SOCIALS.map((item) => (
               <li>
                 <a
                   href={item.href}
@@ -172,7 +139,7 @@ const mobileSocialLinks = SOCIALS.map(({ label, href, size, iconImg }) => ({
 }
 <MobileDrawer
   client:media={BREAKPOINT_HB}
-  navItems={navItems}
+  navItems={GATEWAY_NAV_ITEMS}
   socialLinks={mobileSocialLinks}
 />
 
@@ -258,16 +225,20 @@ const mobileSocialLinks = SOCIALS.map(({ label, href, size, iconImg }) => ({
 
 <style lang="scss">
   header {
-    position: fixed;
+    position: sticky;
     top: 0;
-    left: 0;
-    width: 100vw;
+    width: 100%;
     height: commGateway.$header-height;
     $filter: blur(16px);
-    backdrop-filter: $filter;
     -webkit-backdrop-filter: $filter;
+    backdrop-filter: $filter;
     background-color: rgba(commGateway.$color-background, 0.75);
     z-index: 255;
+
+    &:has(.hamburger-btn[aria-expanded="true"]) {
+      position: fixed;
+      inset: 0 0 auto;
+    }
   }
 
   .container {

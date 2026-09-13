@@ -3,6 +3,7 @@ import { Font } from "astro:assets";
 import BaseLayout from "../BaseLayout.astro";
 import Header from "@components/community/gateway/header/Header.astro";
 import Footer from "@components/community/gateway/footer/Footer.astro";
+import TournamentAnnouncementBar from "@components/TournamentAnnouncementBar.astro";
 import { WEBSITE_BASE_URL, COPYRIGHT } from "@utils";
 import { getTournament } from "@constants/tournaments";
 
@@ -10,8 +11,8 @@ import keyVisual from "@assets/community/gateway/kv_full.webp";
 
 interface Props {
   title: string;
-  meta?: {
-    description?: string;
+  meta: {
+    description: string;
   };
   seo?: {
     noindex?: boolean;
@@ -42,17 +43,11 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
 
     <title>{fullTitle}</title>
     <meta name="title" content={title} />
-    <meta
-      name="description"
-      content={meta?.description ?? tournament.description}
-    />
+    <meta name="description" content={meta.description} />
     <meta name="copyright" content={COPYRIGHT} />
 
     <meta property="og:title" content={title} />
-    <meta
-      property="og:description"
-      content={meta?.description ?? tournament.description}
-    />
+    <meta property="og:description" content={meta.description} />
 
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -79,6 +74,7 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
 
   <div class="gateway-container">
     <a href="#main-content" class="skip-link">コンテンツへ進む</a>
+    <TournamentAnnouncementBar {tournament} />
     <Header />
     <main id="main-content" transition:animate="fade">
       <div class="inner">
@@ -168,7 +164,6 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
     min-height: calc(100vh - commGateway.$header-height);
     // この背景色を body に指定すると、ヘッダーのバックドロップのぼかし効果が正常に動作しなくなる。
     background-color: commGateway.$color-background;
-    padding-top: commGateway.$header-height;
     // メインビジュアル等の 100vw ブレイクアウトによる横スクロールを防止
     overflow-x: clip;
 

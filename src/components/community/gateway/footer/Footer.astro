@@ -1,9 +1,9 @@
 ---
 import { Image } from "astro:assets";
 import {
-  navItems,
-  SOCIALS,
-} from "@components/community/gateway/header/Header.astro";
+  GATEWAY_NAV_ITEMS,
+  GATEWAY_SOCIALS,
+} from "@constants/community/gateway/header";
 import { COPYRIGHT } from "@utils";
 
 import revatiLogo from "@assets/revati/logo_full_white.webp";
@@ -20,7 +20,7 @@ import gatewayLogo from "@assets/community/gateway/Gateway-logo_white_680x448.we
       <nav>
         <ul>
           {
-            navItems.map((item) => (
+            GATEWAY_NAV_ITEMS.map((item) => (
               <li>
                 {/* ↓ 整形によって予期せぬ空白文字が入るため */}
                 {/* prettier-ignore */}
@@ -34,7 +34,7 @@ import gatewayLogo from "@assets/community/gateway/Gateway-logo_white_680x448.we
     <div class="mobile">
       <div class="socials">
         {
-          SOCIALS.map((item) => (
+          GATEWAY_SOCIALS.map((item) => (
             <a
               href={item.href}
               aria-label={item.label}
