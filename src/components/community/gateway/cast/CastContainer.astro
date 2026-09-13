@@ -1,7 +1,8 @@
 ---
 import type { CastData } from "@app-types/community/gateway";
+import { GATEWAY_CAST_DESKTOP_CARD_WIDTH } from "@constants/community/gateway/cast";
 import { Image } from "astro:assets";
-import CastCard, { DESKTOP_CARD_WIDTH } from "./CastCard.astro";
+import CastCard from "./CastCard.astro";
 
 import koreniteItomaDesktop01 from "@assets/community/gateway/cast/desktop_01_korenite_itoma.webp";
 import gappo3Desktop02 from "@assets/community/gateway/cast/desktop_02_gappo3.webp";
@@ -68,7 +69,10 @@ const CASTS: CastData[] = [
   </div>
 </div>
 
-<style lang="scss" define:vars={{ "card-width": DESKTOP_CARD_WIDTH }}>
+<style
+  lang="scss"
+  define:vars={{ "card-width": GATEWAY_CAST_DESKTOP_CARD_WIDTH }}
+>
   $cast-layout-switch-breakpoint: 1080px;
   $card-gap: 0.6rem;
 

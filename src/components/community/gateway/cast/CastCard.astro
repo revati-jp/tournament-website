@@ -2,6 +2,7 @@
 import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import type { CastData } from "@app-types/community/gateway";
+import { GATEWAY_CAST_DESKTOP_CARD_WIDTH } from "@constants/community/gateway/cast";
 import IconButton from "@components/community/gateway/ui/IconButton.astro";
 import InstagramIcon from "@components/icons/InstagramIcon.astro";
 import LineIcon from "@components/icons/LineIcon.astro";
@@ -18,7 +19,6 @@ const { cast, image, isMobile } = Astro.props;
 
 const DESKTOP_FOOTER_HEIGHT_RATIO = 0.125;
 const MOBILE_FOOTER_HEIGHT_RATIO = 0.148;
-export const DESKTOP_CARD_WIDTH = "300px";
 const MOBILE_CARD_WIDTH = "350px";
 ---
 
@@ -107,7 +107,9 @@ const MOBILE_CARD_WIDTH = "350px";
     "footer-height-ratio": isMobile
       ? MOBILE_FOOTER_HEIGHT_RATIO
       : DESKTOP_FOOTER_HEIGHT_RATIO,
-    "card-width": isMobile ? MOBILE_CARD_WIDTH : DESKTOP_CARD_WIDTH,
+    "card-width": isMobile
+      ? MOBILE_CARD_WIDTH
+      : GATEWAY_CAST_DESKTOP_CARD_WIDTH,
   }}
 >
   .cast-item {

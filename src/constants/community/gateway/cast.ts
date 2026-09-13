@@ -1,0 +1,1 @@
+export const GATEWAY_CAST_DESKTOP_CARD_WIDTH = "300px";
