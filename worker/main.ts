@@ -86,6 +86,9 @@ function rewriteTournamentPage(
     });
 
   const headers = new Headers(response.headers);
+  // 本文を書き換えるため、元の静的ファイルの長さと検証子は引き継がない。
+  headers.delete("Content-Length");
+  headers.delete("ETag");
   headers.set("Cache-Control", "no-store");
 
   return rewriter.transform(
