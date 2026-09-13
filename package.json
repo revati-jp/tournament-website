@@ -16,7 +16,7 @@
   "dependencies": {
     "@astrojs/svelte": "^9.0.1",
     "astro": "^7.3.2",
-    "sass": "^1.104.0",
+    "sass": "^1.104.1",
     "sharp": "^0.35.4",
     "svelte": "^5.57.0"
   },
@@ -39,7 +39,7 @@
     "svelte-preprocess": "^6.0.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.70.0",
-    "wrangler": "^4.131.0"
+    "wrangler": "^4.131.1"
   },
   "packageManager": "pnpm@11.13.1",
   "devEngines": {
