@@ -223,7 +223,7 @@
 <section class="main-visual" aria-label="メインビジュアル">
 	<!-- スライド -->
 	<div class="slides-container">
-		{#each slides as slide, index}
+		{#each slides as slide, index (slide.src)}
 			<div
 				class="slide"
 				class:active={index === activeIndex}
@@ -294,7 +294,7 @@
 					<span class="day">(Wed)</span>
 				</p>
 				<div class="indicators" role="group" aria-label="スライド切り替え">
-					{#each slides as _, index}
+					{#each slides as slide, index (slide.src)}
 						<button
 							class="indicator"
 							class:active={index === activeIndex}

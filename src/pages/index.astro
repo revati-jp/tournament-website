@@ -10,8 +10,7 @@ const latestTournament = getLatestTournament();
 
 <BaseLayout title="Home">
   <p>
-    最新の大会: <a href={getPathToTournament(latestTournament)}
-      >{latestTournament.label}</a
-    >
+    最新の大会:{" "}
+    <a href={getPathToTournament(latestTournament)}>{latestTournament.label}</a>
   </p>
 </BaseLayout>

@@ -19,32 +19,28 @@ import gatewayLogo from "@assets/community/gateway/Gateway-logo_white_680x448.we
       </div>
       <nav>
         <ul>
-          {
-            GATEWAY_NAV_ITEMS.map((item) => (
-              <li>
-                {/* ↓ 整形によって予期せぬ空白文字が入るため */}
-                {/* prettier-ignore */}
-                <a href={item.href} class="nav-item-inner">{item.label}</a>
-              </li>
-            ))
-          }
+          {GATEWAY_NAV_ITEMS.map((item) => (
+            <li>
+              {/* ↓ 整形によって予期せぬ空白文字が入るため */}
+              {/* prettier-ignore */}
+              <a href={item.href} class="nav-item-inner">{item.label}</a>
+            </li>
+          ))}
         </ul>
       </nav>
     </div>
     <div class="mobile">
       <div class="socials">
-        {
-          GATEWAY_SOCIALS.map((item) => (
-            <a
-              href={item.href}
-              aria-label={item.label}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Image src={item.iconImg} alt={item.label} width={item.size} />
-            </a>
-          ))
-        }
+        {GATEWAY_SOCIALS.map((item) => (
+          <a
+            href={item.href}
+            aria-label={item.label}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image src={item.iconImg} alt={item.label} width={item.size} />
+          </a>
+        ))}
       </div>
     </div>
   </div>
@@ -54,14 +50,14 @@ import gatewayLogo from "@assets/community/gateway/Gateway-logo_white_680x448.we
     <div class="links">
       <ul>
         <li>
-          <a href="https://revati.jp/privacy" target="_blank" rel="noopener"
-            >プライバシーポリシー</a
-          >
+          <a href="https://revati.jp/privacy" target="_blank" rel="noopener">
+            プライバシーポリシー
+          </a>
         </li>
         <li>
-          <a href="https://revati.jp" target="_blank" rel="noopener"
-            >REVATIについて</a
-          >
+          <a href="https://revati.jp" target="_blank" rel="noopener">
+            REVATIについて
+          </a>
         </li>
         <li>
           <a href="/licenses">ライセンス情報</a>

@@ -94,39 +94,31 @@ const mobileSocialLinks = GATEWAY_SOCIALS.map(
     <div class="nav-container">
       <nav>
         <ul>
-          {
-            GATEWAY_NAV_ITEMS.map((item) => (
-              <li>
-                {/* ↓ 整形によって予期せぬ空白文字が入るため */}
-                {/* prettier-ignore */}
-                <a href={item.href} class="nav-item-inner">{item.label}</a>
-              </li>
-            ))
-          }
+          {GATEWAY_NAV_ITEMS.map((item) => (
+            <li>
+              {/* ↓ 整形によって予期せぬ空白文字が入るため */}
+              {/* prettier-ignore */}
+              <a href={item.href} class="nav-item-inner">{item.label}</a>
+            </li>
+          ))}
         </ul>
       </nav>
     </div>
     <div class="socials-container">
       <nav>
         <ul>
-          {
-            GATEWAY_SOCIALS.map((item) => (
-              <li>
-                <a
-                  href={item.href}
-                  aria-label={item.label}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Image
-                    src={item.iconImg}
-                    alt={item.label}
-                    width={item.size}
-                  />
-                </a>
-              </li>
-            ))
-          }
+          {GATEWAY_SOCIALS.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-label={item.label}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Image src={item.iconImg} alt={item.label} width={item.size} />
+              </a>
+            </li>
+          ))}
         </ul>
       </nav>
     </div>

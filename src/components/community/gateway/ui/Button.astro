@@ -17,17 +17,15 @@ const {
 } = Astro.props;
 ---
 
-{
-  href ? (
-    <a {href} {target} {rel} class={`button ${variant} ${color}`}>
-      <slot />
-    </a>
-  ) : (
-    <div class={`button ${variant} ${color}`} role="button" tabindex="0">
-      <slot />
-    </div>
-  )
-}
+{href ? (
+  <a {href} {target} {rel} class={`button ${variant} ${color}`}>
+    <slot />
+  </a>
+) : (
+  <div class={`button ${variant} ${color}`} role="button" tabindex="0">
+    <slot />
+  </div>
+)}
 
 <style lang="scss">
   @use "sass:color";

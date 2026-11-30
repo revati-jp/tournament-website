@@ -51,21 +51,19 @@ const CASTS: CastData[] = [
 <div class="cast-container">
   <div class="desktop">
     <div class="desktop-cards">
-      {CASTS.map((cast) => <CastCard cast={cast} image={cast.desktopImage} />)}
+      {CASTS.map((cast) => (
+        <CastCard cast={cast} image={cast.desktopImage} />
+      ))}
     </div>
     <div class="day-banner">
-      {
-        /* `display: none` で読まれなくなるため、この画像のための代替テキストは各プロフィールに分散して記載。 */
-      }
+      {/* `display: none` で読まれなくなるため、この画像のための代替テキストは各プロフィールに分散して記載。 */}
       <Image src={day04} alt="" class="day-image" />
     </div>
   </div>
   <div class="mobile">
-    {
-      CASTS.map((cast) => (
-        <CastCard cast={cast} image={cast.mobileImage} isMobile />
-      ))
-    }
+    {CASTS.map((cast) => (
+      <CastCard cast={cast} image={cast.mobileImage} isMobile />
+    ))}
   </div>
 </div>
 

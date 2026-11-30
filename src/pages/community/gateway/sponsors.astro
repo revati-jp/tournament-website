@@ -13,7 +13,9 @@ const description =
   <SectionTitle primary="SPONSORS" secondary="スポンサー" />
 
   <div class="sponsor-container">
-    {GATEWAY_SPONSORS.map((sponsor) => <Card item={sponsor} />)}
+    {GATEWAY_SPONSORS.map((sponsor) => (
+      <Card item={sponsor} />
+    ))}
   </div>
 
   <div class="back-button">
