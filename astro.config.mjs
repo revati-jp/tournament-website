@@ -4,6 +4,8 @@ import { defineConfig, fontProviders } from "astro/config";
 import svelte from "@astrojs/svelte";
 import license from "rollup-plugin-license";
 
+import { SCSS_PRELUDE } from "./svelte.config.js";
+
 const ALLOWED_LICENSES = ["MIT", "ISC"];
 
 /** @type {string[]} */
@@ -36,11 +38,9 @@ export default defineConfig({
     css: {
       preprocessorOptions: {
         scss: {
-          additionalData: [
-            '@use "/src/styles/_color.scss" as *;',
-            '@use "/src/styles/_mixin.scss" as *;',
-            '@use "/src/styles/community/gateway/_index.scss" as commGateway;',
-          ].join("\n"),
+          additionalData: SCSS_PRELUDE,
+          // `SCSS_PRELUDE` 内のパスをプロジェクトルートから解決する
+          loadPaths: [import.meta.dirname],
         },
       },
     },
