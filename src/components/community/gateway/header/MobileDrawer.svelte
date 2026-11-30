@@ -139,7 +139,7 @@
 			<!-- ナビゲーション -->
 			<nav class="drawer-nav">
 				<ul>
-					{#each navItems as item}
+					{#each navItems as item (item.href)}
 						<li>
 							<a href={item.href} onclick={handleNavClick}>
 								<span>{item.label}</span>
@@ -165,7 +165,7 @@
 			<!-- ソーシャルリンク（ドロワー下部） -->
 			<div class="drawer-socials">
 				<ul>
-					{#each socialLinks as link}
+					{#each socialLinks as link (link.href)}
 						<li>
 							<a href={link.href} aria-label={link.label} target="_blank" rel="noopener noreferrer">
 								<img
