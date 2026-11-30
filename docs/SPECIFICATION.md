@@ -58,6 +58,7 @@
 │   └── utils
 ├── worker
 │   └── main.ts — Cloudflare Worker のエントリーポイント
+├── vite.config.ts — Vite+ のツールチェーン設定（整形など）
 ├── svelte.config.js
 ├── tsconfig.json
 └── wrangler.jsonc
@@ -96,7 +97,7 @@ Discord 上の資料を参照。
   - `main`: 開発
   - `feat/*`, `fix/*`: トピック
   - `production`: プロダクション
-- 整形等: Prettier + ESLint
+- 整形等: Vite+（Oxfmt）+ ESLint
 - デプロイ: Cloudflare Workers
 - バージョニング: 無し
 
