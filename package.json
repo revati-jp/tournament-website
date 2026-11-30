@@ -7,7 +7,7 @@
     "build": "pnpm run licenses && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "licenses": "node ./scripts/collect-licenses.ts",
+    "licenses": "vpx ./scripts/collect-licenses.ts",
     "format": "vp fmt",
     "lint": "vp fmt --check && eslint \"src/**/*.{js,ts,astro,svelte}\"",
     "lint:fix": "vp fmt --check && eslint \"src/**/*.{js,ts,astro,svelte}\" --fix",
