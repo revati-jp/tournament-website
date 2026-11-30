@@ -1,7 +1,9 @@
 // @ts-check
 import { sveltePreprocess } from "svelte-preprocess";
 
-/** @type {import('@sveltejs/kit').Config} */
+/** @typedef {NonNullable<Parameters<typeof import("@astrojs/svelte").default>[0]>} SvelteConfig */
+
+/** @type {SvelteConfig} */
 const config = {
   preprocess: sveltePreprocess({
     typescript: true,

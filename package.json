@@ -25,7 +25,6 @@
     "@cloudflare/workers-types": "^5.20261129.1",
     "@eslint/js": "^10.0.1",
     "@quantco/pnpm-licenses": "2.4.2",
-    "@sveltejs/kit": "^2.70.4",
     "@types/node": "^26.6.11",
     "@typescript-eslint/parser": "^8.74.0",
     "eslint": "^10.16.0",
