@@ -20,13 +20,11 @@ const { item } = Astro.props;
 
 <div class="card">
   <div class="logo">
-    {
-      typeof item.logoImage === "string" ? (
-        <img src={item.logoImage} alt={item.name} />
-      ) : (
-        <Image src={item.logoImage} alt={item.name} />
-      )
-    }
+    {typeof item.logoImage === "string" ? (
+      <img src={item.logoImage} alt={item.name} />
+    ) : (
+      <Image src={item.logoImage} alt={item.name} />
+    )}
   </div>
   <div class="body">
     <div class="info">
@@ -34,90 +32,74 @@ const { item } = Astro.props;
       <p class="description">{item.description}</p>
     </div>
     <div class="links">
-      {
-        item.website && (
-          <div class="website">
-            <Button
-              href={item.website}
+      {item.website && (
+        <div class="website">
+          <Button href={item.website} target="_blank" rel="noopener noreferrer">
+            公式サイト <BoxArrowUpRightIcon />
+          </Button>
+        </div>
+      )}
+      <div class="socials">
+        {item.socials.youtube && (
+          <div class="social-youtube">
+            <IconButton
+              href={item.socials.youtube}
               target="_blank"
               rel="noopener noreferrer"
+              ariaLabel="YouTube"
             >
-              公式サイト <BoxArrowUpRightIcon />
-            </Button>
+              <YouTubeIcon size={24} />
+            </IconButton>
           </div>
-        )
-      }
-      <div class="socials">
-        {
-          item.socials.youtube && (
-            <div class="social-youtube">
-              <IconButton
-                href={item.socials.youtube}
-                target="_blank"
-                rel="noopener noreferrer"
-                ariaLabel="YouTube"
-              >
-                <YouTubeIcon size={24} />
-              </IconButton>
-            </div>
-          )
-        }
-        {
-          item.socials.twitch && (
-            <div class="social-twitch">
-              <IconButton
-                href={item.socials.twitch}
-                target="_blank"
-                rel="noopener noreferrer"
-                ariaLabel="Twitch"
-              >
-                <TwitchIcon size={24} />
-              </IconButton>
-            </div>
-          )
-        }
-        {
-          item.socials.twitter && (
-            <div class="social-x">
-              <IconButton
-                href={item.socials.twitter}
-                target="_blank"
-                rel="noopener noreferrer"
-                ariaLabel="X.com"
-              >
-                <TwitterXIcon size={24} />
-              </IconButton>
-            </div>
-          )
-        }
-        {
-          item.socials.instagram && (
-            <div class="social-instagram">
-              <IconButton
-                href={item.socials.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                ariaLabel="Instagram"
-              >
-                <InstagramIcon size={24} />
-              </IconButton>
-            </div>
-          )
-        }
-        {
-          item.socials.line && (
-            <div class="social-line">
-              <IconButton
-                href={item.socials.line}
-                target="_blank"
-                rel="noopener noreferrer"
-                ariaLabel="LINE"
-              >
-                <LineIcon size={24} />
-              </IconButton>
-            </div>
-          )
-        }
+        )}
+        {item.socials.twitch && (
+          <div class="social-twitch">
+            <IconButton
+              href={item.socials.twitch}
+              target="_blank"
+              rel="noopener noreferrer"
+              ariaLabel="Twitch"
+            >
+              <TwitchIcon size={24} />
+            </IconButton>
+          </div>
+        )}
+        {item.socials.twitter && (
+          <div class="social-x">
+            <IconButton
+              href={item.socials.twitter}
+              target="_blank"
+              rel="noopener noreferrer"
+              ariaLabel="X.com"
+            >
+              <TwitterXIcon size={24} />
+            </IconButton>
+          </div>
+        )}
+        {item.socials.instagram && (
+          <div class="social-instagram">
+            <IconButton
+              href={item.socials.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              ariaLabel="Instagram"
+            >
+              <InstagramIcon size={24} />
+            </IconButton>
+          </div>
+        )}
+        {item.socials.line && (
+          <div class="social-line">
+            <IconButton
+              href={item.socials.line}
+              target="_blank"
+              rel="noopener noreferrer"
+              ariaLabel="LINE"
+            >
+              <LineIcon size={24} />
+            </IconButton>
+          </div>
+        )}
       </div>
     </div>
   </div>

@@ -39,24 +39,22 @@ const candidates = TOURNAMENTS.filter(
       hidden={ongoingTournamentKeys.size === 0}
     >
       現在開催中の大会はこちら：
-      {
-        candidates.map((candidate) => {
-          const candidateKey = `${candidate.type}/${candidate.slug}`;
+      {candidates.map((candidate) => {
+        const candidateKey = `${candidate.type}/${candidate.slug}`;
 
-          return (
-            <a
-              href={getPathToTournament(candidate)}
-              aria-label={`${candidate.label}のサイトへ移動`}
-              title={candidate.label}
-              data-ongoing-tournament-link
-              data-tournament-key={candidateKey}
-              hidden={!ongoingTournamentKeys.has(candidateKey)}
-            >
-              {candidate.label}
-            </a>
-          );
-        })
-      }
+        return (
+          <a
+            href={getPathToTournament(candidate)}
+            aria-label={`${candidate.label}のサイトへ移動`}
+            title={candidate.label}
+            data-ongoing-tournament-link
+            data-tournament-key={candidateKey}
+            hidden={!ongoingTournamentKeys.has(candidateKey)}
+          >
+            {candidate.label}
+          </a>
+        );
+      })}
     </span>
   </div>
   <button

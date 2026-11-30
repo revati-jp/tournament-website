@@ -18,40 +18,34 @@ const dependencies: Dependency[] = [...licenses, ...OTHER_LICENSES];
     </header>
 
     <ul class="license-list">
-      {
-        dependencies.map((item) => {
-          const name =
-            item.version === "" ? item.name : `${item.name}@${item.version}`;
-          return (
-            <li class="license-card">
-              {item.homepage !== undefined && item.homepage !== "" ? (
-                <a
-                  href={item.homepage}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <h2>{name}</h2>
-                </a>
-              ) : (
+      {dependencies.map((item) => {
+        const name =
+          item.version === "" ? item.name : `${item.name}@${item.version}`;
+        return (
+          <li class="license-card">
+            {item.homepage !== undefined && item.homepage !== "" ? (
+              <a href={item.homepage} target="_blank" rel="noopener noreferrer">
                 <h2>{name}</h2>
-              )}
-              <dl>
-                <div>
-                  <dt>ライセンス</dt>
-                  <dd>{item.license}</dd>
-                </div>
-              </dl>
+              </a>
+            ) : (
+              <h2>{name}</h2>
+            )}
+            <dl>
+              <div>
+                <dt>ライセンス</dt>
+                <dd>{item.license}</dd>
+              </div>
+            </dl>
 
-              {item.licenseText !== undefined && item.licenseText !== "" ? (
-                <details>
-                  <summary>ライセンス全文を表示</summary>
-                  <pre>{item.licenseText}</pre>
-                </details>
-              ) : null}
-            </li>
-          );
-        })
-      }
+            {item.licenseText !== undefined && item.licenseText !== "" ? (
+              <details>
+                <summary>ライセンス全文を表示</summary>
+                <pre>{item.licenseText}</pre>
+              </details>
+            ) : null}
+          </li>
+        );
+      })}
     </ul>
   </main>
 </BaseLayout>

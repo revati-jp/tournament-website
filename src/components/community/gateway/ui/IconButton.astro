@@ -10,17 +10,15 @@ interface Props {
 const { href, target, rel, ariaLabel } = Astro.props;
 ---
 
-{
-  href ? (
-    <a {href} {target} {rel} aria-label={ariaLabel} class="icon-button">
-      <slot />
-    </a>
-  ) : (
-    <button type="button" aria-label={ariaLabel} class="icon-button">
-      <slot />
-    </button>
-  )
-}
+{href ? (
+  <a {href} {target} {rel} aria-label={ariaLabel} class="icon-button">
+    <slot />
+  </a>
+) : (
+  <button type="button" aria-label={ariaLabel} class="icon-button">
+    <slot />
+  </button>
+)}
 
 <style lang="scss">
   .icon-button {

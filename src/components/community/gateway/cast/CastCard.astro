@@ -27,76 +27,66 @@ const MOBILE_CARD_WIDTH = "350px";
   <div class="footer">
     {isMobile && <div class="days">{cast.days}</div>}
     <div class="socials">
-      {
-        cast.socials.youtube && (
-          <div class="social-youtube">
-            <IconButton
-              href={cast.socials.youtube}
-              target="_blank"
-              rel="noopener noreferrer"
-              ariaLabel="YouTube"
-            >
-              <YouTubeIcon size={20} />
-            </IconButton>
-          </div>
-        )
-      }
-      {
-        cast.socials.twitch && (
-          <div class="social-twitch">
-            <IconButton
-              href={cast.socials.twitch}
-              target="_blank"
-              rel="noopener noreferrer"
-              ariaLabel="Twitch"
-            >
-              <TwitchIcon size={20} />
-            </IconButton>
-          </div>
-        )
-      }
-      {
-        cast.socials.twitter && (
-          <div class="social-x">
-            <IconButton
-              href={cast.socials.twitter}
-              target="_blank"
-              rel="noopener noreferrer"
-              ariaLabel="X.com"
-            >
-              <TwitterXIcon size={20} />
-            </IconButton>
-          </div>
-        )
-      }
-      {
-        cast.socials.instagram && (
-          <div class="social-instagram">
-            <IconButton
-              href={cast.socials.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              ariaLabel="Instagram"
-            >
-              <InstagramIcon size={20} />
-            </IconButton>
-          </div>
-        )
-      }
-      {
-        cast.socials.line && (
-          <div class="social-line">
-            <IconButton
-              href={cast.socials.line}
-              target="_blank"
-              rel="noopener noreferrer"
-              ariaLabel="LINE"
-            >
-              <LineIcon size={20} />
-            </IconButton>
-          </div>
-        )
-      }
+      {cast.socials.youtube && (
+        <div class="social-youtube">
+          <IconButton
+            href={cast.socials.youtube}
+            target="_blank"
+            rel="noopener noreferrer"
+            ariaLabel="YouTube"
+          >
+            <YouTubeIcon size={20} />
+          </IconButton>
+        </div>
+      )}
+      {cast.socials.twitch && (
+        <div class="social-twitch">
+          <IconButton
+            href={cast.socials.twitch}
+            target="_blank"
+            rel="noopener noreferrer"
+            ariaLabel="Twitch"
+          >
+            <TwitchIcon size={20} />
+          </IconButton>
+        </div>
+      )}
+      {cast.socials.twitter && (
+        <div class="social-x">
+          <IconButton
+            href={cast.socials.twitter}
+            target="_blank"
+            rel="noopener noreferrer"
+            ariaLabel="X.com"
+          >
+            <TwitterXIcon size={20} />
+          </IconButton>
+        </div>
+      )}
+      {cast.socials.instagram && (
+        <div class="social-instagram">
+          <IconButton
+            href={cast.socials.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            ariaLabel="Instagram"
+          >
+            <InstagramIcon size={20} />
+          </IconButton>
+        </div>
+      )}
+      {cast.socials.line && (
+        <div class="social-line">
+          <IconButton
+            href={cast.socials.line}
+            target="_blank"
+            rel="noopener noreferrer"
+            ariaLabel="LINE"
+          >
+            <LineIcon size={20} />
+          </IconButton>
+        </div>
+      )}
     </div>
   </div>
 </div>

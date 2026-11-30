@@ -11,15 +11,15 @@ const { number, name, members } = team;
 
 <div class="card">
   <div class="header">
-    <div class="number">
-      {String(number).padStart(2, "0")}
-    </div>
+    <div class="number">{String(number).padStart(2, "0")}</div>
     <div class="team-name">{name}</div>
   </div>
 
   <div class="body">
     <ul class="members">
-      {members.map((member) => <li>{member}</li>)}
+      {members.map((member) => (
+        <li>{member}</li>
+      ))}
     </ul>
   </div>
 
