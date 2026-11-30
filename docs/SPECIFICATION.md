@@ -47,13 +47,24 @@
 │   ├── constants
 │   │   └── tournaments.ts — 大会の情報や関連するユーティリティを定義
 │   ├── layouts
-│   │   ├── BaseLayout.astro — 全大会サイト共通のレイアウト
-│   │   └── GatewayLayout.astro — Community CUP Gateway 大会のレイアウト
+│   │   └── BaseLayout.astro — 全大会サイト共通のレイアウト
 │   ├── pages
 │   │   ├── community ― 大会種類 "Community CUP" のディレクトリ
-│   │   │   └── gateway ― Community CUP の大会 "Gateway" のディレクトリ
+│   │   │   └── gateway ― Community CUP の大会 "Gateway" のページ
 │   │   └── index.astro — 最新の大会ホームへリダイレクト
-│   ├── styles
+│   ├── styles — 全体共通の SCSS
+│   ├── tournaments — 大会専用のファイル（ページと favicon 以外）
+│   │   └── community
+│   │       └── gateway
+│   │           ├── assets
+│   │           ├── components
+│   │           ├── constants
+│   │           │   └── tournament.ts — 大会の情報とルートパス（`BASE_PATH`）
+│   │           ├── layouts
+│   │           │   └── Layout.astro — 大会のレイアウト
+│   │           ├── styles — 大会専用の SCSS（`_index.scss` を `@use` する）
+│   │           ├── types
+│   │           └── utils
 │   ├── types
 │   └── utils
 ├── worker
@@ -64,8 +75,13 @@
 └── wrangler.jsonc
 ```
 
-※ `src/assets/` や `public/images/`、`src/components/`、`src/styles/` などのディレクトリについては、
-各大会ウェブサイト専用のものは `src/assets/<tournament-type>/<tournament>/` のように大会ごとにサブディレクトリを切る。
+※ 各大会ウェブサイト専用のファイルは、次の 3 か所に置く。
+
+- `src/tournaments/<tournament-type>/<tournament>/`: ページと favicon 以外のすべて
+- `src/pages/<tournament-type>/<tournament>/`: ページ
+- `public/images/<tournament-type>/<tournament>/`: favicon
+
+`src/assets/` や `src/components/` などの直下には、全大会で共通のものだけを置く。
 
 ## 使用技術
 
@@ -107,15 +123,15 @@ Discord 上の資料を参照。
 
 ## z-index
 
-| z-index | エンティティ           | パス                                                                                                                                                  |
-| ------: | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-|     257 | コンテンツへ進むボタン | [`src/layouts/community/GatewayLayout.astro>style>.skip-link`](../src/layouts/community/GatewayLayout.astro)                                          |
-|     256 | ドロワーメニュー       | [`src/components/community/gateway/header/MobileDrawer.svelte>style>.drawer-overlay`](../src/components/community/gateway/header/MobileDrawer.svelte) |
-|     255 | ヘッダー               | [`src/components/community/gateway/header/Header.astro>style>header`](../src/components/community/gateway/header/Header.astro)                        |
-|       1 | メインビジュアル       | [`src/components/community/gateway/MainVisual.svelte>style>.overlay`](../src/components/community/gateway/MainVisual.svelte)                          |
+| z-index | エンティティ           | パス                                                                                                                                                                          |
+| ------: | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|     257 | コンテンツへ進むボタン | [`src/tournaments/community/gateway/layouts/Layout.astro>style>.skip-link`](../src/tournaments/community/gateway/layouts/Layout.astro)                                        |
+|     256 | ドロワーメニュー       | [`src/tournaments/community/gateway/components/header/MobileDrawer.svelte>style>.drawer-overlay`](../src/tournaments/community/gateway/components/header/MobileDrawer.svelte) |
+|     255 | ヘッダー               | [`src/tournaments/community/gateway/components/header/Header.astro>style>header`](../src/tournaments/community/gateway/components/header/Header.astro)                        |
+|       1 | メインビジュアル       | [`src/tournaments/community/gateway/components/MainVisual.svelte>style>.overlay`](../src/tournaments/community/gateway/components/MainVisual.svelte)                          |
 
 ## CSS 変数
 
-|        変数名 | 説明                                              | 使用可能範囲                                                                                                  |
-| ------------: | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `--max-vh001` | アドレスバー等を考慮した最大ビューポート高さの 1% | [`src/components/community/gateway/MainVisual.svelte`](../src/components/community/gateway/MainVisual.svelte) |
+|        変数名 | 説明                                              | 使用可能範囲                                                                                                                          |
+| ------------: | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `--max-vh001` | アドレスバー等を考慮した最大ビューポート高さの 1% | [`src/tournaments/community/gateway/components/MainVisual.svelte`](../src/tournaments/community/gateway/components/MainVisual.svelte) |

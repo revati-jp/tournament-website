@@ -1,33 +1,30 @@
 ---
-import GatewayLayout from "@layouts/community/GatewayLayout.astro";
-import SectionTitle from "@components/community/gateway/ui/SectionTitle.astro";
-import Card from "@components/community/gateway/ui/Card.astro";
-import { GATEWAY_WATCH_PARTIES } from "@constants/community/gateway/watch-parties";
-import Button from "@components/community/gateway/ui/Button.astro";
+import { BASE_PATH } from "@tournaments/community/gateway/constants/tournament";
+import Layout from "@tournaments/community/gateway/layouts/Layout.astro";
+import SectionTitle from "@tournaments/community/gateway/components/ui/SectionTitle.astro";
+import Card from "@tournaments/community/gateway/components/ui/Card.astro";
+import { WATCH_PARTIES } from "@tournaments/community/gateway/constants/watch-parties";
+import Button from "@tournaments/community/gateway/components/ui/Button.astro";
 
 const description =
   'REVATI Community Cup "Gateway" のウォッチパーティー情報を掲載しています。';
 ---
 
-<GatewayLayout title="Watch Party" meta={{ description }}>
+<Layout title="Watch Party" meta={{ description }}>
   <SectionTitle primary="WATCH PARTY" secondary="ウォッチパーティー" />
 
   <div class="sponsor-container">
-    {GATEWAY_WATCH_PARTIES.map((watchParty) => (
+    {WATCH_PARTIES.map((watchParty) => (
       <Card item={watchParty} />
     ))}
   </div>
 
   <div class="back-button">
-    <Button
-      href="/community/gateway#watch-party"
-      variant="outlined"
-      color="gray"
-    >
+    <Button href={`${BASE_PATH}#watch-party`} variant="outlined" color="gray">
       TOPへ戻る
     </Button>
   </div>
-</GatewayLayout>
+</Layout>
 
 <style lang="scss">
   .sponsor-container {

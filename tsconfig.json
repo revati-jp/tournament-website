@@ -8,6 +8,7 @@
       "@components/*": ["./src/components/*"],
       "@constants/*": ["./src/constants/*"],
       "@layouts/*": ["./src/layouts/*"],
+      "@tournaments/*": ["./src/tournaments/*"],
       "@app-types": ["./src/types"],
       "@app-types/*": ["./src/types/*"],
       "@utils": ["./src/utils"],
