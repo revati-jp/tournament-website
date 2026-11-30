@@ -29,6 +29,7 @@ TypeScript でのインポート用ショートカットとして、以下のエ
 - `@components/*` → `./src/components/*`
 - `@constants/*` → `./src/constants/*`
 - `@layouts/*` → `./src/layouts/*`
+- `@tournaments/*` → `./src/tournaments/*`
 - `@app-types` → `./src/types`
 - `@app-types/*` → `./src/types/*`
 - `@utils` → `./src/utils`
@@ -40,16 +41,29 @@ TypeScript でのインポート用ショートカットとして、以下のエ
 import revatiIcon from "@assets/revati/icon_white.svg";
 ```
 
+## 大会専用ファイルの置き場所
+
+- 大会専用のファイルは、ページと favicon を除いて `src/tournaments/<大会種類>/<大会>/` にまとめる。
+  - 中は `assets/` / `components/` / `constants/` / `layouts/` / `styles/` / `types/` / `utils/` に分ける。
+  - ページは `src/pages/<大会種類>/<大会>/`、favicon は `public/images/<大会種類>/<大会>/` に置く。
+- 大会フォルダ内では、同じ大会のファイルを相対パスで import する。`@tournaments/*` は大会フォルダの外（ページなど）から使う。
+- 大会フォルダ内のファイルから、ほかの大会のフォルダを参照しない。
+- 大会の種類と slug は `constants/tournament.ts` にだけ書く。大会内のリンクは同ファイルの `BASE_PATH` から組み立てる（例: `` `${BASE_PATH}#about` ``）。
+- 大会フォルダ内では、識別子に大会名を付けない（例: `GATEWAY_TEAMS` ではなく `TEAMS`）。
+
 ## コーディングスタイル
 
 - TypeScript は strict モードで使用
   - 厳格な等価演算子（`===` や `!==`）を使用
   - 条件式における暗黙的なブール型の使用を禁止（例: `if (0 < count)` や `if (user !== null)`）
 - バニラ CSS ではなく SCSS を使用
-  - `src/styles/` 配下は「全体共通」と「大会専用」で分ける。
-    - 全体共通は `_color.scss` と `_mixin.scss`。（`as *` で自動でインポート済）
+  - 共有する SCSS は「全体共通」と「大会専用」で分ける。
+    - 全体共通は `src/styles/` の `_color.scss` と `_mixin.scss`。（`as *` で自動でインポート済）
       - `sp` mixin や `pc` mixin などを含む
-    - 各大会専用は `src/styles/<tournament-type>/<tournament>/` 配下（例: `src/styles/community/gateway/`）に `_color.scss` / `_mixin.scss` / `_dimension.scss` などを配置する。（自動インポート済。例: `as commGateway`）
+    - 大会専用は `src/tournaments/<大会種類>/<大会>/styles/` に `_color.scss` / `_mixin.scss` / `_dimension.scss` などを置き、`_index.scss` で `@forward` する。
+      - 自動インポートはしない。使うファイルの `<style>` の先頭で `@use` する。
+      - 大会フォルダ内からは相対パスで書く（例: `@use "../../styles" as *;`）。
+      - ページからはプロジェクトルートからのパスで書く（例: `@use "src/tournaments/community/gateway/styles" as *;`）。
     - どちらにせよ、複数のコンポーネントやファイルで共有されるもの**のみ**をこれらのファイルに追加する。
 - コメントやドキュメンテーションは日本語で記述
 - Astro ファイルの HTML 部分でのコメントアウトには原則 JSX スタイル（`{/* コメント */}`）を使用すること。ビルド後に残したい場合はその限りではない。

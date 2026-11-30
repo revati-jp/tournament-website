@@ -1,0 +1,190 @@
+---
+import { Font } from "astro:assets";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import Header from "../components/header/Header.astro";
+import Footer from "../components/footer/Footer.astro";
+import TournamentAnnouncementBar from "@components/TournamentAnnouncementBar.astro";
+import { WEBSITE_BASE_URL, COPYRIGHT } from "@utils";
+import { BASE_PATH, TOURNAMENT } from "../constants/tournament";
+
+import keyVisual from "../assets/kv_full.webp";
+
+interface Props {
+  title: string;
+  meta: {
+    description: string;
+  };
+  seo?: {
+    noindex?: boolean;
+    disableCanonical?: boolean;
+  };
+}
+
+const { title, meta, seo } = Astro.props;
+
+const websiteTitle = TOURNAMENT.label;
+const fullTitle = `${websiteTitle} | ${title}`;
+
+const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
+---
+
+<BaseLayout
+  noindex={seo?.noindex ?? false}
+  disableCanonical={seo?.disableCanonical ?? false}
+>
+  <Fragment slot="head">
+    <meta name="thumbnail" content={absThumbnailPath} />
+
+    <meta property="og:site_name" content={websiteTitle} />
+    {/* ↓ Sass 変数 `$color-primary`（`styles/_color.scss`） */}
+    <meta name="theme-color" content="#e4ff00" />
+
+    <title>{fullTitle}</title>
+    <meta name="title" content={title} />
+    <meta name="description" content={meta.description} />
+    <meta name="copyright" content={COPYRIGHT} />
+
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={meta.description} />
+
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image" content={absThumbnailPath} />
+
+    <Font cssVariable="--font-noto-sans-jp" />
+    <Font cssVariable="--font-zalando-sans-expanded" />
+    <Font cssVariable="--font-sofia-sans-extra-condensed" />
+    {/* favicon は `public/images/<大会種類>/<大会>/` に置く */}
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href={`/images${BASE_PATH}/favicon-32x32.png`}
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href={`/images${BASE_PATH}/favicon-16x16.png`}
+    />
+
+    <slot name="head" />
+  </Fragment>
+
+  <div class="layout">
+    <a href="#main-content" class="skip-link">
+      コンテンツへ進む
+    </a>
+    <TournamentAnnouncementBar tournament={TOURNAMENT} />
+    <Header />
+    <main id="main-content" transition:animate="fade">
+      <div class="inner">
+        <slot />
+      </div>
+    </main>
+    <Footer />
+  </div>
+</BaseLayout>
+
+<style lang="scss">
+  @use "../styles" as *;
+
+  :global(*) {
+    scrollbar-color: $color-primary $color-background;
+    scroll-margin-top: calc($header-height + 12px);
+  }
+
+  :global(:focus-visible) {
+    outline: 3px solid #ffc400;
+    outline-offset: 3px;
+  }
+
+  :global(::selection) {
+    color: $color-background;
+    background: $color-primary;
+  }
+
+  :global(a) {
+    color: $color-primary;
+  }
+
+  :global(html) {
+    // 基準となる文字サイズを定義
+    font-size: 16px;
+    background-color: $color-background;
+    scroll-behavior: smooth;
+
+    @include sp {
+      font-size: 14px;
+    }
+  }
+
+  .layout {
+    @include font-noto-sans-jp-400;
+    font-style: normal;
+    font-optical-sizing: auto;
+    color: $color-text;
+  }
+
+  .skip-link {
+    $margin: 1rem;
+    position: fixed;
+    top: -$margin;
+    left: 0;
+    z-index: 257;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border-top: $margin solid $color-primary;
+    padding: 1.1rem 2.5rem;
+    font-size: 1.1rem;
+    color: $color-background;
+    background-color: $color-primary;
+    text-decoration: none;
+    line-height: 1;
+
+    border-radius: 0 0 12px 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+
+    transform: translateY(-100%);
+    transition:
+      transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+      opacity 0.2s ease-in;
+
+    &:focus-visible {
+      transform: translateY(0);
+      transition-duration: 0.4s;
+    }
+
+    @include hb {
+      display: none;
+    }
+  }
+
+  main {
+    min-height: calc(100vh - $header-height);
+    // この背景色を body に指定すると、ヘッダーのバックドロップのぼかし効果が正常に動作しなくなる。
+    background-color: $color-background;
+    // メインビジュアル等の 100vw ブレイクアウトによる横スクロールを防止
+    overflow-x: clip;
+
+    .inner {
+      width: min(
+        100% - $content-spacing-desktop * 2,
+        $max-content-width-desktop
+      );
+      margin-inline: auto;
+      padding-bottom: $content-spacing-desktop;
+
+      @include sp {
+        width: min(
+          100% - $content-spacing-mobile * 2,
+          $max-content-width-mobile
+        );
+        padding-bottom: $content-spacing-mobile;
+      }
+    }
+  }
+</style>

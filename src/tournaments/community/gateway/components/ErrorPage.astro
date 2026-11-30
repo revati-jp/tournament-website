@@ -1,0 +1,87 @@
+---
+import { BASE_PATH } from "../constants/tournament";
+import Layout from "../layouts/Layout.astro";
+import Button from "./ui/Button.astro";
+
+interface Props {
+  statusCode: number;
+  title: string;
+  message: string;
+}
+
+const { statusCode, title, message } = Astro.props;
+---
+
+<Layout
+  title={`${statusCode} - ${title}`}
+  meta={{ description: "ページの表示中にエラーが発生しました。" }}
+  seo={{ noindex: true, disableCanonical: true }}
+>
+  <div class="error-page">
+    <div class="container">
+      <h1>{statusCode}</h1>
+      <h2>{title}</h2>
+      <p>{message}</p>
+      <div class="actions">
+        <Button variant="outlined" color="secondary" href={BASE_PATH}>
+          ホームへ戻る
+        </Button>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style lang="scss">
+  @use "../styles" as *;
+
+  .error-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 70vh;
+    padding: 4rem 2rem;
+    text-align: center;
+  }
+
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    @include font-sofia-sans-extra-condensed-900;
+    line-height: 1;
+    margin: 0;
+    color: $color-primary;
+    text-shadow: 0 0 20px rgba($color-primary, 0.4);
+  }
+
+  h2 {
+    @include font-zalando-sans-expanded-500;
+    margin: 1rem 0;
+  }
+
+  p {
+    margin-bottom: 2.5rem;
+    opacity: 0.8;
+  }
+
+  .actions {
+    display: flex;
+    justify-content: center;
+  }
+
+  @include hb {
+    h1 {
+      font-size: 6rem;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+    }
+
+    p {
+      font-size: 1rem;
+    }
+  }
+</style>

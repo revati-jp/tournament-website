@@ -1,29 +1,30 @@
 ---
-import GatewayLayout from "@layouts/community/GatewayLayout.astro";
-import SectionTitle from "@components/community/gateway/ui/SectionTitle.astro";
-import Card from "@components/community/gateway/ui/Card.astro";
-import { GATEWAY_SPONSORS } from "@constants/community/gateway/sponsors";
-import Button from "@components/community/gateway/ui/Button.astro";
+import { BASE_PATH } from "@tournaments/community/gateway/constants/tournament";
+import Layout from "@tournaments/community/gateway/layouts/Layout.astro";
+import SectionTitle from "@tournaments/community/gateway/components/ui/SectionTitle.astro";
+import Card from "@tournaments/community/gateway/components/ui/Card.astro";
+import { SPONSORS } from "@tournaments/community/gateway/constants/sponsors";
+import Button from "@tournaments/community/gateway/components/ui/Button.astro";
 
 const description =
   'REVATI Community Cup "Gateway" のスポンサー情報を掲載しています。';
 ---
 
-<GatewayLayout title="Sponsors" meta={{ description }}>
+<Layout title="Sponsors" meta={{ description }}>
   <SectionTitle primary="SPONSORS" secondary="スポンサー" />
 
   <div class="sponsor-container">
-    {GATEWAY_SPONSORS.map((sponsor) => (
+    {SPONSORS.map((sponsor) => (
       <Card item={sponsor} />
     ))}
   </div>
 
   <div class="back-button">
-    <Button href="/community/gateway#sponsors" variant="outlined" color="gray">
+    <Button href={`${BASE_PATH}#sponsors`} variant="outlined" color="gray">
       TOPへ戻る
     </Button>
   </div>
-</GatewayLayout>
+</Layout>
 
 <style lang="scss">
   .sponsor-container {

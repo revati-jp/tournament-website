@@ -6,11 +6,13 @@ import { sveltePreprocess } from "svelte-preprocess";
 /**
  * すべての SCSS（`.astro` / `.scss` / `.svelte`）の先頭に挿入する共通の `@use`。
  * `astro.config.mjs` からも参照する。
+ *
+ * 大会専用の SCSS（`src/tournaments/<大会種類>/<大会>/styles/`）はここに追加せず、
+ * 使うファイルごとに `@use` する。
  */
 export const SCSS_PRELUDE = [
   '@use "src/styles/_color.scss" as *;',
   '@use "src/styles/_mixin.scss" as *;',
-  '@use "src/styles/community/gateway/_index.scss" as commGateway;',
 ].join("\n");
 
 /** @type {SvelteConfig} */
