@@ -29,7 +29,8 @@ export default defineConfig([
     },
   },
   {
-    files: ["scripts/**/*.ts", "scripts/**/*.js"],
+    // Node.js で実行するスクリプトと、ルートの設定ファイル
+    files: ["scripts/**/*.ts", "scripts/**/*.js", "*.config.{js,mjs,ts}"],
     languageOptions: {
       globals: {
         ...globals.node,
