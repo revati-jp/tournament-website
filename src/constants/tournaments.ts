@@ -45,6 +45,28 @@ export function getPathToTournament(tournament: Tournament) {
   return `/${tournament.type}/${tournament.slug}`;
 }
 
+/** パス（例: `/community/gateway/schedules`）が属する大会を返す。 */
+export function getTournamentFromPath(
+  pathname: string,
+): Tournament | undefined {
+  const [type, slug] = pathname.split("/").filter((segment) => segment !== "");
+  if (type === undefined || slug === undefined) return undefined;
+
+  return TOURNAMENTS.find(
+    (tournament) => tournament.type === type && tournament.slug === slug,
+  );
+}
+
+/**
+ * 大会のエラーページ（`src/pages/<大会種類>/<大会>/<ステータスコード>.astro`）のパスを返す。
+ */
+export function getPathToErrorPage(
+  tournament: Tournament,
+  statusCode: 404 | 500,
+) {
+  return `${getPathToTournament(tournament)}/${statusCode}`;
+}
+
 export function getCurrentDateInJapan(date = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Tokyo",
