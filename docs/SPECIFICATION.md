@@ -113,6 +113,7 @@ Discord 上の資料を参照。
   - `main`: 開発
   - `<type>/*`: トピック（`<type>` は Conventional Commits の type。例: `feat/*`、`fix/*`、`refactor/*`）
   - `production`: プロダクション
+    - `production` へのマージは本番環境への適用を意味する
 - 整形等: Vite+（Oxfmt）+ ESLint
 - デプロイ: Cloudflare Workers
 - バージョニング: 無し
