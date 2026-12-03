@@ -26,7 +26,7 @@ jobs:
       pull-requests: read
       issues: read
       id-token: write
-      actions: read # Required for Claude to read CI results on PRs
+      actions: read # PR の CI 結果を Claude が読むために必要
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -39,14 +39,11 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
-          # This is an optional setting that allows Claude to read CI results on PRs
+          # PR の CI 結果を Claude が読めるようにする
           additional_permissions: |
             actions: read
 
-          # Optional: Give a custom prompt to Claude. If this is not specified, Claude will perform the instructions specified in the comment that tagged it.
-          # prompt: 'Update the pull request description to include a summary of changes.'
-
-          # Optional: Add claude_args to customize behavior and configuration
-          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
-          # or https://code.claude.com/docs/en/cli-reference for available options
+          # 任意: claude_args で Claude Code の動作を調整する（例: 使えるコマンドを増やす）
+          # 指定できる項目は https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
+          # と https://code.claude.com/docs/en/cli-reference を参照
           # claude_args: '--allowed-tools Bash(gh pr *)'
