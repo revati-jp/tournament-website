@@ -1,14 +1,25 @@
 ---
-import { WEBSITE_BASE_URL } from "@utils";
+import { WEBSITE_BASE_URL, COPYRIGHT } from "@utils";
 
 interface Props {
-  title?: string;
+  /** ページ名 */
+  title: string;
+  /** サイト名。指定すると `<title>` が「サイト名 | ページ名」になる */
+  siteName?: string;
+  description?: string;
   noindex?: boolean;
   disableCanonical?: boolean;
 }
 
-const { noindex = false, disableCanonical = false } = Astro.props;
+const {
+  title,
+  siteName,
+  description,
+  noindex = false,
+  disableCanonical = false,
+} = Astro.props;
 
+const fullTitle = siteName === undefined ? title : `${siteName} | ${title}`;
 const canonicalUrl = WEBSITE_BASE_URL + Astro.url.pathname;
 ---
 
@@ -35,6 +46,21 @@ const canonicalUrl = WEBSITE_BASE_URL + Astro.url.pathname;
     <meta name="twitter:site" content="@revati_jp" />
     <meta property="og:locale" content="ja_JP" />
     {noindex && <meta name="robots" content="noindex" />}
+
+    <title>{fullTitle}</title>
+    <meta name="title" content={title} />
+    <meta property="og:title" content={title} />
+    {siteName !== undefined && (
+      <meta property="og:site_name" content={siteName} />
+    )}
+    {description !== undefined && (
+      <>
+        <meta name="description" content={description} />
+        <meta property="og:description" content={description} />
+      </>
+    )}
+    <meta property="og:type" content="website" />
+    <meta name="copyright" content={COPYRIGHT} />
 
     <meta name="keywords" content="revati" />
     <meta

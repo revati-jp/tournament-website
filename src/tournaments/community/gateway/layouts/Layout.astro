@@ -5,7 +5,7 @@ import BaseLayout from "@layouts/BaseLayout.astro";
 import Header from "../components/header/Header.astro";
 import Footer from "../components/footer/Footer.astro";
 import TournamentAnnouncementBar from "@components/TournamentAnnouncementBar.astro";
-import { WEBSITE_BASE_URL, COPYRIGHT } from "@utils";
+import { WEBSITE_BASE_URL } from "@utils";
 import { BASE_PATH, TOURNAMENT } from "../constants/tournament";
 
 import keyVisual from "../assets/kv_full.webp";
@@ -23,32 +23,22 @@ interface Props {
 
 const { title, meta, seo } = Astro.props;
 
-const websiteTitle = TOURNAMENT.label;
-const fullTitle = `${websiteTitle} | ${title}`;
-
 const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
 ---
 
 <BaseLayout
+  title={title}
+  siteName={TOURNAMENT.label}
+  description={meta.description}
   noindex={seo?.noindex ?? false}
   disableCanonical={seo?.disableCanonical ?? false}
 >
   <Fragment slot="head">
     <meta name="thumbnail" content={absThumbnailPath} />
 
-    <meta property="og:site_name" content={websiteTitle} />
     {/* ↓ Sass 変数 `$color-primary`（`styles/_color.scss`） */}
     <meta name="theme-color" content="#e4ff00" />
 
-    <title>{fullTitle}</title>
-    <meta name="title" content={title} />
-    <meta name="description" content={meta.description} />
-    <meta name="copyright" content={COPYRIGHT} />
-
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={meta.description} />
-
-    <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:image" content={absThumbnailPath} />
 
