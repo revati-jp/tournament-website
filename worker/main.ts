@@ -2,8 +2,9 @@ import {
   getCurrentDateInJapan,
   getLatestTournament,
   getLatestTournamentByType,
-  getOngoingTournamentsByType,
+  getNewerLatestTournament,
   getPathToTournament,
+  getTournamentPhase,
   isTournamentEnded,
   TOURNAMENTS,
 } from "@constants/tournaments";
@@ -45,11 +46,11 @@ function rewriteTournamentPage(
 ): Response {
   const currentDate = getCurrentDateInJapan();
   const isEnded = isTournamentEnded(tournament, currentDate);
-  const ongoingTournamentKeys = new Set(
-    getOngoingTournamentsByType(tournament.type, currentDate).map(
-      ({ type, slug }) => `${type}/${slug}`,
-    ),
-  );
+  const latestTournament = getNewerLatestTournament(tournament);
+  const latestTournamentPhase =
+    latestTournament === undefined
+      ? undefined
+      : getTournamentPhase(latestTournament, currentDate);
 
   const rewriter = new HTMLRewriter()
     .on("[data-tournament-announcement]", {
@@ -61,23 +62,12 @@ function rewriteTournamentPage(
         }
       },
     })
-    .on("[data-ongoing-tournaments]", {
+    .on("[data-latest-tournament-label]", {
       element(element) {
-        if (0 < ongoingTournamentKeys.size) {
-          element.removeAttribute("hidden");
-        } else {
-          element.setAttribute("hidden", "");
-        }
-      },
-    })
-    .on("[data-ongoing-tournament-link]", {
-      element(element) {
-        const tournamentKey = element.getAttribute("data-tournament-key");
+        // 最新の大会の開催状況に合う案内文だけを表示する。
+        const phase = element.getAttribute("data-latest-tournament-label");
 
-        if (
-          tournamentKey !== null &&
-          ongoingTournamentKeys.has(tournamentKey)
-        ) {
+        if (phase === latestTournamentPhase) {
           element.removeAttribute("hidden");
         } else {
           element.setAttribute("hidden", "");
