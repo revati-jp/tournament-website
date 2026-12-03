@@ -1,8 +1,6 @@
 // @ts-check
 import { defineConfig, fontProviders } from "astro/config";
 
-import { copyFile } from "node:fs/promises";
-
 import svelte from "@astrojs/svelte";
 import license from "rollup-plugin-license";
 
@@ -18,7 +16,7 @@ const ALLOWED_LICENSES = ["MIT", "ISC"];
 const VERIFIED_UNLICENSED_PACKAGES = [];
 
 /**
- * ビルド後に、最新の大会の 404 ページをルートの `404.html` として複製する。
+ * 最新の大会の 404 ページを、ルートの `/404`（ビルド後は `404.html`）としても出力する。
  *
  * Worker を通さないパス（`wrangler.jsonc` の `run_worker_first` を参照）や
  * `astro preview` では、ルートの `404.html` が 404 ページとして使われる。
@@ -29,12 +27,12 @@ function rootNotFoundPage() {
   return {
     name: "root-not-found-page",
     hooks: {
-      "astro:build:done": async ({ dir }) => {
+      "astro:config:setup": ({ injectRoute }) => {
         const path = getPathToErrorPage(getLatestTournament(), 404);
-        await copyFile(
-          new URL(`.${path}/index.html`, dir),
-          new URL("./404.html", dir),
-        );
+        injectRoute({
+          pattern: "/404",
+          entrypoint: `./src/pages${path}.astro`,
+        });
       },
     },
   };
