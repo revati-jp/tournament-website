@@ -10,6 +10,8 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",
+    // Worker を通さないパスの 404 では、ルートの `404.html` を返す。
+    // （ビルド時に、最新の大会の 404 ページから生成される。`astro.config.mjs` を参照）
     "not_found_handling": "404-page",
   },
 }
