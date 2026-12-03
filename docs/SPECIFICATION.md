@@ -111,7 +111,7 @@ Discord 上の資料を参照。
 
 - ブランチ
   - `main`: 開発
-  - `feat/*`, `fix/*`: トピック
+  - `<type>/*`: トピック（`<type>` は Conventional Commits の type。例: `feat/*`、`fix/*`、`refactor/*`）
   - `production`: プロダクション
 - 整形等: Vite+（Oxfmt）+ ESLint
 - デプロイ: Cloudflare Workers
