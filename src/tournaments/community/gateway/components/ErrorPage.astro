@@ -50,6 +50,7 @@ const { statusCode, title, message } = Astro.props;
 
   h1 {
     @include font-sofia-sans-extra-condensed-900;
+    font-size: 6rem;
     line-height: 1;
     margin: 0;
     color: $color-primary;
@@ -58,6 +59,7 @@ const { statusCode, title, message } = Astro.props;
 
   h2 {
     @include font-zalando-sans-expanded-500;
+    font-size: 1.5rem;
     margin: 1rem 0;
   }
 
@@ -69,19 +71,5 @@ const { statusCode, title, message } = Astro.props;
   .actions {
     display: flex;
     justify-content: center;
-  }
-
-  @include hb {
-    h1 {
-      font-size: 6rem;
-    }
-
-    h2 {
-      font-size: 1.5rem;
-    }
-
-    p {
-      font-size: 1rem;
-    }
   }
 </style>
