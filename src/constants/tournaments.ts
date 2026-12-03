@@ -102,12 +102,25 @@ export function isTournamentEnded(
   return tournament.endDate < currentDate;
 }
 
-export function getOngoingTournamentsByType(
-  type: TournamentType,
+export type TournamentPhase = "upcoming" | "ongoing" | "ended";
+
+export function getTournamentPhase(
+  tournament: Tournament,
   currentDate: string,
-): Tournament[] {
-  return TOURNAMENTS.filter(
-    (tournament) =>
-      tournament.type === type && isTournamentOngoing(tournament, currentDate),
-  );
+): TournamentPhase {
+  if (isTournamentEnded(tournament, currentDate)) return "ended";
+  if (isTournamentOngoing(tournament, currentDate)) return "ongoing";
+  return "upcoming";
+}
+
+/**
+ * 同じ大会種類の最新の大会を返す。
+ * 渡された大会自身が最新の場合は `undefined` を返す。
+ */
+export function getNewerLatestTournament(
+  tournament: Tournament,
+): Tournament | undefined {
+  const latest = getLatestTournamentByType(tournament.type);
+  if (latest.slug === tournament.slug) return undefined;
+  return latest;
 }
