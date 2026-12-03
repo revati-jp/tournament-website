@@ -89,6 +89,8 @@ const latestTournamentPhase =
     };
   }
 
+  // ClientRouter を使わない大会では astro:page-load が発火しないため、読み込み時にも実行する。
+  initializeTournamentAnnouncement();
   document.addEventListener(
     "astro:page-load",
     initializeTournamentAnnouncement,

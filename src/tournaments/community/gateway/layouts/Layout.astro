@@ -1,5 +1,6 @@
 ---
 import { Font } from "astro:assets";
+import { ClientRouter } from "astro:transitions";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import Header from "../components/header/Header.astro";
 import Footer from "../components/footer/Footer.astro";
@@ -69,6 +70,9 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
     />
 
     <slot name="head" />
+
+    {/* ページ遷移アニメーション。使うかどうかは大会ごとに決める */}
+    <ClientRouter />
   </Fragment>
 
   <div class="layout">
