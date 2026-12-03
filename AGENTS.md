@@ -9,7 +9,7 @@ REVATI Community CUP という Overwatch の大会の公式ウェブサイト (t
 
 ## 技術スタック
 
-- フロントエンド: Astro v6, Svelte（インテグレーション）, SCSS
+- フロントエンド: Astro v7, Svelte（インテグレーション）, SCSS
 - 言語: TypeScript（strict モード）
 - ホスティング: Cloudflare Workers
 - リポジトリ: https://github.com/revati-jp/tournament-website-dev

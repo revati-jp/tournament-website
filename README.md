@@ -54,7 +54,7 @@
 ## 使用技術
 
 - pnpm
-- Astro v6
+- Astro v7
   - Svelte（インテグレーション）
   - SCSS
   - TypeScript
