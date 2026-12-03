@@ -39,6 +39,9 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
+          # Claude が作るブランチの名前を、トピックブランチの規約（<type>/<説明>）に合わせる
+          branch_prefix: "chore/claude-"
+
           # PR の CI 結果を Claude が読めるようにする
           additional_permissions: |
             actions: read
