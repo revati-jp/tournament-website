@@ -33,6 +33,15 @@ jobs:
         with:
           fetch-depth: 1
 
+      # Claude が pnpm run check などを実行できるようにする
+      - name: Setup pnpm and Node.js
+        uses: pnpm/setup@v3
+        with:
+          cache: true
+
+      - name: Generate licenses.json
+        run: pnpm run licenses
+
       - name: Run Claude Code
         id: claude
         uses: anthropics/claude-code-action@v1
