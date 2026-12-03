@@ -1,5 +1,4 @@
 ---
-import { ClientRouter } from "astro:transitions";
 import { WEBSITE_BASE_URL, COPYRIGHT } from "@utils";
 
 interface Props {
@@ -72,8 +71,6 @@ const canonicalUrl = WEBSITE_BASE_URL + Astro.url.pathname;
     {!disableCanonical && <link rel="canonical" href={canonicalUrl} />}
 
     <slot name="head" />
-
-    <ClientRouter />
   </head>
   <body>
     <slot />
