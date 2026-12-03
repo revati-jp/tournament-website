@@ -9,7 +9,7 @@ REVATI Community CUP という Overwatch の大会の公式ウェブサイト (t
 
 ## 技術スタック
 
-- フロントエンド: Astro v6, Svelte（インテグレーション）, SCSS
+- フロントエンド: Astro v7, Svelte（インテグレーション）, SCSS
 - 言語: TypeScript（strict モード）
 - ホスティング: Cloudflare Workers
 - リポジトリ: https://github.com/revati-jp/tournament-website-dev
@@ -75,6 +75,7 @@ import revatiIcon from "@assets/revati/icon_white.svg";
 - `z-index` プロパティを使用する際は、`docs/SPECIFICATION.md` 内の z-index リストを更新すること。
 - コミットメッセージはタイトルと本文を日本語として、Conventional Commits 1.0.0 に準拠すること。
   - 必要に応じてスコープも記述
+- トピックブランチ名は `<type>/<説明>` とし、`<type>` には Conventional Commits の type を使うこと（例: `feat/tournament-error-pages`、`refactor/tournament-dirs`）。
 
 ## その他ドキュメント
 

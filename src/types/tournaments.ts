@@ -6,4 +6,4 @@ export interface Tournament {
   endDate: string;
 }
 
-export type TournamentType = "community" | "tmp-cup";
+export type TournamentType = "community";

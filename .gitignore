@@ -26,3 +26,6 @@ pnpm-debug.log*
 .idea/
 
 .vscode/settings.json
+
+# Claude Code
+.claude/
