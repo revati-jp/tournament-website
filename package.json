@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "pnpm run licenses && astro build",
+    "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
     "licenses": "vpx ./scripts/collect-licenses.ts",
