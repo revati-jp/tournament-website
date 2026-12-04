@@ -15,9 +15,9 @@
 - `/licenses` - **ライセンス情報ページ**
 - `/`: 最新の大会のホームにリダイレクト
   （ディレクトリ構造を再現してのリダイレクトは特に行わず、無効なページは404に）
-- `/<tournament-type>` - **大会種類ディレクトリ**: "community" のように大会種類を分ける
+- `/<大会種類>` - **大会種類ディレクトリ**: "community" のように大会種類を分ける
   （ルートのような感じで、その大会種類の最新の大会のホームにリダイレクト）
-  - `/<tournament>` - **各大会ウェブサイト**: "gateway" や "vol2" のような各大会のウェブサイト
+  - `/<大会>` - **各大会ウェブサイト**: "gateway" や "vol2" のような各大会のウェブサイト
     - `./` - **ホーム**: 大会の基本的な情報（名前、日程、ルール、開催地、お問い合わせ、チケット URL への誘導など）、予選を突破したチームの紹介（チーム名・選手の情報など）
     - `schedules` - **大会スケジュールページ**: 大会のタイムスケジュール
     - `regulations` - **大会ルールページ**: 大会ルールの詳細の紹介
@@ -85,9 +85,9 @@
 
 ※ 各大会ウェブサイト専用のファイルは、次の 3 か所に置く。
 
-- `src/tournaments/<tournament-type>/<tournament>/`: ページと favicon 以外のすべて
-- `src/pages/<tournament-type>/<tournament>/`: ページ
-- `public/images/<tournament-type>/<tournament>/`: favicon
+- `src/tournaments/<大会種類>/<大会>/`: ページと favicon 以外のすべて
+- `src/pages/<大会種類>/<大会>/`: ページ
+- `public/images/<大会種類>/<大会>/`: favicon
 
 `src/assets/` や `src/components/` などの直下には、全大会で共通のものだけを置く。
 
