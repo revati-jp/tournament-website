@@ -24,7 +24,8 @@
 
 ## ドキュメント
 
-- 仕様書: [docs/SPECIFICATION.md](./docs/SPECIFICATION.md)
+- 全体の仕様書: [docs/SPECIFICATION.md](./docs/SPECIFICATION.md)
+- 各大会の仕様書: `docs/tournaments/<大会種類>/<大会>.md`（一覧は[全体の仕様書](./docs/SPECIFICATION.md#各大会の仕様書)を参照）
 - AGENTS.md: [AGENTS.md](./AGENTS.md)
 
 ## 環境構築
