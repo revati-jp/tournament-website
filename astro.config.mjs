@@ -8,6 +8,7 @@ import {
   getLatestTournament,
   getPathToErrorPage,
 } from "./src/constants/tournaments.ts";
+import { collectLicenses } from "./scripts/collect-licenses.ts";
 import { SCSS_PRELUDE } from "./svelte.config.js";
 
 const ALLOWED_LICENSES = ["MIT", "ISC"];
@@ -33,6 +34,26 @@ function rootNotFoundPage() {
           pattern: "/404",
           entrypoint: `./src/pages${path}.astro`,
         });
+      },
+    },
+  };
+}
+
+/**
+ * `/licenses` ページが読み込む `.astro/licenses.json` を生成する。
+ *
+ * `astro dev` / `astro build` / `astro sync` などのどのコマンドでも最初に実行されるので、
+ * 事前に `pnpm run licenses` を実行する必要はない。
+ *
+ * @returns {import("astro").AstroIntegration}
+ */
+function licensesJson() {
+  return {
+    name: "licenses-json",
+    hooks: {
+      "astro:config:setup": async ({ logger }) => {
+        await collectLicenses();
+        logger.info("licenses.json を生成しました。");
       },
     },
   };
@@ -93,5 +114,5 @@ export default defineConfig({
     ],
   },
 
-  integrations: [svelte(), rootNotFoundPage()],
+  integrations: [svelte(), rootNotFoundPage(), licensesJson()],
 });

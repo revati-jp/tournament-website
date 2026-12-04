@@ -23,9 +23,6 @@ jobs:
         with:
           cache: true
 
-      - name: Generate licenses.json
-        run: pnpm run licenses
-
       - name: Check
         run: pnpm run check
 

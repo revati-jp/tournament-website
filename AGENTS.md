@@ -17,8 +17,7 @@ REVATI Community CUP という Overwatch の大会の公式ウェブサイト (t
 ## コマンド
 
 - 開発サーバー起動: `pnpm run dev`
-  - `pnpm run licenses` を先に実行して、`licenses.json` を生成する
-- ビルド: `pnpm run build`（ビルドでは `licenses.json` が自動で生成される）
+- ビルド: `pnpm run build`
 - チェック・整形・Lint: `pnpm run check && pnpm run format && pnpm run lint`
 
 ## import エイリアス

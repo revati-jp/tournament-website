@@ -43,12 +43,7 @@
    pnpm install --frozen-lockfile
    ```
 1. 開発サーバーを起動
-
    ```bash
-   # 開発サーバーを起動する前に、`licenses.json` を生成（`pnpm run build` では自動で実行される）
-   pnpm run licenses
-
-   # 起動する
    pnpm run dev
    ```
 
@@ -73,7 +68,7 @@
 | `pnpm run dev`       | 開発サーバーを起動 (`localhost:4321`)                                                         |
 | `pnpm run build`     | プロダクション用にプロジェクトを `./dist/` にビルド                                           |
 | `pnpm run preview`   | ビルドされたサイトをローカルでプレビュー                                                      |
-| `pnpm run licenses`  | `licenses.json` を生成                                                                        |
+| `pnpm run licenses`  | `licenses.json` を生成（`dev` や `build`、`check` では自動で実行される）                      |
 | `pnpm run format`    | Oxfmt（`vp fmt`）を使用してコードをフォーマット                                               |
 | `pnpm run check`     | エラーをチェック                                                                              |
 | `pnpm run lint`      | 整形の確認と ESLint によるコード検査                                                          |
