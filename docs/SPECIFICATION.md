@@ -16,9 +16,9 @@
 - `/licenses` - **ライセンス情報ページ**
 - `/`: 最新の大会のホームにリダイレクト
   （ディレクトリ構造を再現してのリダイレクトは特に行わず、無効なページは404に）
-- `/<tournament-type>` - **大会種類ディレクトリ**: "community" のように大会種類を分ける
+- `/<大会種類>` - **大会種類ディレクトリ**: "community" のように大会種類を分ける
   （ルートのような感じで、その大会種類の最新の大会のホームにリダイレクト）
-  - `/<tournament>` - **各大会ウェブサイト**: "gateway" や "vol2" のような各大会のウェブサイト
+  - `/<大会>` - **各大会ウェブサイト**: "gateway" や "vol2" のような各大会のウェブサイト
     - `./` - **ホーム**: 大会の基本的な情報
     - `404` - **404 ページ**: 大会サイト内の存在しないパスで表示
     - `500` - **エラーページ**: サーバー内部でエラーが発生したときに表示
@@ -87,10 +87,10 @@
 
 ※ 各大会ウェブサイト専用のファイルは、次の 4 か所に置く。
 
-- `src/tournaments/<tournament-type>/<tournament>/`: ページ・favicon・仕様書以外のすべて
-- `src/pages/<tournament-type>/<tournament>/`: ページ
-- `public/images/<tournament-type>/<tournament>/`: favicon
-- `docs/tournaments/<tournament-type>/<tournament>.md`: 仕様書
+- `src/tournaments/<大会種類>/<大会>/`: ページ・favicon・仕様書以外のすべて
+- `src/pages/<大会種類>/<大会>/`: ページ
+- `public/images/<大会種類>/<大会>/`: favicon
+- `docs/tournaments/<大会種類>/<大会>.md`: 仕様書
 
 `src/assets/` や `src/components/` などの直下には、全大会で共通のものだけを置く。
 
@@ -150,7 +150,7 @@
 
 ## 各大会の仕様書
 
-大会ごとに異なる仕様は、`docs/tournaments/<tournament-type>/<tournament>.md` に書く。
+大会ごとに異なる仕様は、`docs/tournaments/<大会種類>/<大会>.md` に書く。
 
 - [REVATI Community CUP "Gateway"](./tournaments/community/gateway.md)
 

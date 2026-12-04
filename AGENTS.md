@@ -80,6 +80,8 @@ import revatiIcon from "@assets/revati/icon_white.svg";
 - コミットメッセージはタイトルと本文を日本語として、Conventional Commits 1.0.0 に準拠すること。
   - 必要に応じてスコープも記述
 - トピックブランチ名は `<type>/<説明>` とし、`<type>` には Conventional Commits の type を使うこと（例: `feat/tournament-error-pages`、`refactor/tournament-dirs`）。
+- フォントやアイコンなど、npm パッケージ以外の第三者の素材を追加する際は、`src/constants/OTHER_LICENSES.ts` にライセンス情報を追加すること。
+  - npm パッケージのライセンス情報は `licenses.json` に自動で含まれるため、追加は不要。
 
 ## その他ドキュメント
 

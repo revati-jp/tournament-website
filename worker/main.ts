@@ -118,7 +118,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 
   const segments = url.pathname.split("/").filter(Boolean);
 
-  // `/<tournament-type>/` はそのtypeの最新の大会へリダイレクト
+  // `/<大会種類>/` はその大会種類の最新の大会へリダイレクト
   if (segments.length === 1) {
     const tournamentType = segments[0];
 
