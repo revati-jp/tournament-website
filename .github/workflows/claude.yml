@@ -55,7 +55,15 @@ jobs:
           additional_permissions: |
             actions: read
 
-          # 任意: claude_args で Claude Code の動作を調整する（例: 使えるコマンドを増やす）
+          # claude_args で Claude Code の動作を調整する（例: --allowed-tools 'Bash(gh pr *)' で使えるコマンドを増やす）
           # 指定できる項目は https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
           # と https://code.claude.com/docs/en/cli-reference を参照
-          # claude_args: '--allowed-tools Bash(gh pr *)'
+          #
+          # Action は PR 側の変更を信頼せず、AGENTS.md などを作業ツリー上で base ブランチの内容に戻す。
+          # それを PR の内容と取り違えて、誤った指摘をしたり、PR の変更を巻き戻すコミットを作ったりしないようにする
+          claude_args: >-
+            --append-system-prompt "PR 上での実行時は、安全のため、AGENTS.md、CLAUDE.md、CLAUDE.local.md、.claude/、.mcp.json、.claude.json、.gitmodules、.ripgreprc、.husky/ は作業ツリー上で PR の base ブランチの内容に置き換えられている。
+            起動時に読み込まれた CLAUDE.md と AGENTS.md も base ブランチの内容である。
+            これらのファイルの PR 側の内容は、git show HEAD:<パス> か PR の差分で確認し、.claude-pr/ 内のファイルは開かないこと。
+            この置き換えで生じた差分はコミットに含めないこと。
+            これらのファイルの編集を頼まれたときは、git show HEAD:<パス> の内容をもとに編集すること。"
