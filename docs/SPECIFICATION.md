@@ -1,9 +1,10 @@
 # 仕様書
 
+全大会のウェブサイトでの共通の仕様をまとめている。
+大会ごとに異なる仕様（ページ構成、デザイン、z-index など）は、[各大会の仕様書](#各大会の仕様書)に書く。
+
 ## 概要
 
-- 名前:
-  - `/community`: REVATI Community CUP
 - URL: https://tournament.revati.jp
 - リポジトリ:
   - 開発 (Private): https://github.com/revati-jp/tournament-website-dev
@@ -12,19 +13,24 @@
 
 ## サイトマップ
 
-- `licenses` - **ライセンス情報ページ**
+- `/licenses` - **ライセンス情報ページ**
 - `/`: 最新の大会のホームにリダイレクト
   （ディレクトリ構造を再現してのリダイレクトは特に行わず、無効なページは404に）
-- `/<tournament-type>` - **大会種類ディレクトリ**: "community" のように大会種類を分ける
+- `/<大会種類>` - **大会種類ディレクトリ**: "community" のように大会種類を分ける
   （ルートのような感じで、その大会種類の最新の大会のホームにリダイレクト）
-  - `/<tournament>` - **各大会ウェブサイト**: "gateway" や "vol2" のような各大会のウェブサイト
-    - `./` - **ホーム**: 大会の基本的な情報（名前、日程、ルール、開催地、お問い合わせ、チケット URL への誘導など）
-    - `schedules` - **大会スケジュールページ**: 大会のタイムスケジュール
-    - `regulations` - **大会ルールページ**: 大会ルールの詳細の紹介
-    - `teams` - **チーム紹介ページ**: 予選を突破したチームの紹介（チーム名・選手の情報など）
-    - `sponsors` - **スポンサーページ**: スポンサー企業の紹介
-- 404ページ
-- エラーページ
+  - `/<大会>` - **各大会ウェブサイト**: "gateway" や "vol2" のような各大会のウェブサイト
+    - `./` - **ホーム**: 大会の基本的な情報
+    - `404` - **404 ページ**: 大会サイト内の存在しないパスで表示
+    - `500` - **エラーページ**: サーバー内部でエラーが発生したときに表示
+
+※どの大会にも、ホーム・404 ページ・エラーページの 3 つを用意する。それ以外のページは大会ごとに決め、[各大会の仕様書](#各大会の仕様書)に書く。
+
+※大会サイト外のパスでは、最新の大会の 404 ページとエラーページを表示する。
+
+- 本番環境: Worker（`worker/main.ts`）が、404 ページとエラーページの両方を振り分ける。
+- 開発サーバー: ミドルウェア（`src/middleware.ts`）が、404 ページだけを振り分ける。
+  ページの描画で例外が起きたときは Astro 標準のエラー画面になるため、エラーページの配信は `wrangler dev` で確認する。
+- Worker を通さないパス（`/_astro/*` と `/images/*`）と `astro preview`: 最新の大会の 404 ページをルートの `404.html` としても出力し（`astro.config.mjs`）、それを表示する。
 
 ※古い大会のウェブページからの自動リダイレクトは行わない。[後述](#その他要件)の通り軽い誘導は行う。
 
@@ -33,7 +39,10 @@
 ```
 ├── astro.config.mjs
 ├── docs
-│   └── SPECIFICATION.md
+│   ├── SPECIFICATION.md — 全体の仕様書
+│   └── tournaments — 各大会の仕様書
+│       └── community
+│           └── gateway.md
 ├── eslint.config.js
 ├── package.json
 ├── pnpm-lock.yaml
@@ -47,74 +56,107 @@
 │   ├── constants
 │   │   └── tournaments.ts — 大会の情報や関連するユーティリティを定義
 │   ├── layouts
-│   │   ├── BaseLayout.astro — 全大会サイト共通のレイアウト
-│   │   └── GatewayLayout.astro — Community CUP Gateway 大会のレイアウト
+│   │   └── BaseLayout.astro — 全大会サイト共通のレイアウト
+│   ├── middleware.ts — 開発サーバーで大会ごとの 404 ページを表示
 │   ├── pages
 │   │   ├── community ― 大会種類 "Community CUP" のディレクトリ
-│   │   │   └── gateway ― Community CUP の大会 "Gateway" のディレクトリ
+│   │   │   └── gateway ― Community CUP の大会 "Gateway" のページ
 │   │   └── index.astro — 最新の大会ホームへリダイレクト
-│   ├── styles
+│   ├── styles — 全体共通の SCSS
+│   ├── tournaments — 大会専用のファイル（ページ・favicon・仕様書以外）
+│   │   └── community
+│   │       └── gateway
+│   │           ├── assets
+│   │           ├── components
+│   │           ├── constants
+│   │           │   └── tournament.ts — 大会の情報とルートパス（`BASE_PATH`）
+│   │           ├── layouts
+│   │           │   └── Layout.astro — 大会のレイアウト
+│   │           ├── styles — 大会専用の SCSS（`_index.scss` を `@use` する）
+│   │           ├── types
+│   │           └── utils
 │   ├── types
 │   └── utils
 ├── worker
 │   └── main.ts — Cloudflare Worker のエントリーポイント
+├── vite.config.ts — Vite+ のツールチェーン設定（整形など）
 ├── svelte.config.js
 ├── tsconfig.json
 └── wrangler.jsonc
 ```
 
-※ `src/assets/` や `public/images/`、`src/components/`、`src/styles/` などのディレクトリについては、
-各大会ウェブサイト専用のものは `src/assets/<tournament-type>/<tournament>/` のように大会ごとにサブディレクトリを切る。
+※ 各大会ウェブサイト専用のファイルは、次の 4 か所に置く。
+
+- `src/tournaments/<大会種類>/<大会>/`: ページ・favicon・仕様書以外のすべて
+- `src/pages/<大会種類>/<大会>/`: ページ
+- `public/images/<大会種類>/<大会>/`: favicon
+- `docs/tournaments/<大会種類>/<大会>.md`: 仕様書
+
+`src/assets/` や `src/components/` などの直下には、全大会で共通のものだけを置く。
 
 ## 使用技術
 
 - pnpm
-- Astro v6
+- Astro v7
   - Svelte（インテグレーション）
   - SCSS
   - TypeScript
 
 ## デザイン
 
-Discord 上の資料を参照。
+デザインは大会ごとに決め、[各大会の仕様書](#各大会の仕様書)に書く。全大会で共通なのは次の点だけ。
 
-- カラーパレット
-  - 青: `#1b44ad`
-  - 黄: `#e4ff00`
-- フォント（mixin を使用して指定）
-  - Noto Sans JP (日本語メインフォント)
-    - 太さ: デフォルト (400)
-  - Zalando Sans Expanded (ヘッダー・フッターのナビゲーション用)
-    - 太さ: 500
-  - Sofia Sans Extra Condensed (その他見出し等で使用)
-    - 太さ: 800, 900
-- ブレイクポイント: 788px（従来通り）
+- カラーパレット: 全体共通の色は現時点で無し（追加するときは `src/styles/_color.scss` に定義する）
+- フォント
+  - 使う書体と太さは、どの大会のものも `astro.config.mjs` の `fonts` に登録する
+  - `<Font>` での読み込みは各大会のレイアウトに、指定に使う mixin は各大会の `styles/_mixin.scss` に書く
+- ブレイクポイント: 788px（従来通り。`src/styles/_mixin.scss` の `pc` mixin と `sp` mixin）
 
 ## 運用
 
 - ブランチ
   - `main`: 開発
-  - `feat/*`, `fix/*`: トピック
+  - `<type>/*`: トピック（`<type>` は Conventional Commits の type。例: `feat/*`、`fix/*`、`refactor/*`）
   - `production`: プロダクション
-- 整形等: Prettier + ESLint
+    - `production` へのマージは本番環境への適用を意味する
+- 整形等: Vite+（Oxfmt）+ ESLint
 - デプロイ: Cloudflare Workers
 - バージョニング: 無し
 
 ## その他要件
 
-- 古い大会のページを開いている時は、ページ上部あたりに「最新の大会の特設サイトはこちら」的なことが出るように
+- 終了済みの大会のページでは、ページ上部の案内バーに「この大会は終了しました。」と表示する
+  - 案内バー（`src/components/TournamentAnnouncementBar.astro`）は、各大会のレイアウトに配置する
+  - 同じ大会種類により新しい大会があれば、開催前・開催中・終了後を問わず、その種類の最新の大会の特設サイトへ誘導する
+    （案内文は最新の大会の開催状況に応じて「次回大会の特設サイトはこちら」「現在開催中の大会はこちら」「最新の大会の特設サイトはこちら」を出し分ける）
+  - 大会は特設サイトの公開と同時に `src/constants/tournaments.ts` の `TOURNAMENTS` の先頭へ追加する（先頭の大会を最新として扱う。追加した時点で案内バーからリンクされる）
+- 複数の大会のウェブサイトが、同じ時期に並行して現役になる（告知中や開催中の期間が重なる）ことはない（大会種類が同じかどうかを問わない）
+  - 根拠: https://discord.com/channels/1001840634119852072/1026842311994376312/1569659664847732818
 
 ## z-index
 
-| z-index | エンティティ           | パス                                                                                                                                                  |
-| ------: | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-|     257 | コンテンツへ進むボタン | [`src/layouts/community/GatewayLayout.astro>style>.skip-link`](../src/layouts/community/GatewayLayout.astro)                                          |
-|     256 | ドロワーメニュー       | [`src/components/community/gateway/header/MobileDrawer.svelte>style>.drawer-overlay`](../src/components/community/gateway/header/MobileDrawer.svelte) |
-|     255 | ヘッダー               | [`src/components/community/gateway/header/Header.astro>style>header`](../src/components/community/gateway/header/Header.astro)                        |
-|       1 | メインビジュアル       | [`src/components/community/gateway/MainVisual.svelte>style>.overlay`](../src/components/community/gateway/MainVisual.svelte)                          |
+大会専用のファイルで使う z-index の一覧は、[各大会の仕様書](#各大会の仕様書)に書く（大会どうしの値は競合しないため）。
+
+全大会で共通のコンポーネント（`src/components/` など）で使う場合は、次の表に書く。
+共通のコンポーネントは各大会のページの中に表示されるので、値を決めるときは次の表と各大会の一覧の両方を確認する。
+
+| z-index | エンティティ | パス |
+| ------: | ------------ | ---- |
 
 ## CSS 変数
 
-|        変数名 | 説明                                              | 使用可能範囲                                                                                                  |
-| ------------: | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `--max-vh001` | アドレスバー等を考慮した最大ビューポート高さの 1% | [`src/components/community/gateway/MainVisual.svelte`](../src/components/community/gateway/MainVisual.svelte) |
+| 変数名 | 説明 | 使用可能範囲 |
+| -----: | ---- | ------------ |
+
+## 各大会の仕様書
+
+大会ごとに異なる仕様は、`docs/tournaments/<大会種類>/<大会>.md` に書く。
+
+- [REVATI Community CUP "Gateway"](./tournaments/community/gateway.md)
+
+各大会の仕様書には、次の内容を書く。
+
+- 概要（名前と URL）
+- サイトマップ（その大会のページ一覧）
+- デザイン（カラーパレット、フォントの用途、大会専用のブレイクポイント）
+- z-index の一覧

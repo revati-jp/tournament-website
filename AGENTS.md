@@ -9,7 +9,7 @@ REVATI Community CUP という Overwatch の大会の公式ウェブサイト (t
 
 ## 技術スタック
 
-- フロントエンド: Astro v6, Svelte（インテグレーション）, SCSS
+- フロントエンド: Astro v7, Svelte（インテグレーション）, SCSS
 - 言語: TypeScript（strict モード）
 - ホスティング: Cloudflare Workers
 - リポジトリ: https://github.com/revati-jp/tournament-website-dev
@@ -17,8 +17,7 @@ REVATI Community CUP という Overwatch の大会の公式ウェブサイト (t
 ## コマンド
 
 - 開発サーバー起動: `pnpm run dev`
-  - `pnpm run licenses` を先に実行して、`licenses.json` を生成する
-- ビルド: `pnpm run build`（ビルドでは `licenses.json` が自動で生成される）
+- ビルド: `pnpm run build`
 - チェック・整形・Lint: `pnpm run check && pnpm run format && pnpm run lint`
 
 ## import エイリアス
@@ -29,6 +28,7 @@ TypeScript でのインポート用ショートカットとして、以下のエ
 - `@components/*` → `./src/components/*`
 - `@constants/*` → `./src/constants/*`
 - `@layouts/*` → `./src/layouts/*`
+- `@tournaments/*` → `./src/tournaments/*`
 - `@app-types` → `./src/types`
 - `@app-types/*` → `./src/types/*`
 - `@utils` → `./src/utils`
@@ -40,16 +40,31 @@ TypeScript でのインポート用ショートカットとして、以下のエ
 import revatiIcon from "@assets/revati/icon_white.svg";
 ```
 
+## 大会専用ファイルの置き場所
+
+- 大会専用のファイルは、ページ・favicon・仕様書を除いて `src/tournaments/<大会種類>/<大会>/` にまとめる。
+  - 中は `assets/` / `components/` / `constants/` / `layouts/` / `styles/` / `types/` / `utils/` に分ける。
+  - ページは `src/pages/<大会種類>/<大会>/`、favicon は `public/images/<大会種類>/<大会>/` に置く。
+  - 404 ページとエラーページも、大会ごとに `src/pages/<大会種類>/<大会>/` の `404.astro` と `500.astro` として置く。
+  - 仕様書は `docs/tournaments/<大会種類>/<大会>.md` に置く。
+- 大会フォルダ内では、同じ大会のファイルを相対パスで import する。`@tournaments/*` は大会フォルダの外（ページなど）から使う。
+- 大会フォルダ内のファイルから、ほかの大会のフォルダを参照しない。
+- 大会の種類と slug は `constants/tournament.ts` にだけ書く。大会内のリンクは同ファイルの `BASE_PATH` から組み立てる（例: `` `${BASE_PATH}#about` ``）。
+- 大会フォルダ内では、識別子に大会名を付けない（例: `GATEWAY_TEAMS` ではなく `TEAMS`）。
+
 ## コーディングスタイル
 
 - TypeScript は strict モードで使用
   - 厳格な等価演算子（`===` や `!==`）を使用
   - 条件式における暗黙的なブール型の使用を禁止（例: `if (0 < count)` や `if (user !== null)`）
 - バニラ CSS ではなく SCSS を使用
-  - `src/styles/` 配下は「全体共通」と「大会専用」で分ける。
-    - 全体共通は `_color.scss` と `_mixin.scss`。（`as *` で自動でインポート済）
+  - 共有する SCSS は「全体共通」と「大会専用」で分ける。
+    - 全体共通は `src/styles/` の `_color.scss` と `_mixin.scss`。（`as *` で自動でインポート済）
       - `sp` mixin や `pc` mixin などを含む
-    - 各大会専用は `src/styles/<tournament-type>/<tournament>/` 配下（例: `src/styles/community/gateway/`）に `_color.scss` / `_mixin.scss` / `_dimension.scss` などを配置する。（自動インポート済。例: `as commGateway`）
+    - 大会専用は `src/tournaments/<大会種類>/<大会>/styles/` に `_color.scss` / `_mixin.scss` / `_dimension.scss` などを置き、`_index.scss` で `@forward` する。
+      - 自動インポートはしない。使うファイルの `<style>` の先頭で `@use` する。
+      - 大会フォルダ内からは相対パスで書く（例: `@use "../../styles" as *;`）。
+      - ページからはプロジェクトルートからのパスで書く（例: `@use "src/tournaments/community/gateway/styles" as *;`）。
     - どちらにせよ、複数のコンポーネントやファイルで共有されるもの**のみ**をこれらのファイルに追加する。
 - コメントやドキュメンテーションは日本語で記述
 - Astro ファイルの HTML 部分でのコメントアウトには原則 JSX スタイル（`{/* コメント */}`）を使用すること。ビルド後に残したい場合はその限りではない。
@@ -57,19 +72,28 @@ import revatiIcon from "@assets/revati/icon_white.svg";
 
 ## その他の指示
 
-- フォントやその太さを指定する際は専用の mixin を使用すること。
-- `z-index` プロパティを使用する際は、`docs/SPECIFICATION.md` 内の z-index リストを更新すること。
+- フォントやその太さを指定する際は専用の mixin を使用すること（各大会の `styles/_mixin.scss` に定義する）。
+- `z-index` プロパティを使用する際は、仕様書内の z-index リストを更新すること。
+  - 大会専用のファイル（大会フォルダ内のファイルと、その大会のページ）なら、その大会の仕様書（`docs/tournaments/<大会種類>/<大会>.md`）
+  - 全体共通のファイルなら、全体の仕様書（`docs/SPECIFICATION.md`）
 - コミットメッセージはタイトルと本文を日本語として、Conventional Commits 1.0.0 に準拠すること。
   - 必要に応じてスコープも記述
+- トピックブランチ名は `<type>/<説明>` とし、`<type>` には Conventional Commits の type を使うこと（例: `feat/tournament-error-pages`、`refactor/tournament-dirs`）。
+- フォントやアイコンなど、npm パッケージ以外の第三者の素材を追加する際は、`src/constants/OTHER_LICENSES.ts` にライセンス情報を追加すること。
+  - npm パッケージのライセンス情報は `licenses.json` に自動で含まれるため、追加は不要。
 
 ## その他ドキュメント
 
-- 仕様書: `docs/SPECIFICATION.md`
+- 全体の仕様書: `docs/SPECIFICATION.md`（全大会で共通の仕様）
   - ウェブサイト概要
-  - サイトマップ
+  - サイトマップ（全大会で共通の部分）
   - ディレクトリ構造
-  - カラーパレットやフォント
+  - 全大会で共通のデザイン（ブレイクポイントなど）
   - ブランチ運用
-  - z-index リスト
   - その他要件
+  - など
+- 各大会の仕様書: `docs/tournaments/<大会種類>/<大会>.md`（その大会だけの仕様）
+  - サイトマップ（その大会のページ一覧）
+  - カラーパレットやフォント
+  - z-index リスト
   - など

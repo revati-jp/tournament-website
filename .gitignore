@@ -2,6 +2,8 @@
 dist/
 # generated types
 .astro/
+# wrangler local state
+.wrangler/
 
 # dependencies
 node_modules/
@@ -24,3 +26,6 @@ pnpm-debug.log*
 .idea/
 
 .vscode/settings.json
+
+# Claude Code
+.claude/

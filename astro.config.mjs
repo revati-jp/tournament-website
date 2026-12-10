@@ -4,10 +4,60 @@ import { defineConfig, fontProviders } from "astro/config";
 import svelte from "@astrojs/svelte";
 import license from "rollup-plugin-license";
 
+import {
+  getLatestTournament,
+  getPathToErrorPage,
+} from "./src/constants/tournaments.ts";
+import { collectLicenses } from "./scripts/collect-licenses.ts";
+import { SCSS_PRELUDE } from "./svelte.config.js";
+
 const ALLOWED_LICENSES = ["MIT", "ISC"];
 
 /** @type {string[]} */
 const VERIFIED_UNLICENSED_PACKAGES = [];
+
+/**
+ * 最新の大会の 404 ページを、ルートの `/404`（ビルド後は `404.html`）としても出力する。
+ *
+ * Worker を通さないパス（`wrangler.jsonc` の `run_worker_first` を参照）や
+ * `astro preview` では、ルートの `404.html` が 404 ページとして使われる。
+ *
+ * @returns {import("astro").AstroIntegration}
+ */
+function rootNotFoundPage() {
+  return {
+    name: "root-not-found-page",
+    hooks: {
+      "astro:config:setup": ({ injectRoute }) => {
+        const path = getPathToErrorPage(getLatestTournament(), 404);
+        injectRoute({
+          pattern: "/404",
+          entrypoint: `./src/pages${path}.astro`,
+        });
+      },
+    },
+  };
+}
+
+/**
+ * `/licenses` ページが読み込む `.astro/licenses.json` を生成する。
+ *
+ * `astro dev` / `astro build` / `astro sync` などのどのコマンドでも最初に実行されるので、
+ * 事前に `pnpm run licenses` を実行する必要はない。
+ *
+ * @returns {import("astro").AstroIntegration}
+ */
+function licensesJson() {
+  return {
+    name: "licenses-json",
+    hooks: {
+      "astro:config:setup": async ({ logger }) => {
+        await collectLicenses();
+        logger.info("licenses.json を生成しました。");
+      },
+    },
+  };
+}
 
 // https://astro.build/config
 export default defineConfig({
@@ -36,11 +86,9 @@ export default defineConfig({
     css: {
       preprocessorOptions: {
         scss: {
-          additionalData: [
-            '@use "/src/styles/_color.scss" as *;',
-            '@use "/src/styles/_mixin.scss" as *;',
-            '@use "/src/styles/community/gateway/_index.scss" as commGateway;',
-          ].join("\n"),
+          additionalData: SCSS_PRELUDE,
+          // `SCSS_PRELUDE` 内のパスをプロジェクトルートから解決する
+          loadPaths: [import.meta.dirname],
         },
       },
     },
@@ -66,5 +114,5 @@ export default defineConfig({
     ],
   },
 
-  integrations: [svelte()],
+  integrations: [svelte(), rootNotFoundPage(), licensesJson()],
 });

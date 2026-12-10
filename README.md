@@ -24,7 +24,8 @@
 
 ## ドキュメント
 
-- 仕様書: [docs/SPECIFICATION.md](./docs/SPECIFICATION.md)
+- 全体の仕様書: [docs/SPECIFICATION.md](./docs/SPECIFICATION.md)
+- 各大会の仕様書: `docs/tournaments/<大会種類>/<大会>.md`（一覧は[全体の仕様書](./docs/SPECIFICATION.md#各大会の仕様書)を参照）
 - AGENTS.md: [AGENTS.md](./AGENTS.md)
 
 ## 環境構築
@@ -42,23 +43,19 @@
    pnpm install --frozen-lockfile
    ```
 1. 開発サーバーを起動
-
    ```bash
-   # 開発サーバーを起動する前に、`licenses.json` を生成（`pnpm run build` では自動で実行される）
-   pnpm run licenses
-
-   # 起動する
    pnpm run dev
    ```
 
 ## 使用技術
 
 - pnpm
-- Astro v6
+- Astro v7
   - Svelte（インテグレーション）
   - SCSS
   - TypeScript
-- Prettier
+- Vite+（`vp`）
+  - Oxfmt（整形）
 - ESLint
 - Cloudflare Workers
 
@@ -71,10 +68,10 @@
 | `pnpm run dev`       | 開発サーバーを起動 (`localhost:4321`)                                                         |
 | `pnpm run build`     | プロダクション用にプロジェクトを `./dist/` にビルド                                           |
 | `pnpm run preview`   | ビルドされたサイトをローカルでプレビュー                                                      |
-| `pnpm run licenses`  | `licenses.json` を生成                                                                        |
-| `pnpm run format`    | Prettier を使用してコードをフォーマット                                                       |
+| `pnpm run licenses`  | `licenses.json` を生成（`dev` や `build`、`check` では自動で実行される）                      |
+| `pnpm run format`    | Oxfmt（`vp fmt`）を使用してコードをフォーマット                                               |
 | `pnpm run check`     | エラーをチェック                                                                              |
-| `pnpm run lint`      | ESLint を使用してコードを検査                                                                 |
+| `pnpm run lint`      | 整形の確認と ESLint によるコード検査                                                          |
 | `pnpm run lint:fix`  | ESLint を使用してコードを自動修正                                                             |
 | `pnpm run astro ...` | `astro add` などの [CLI コマンド](https://docs.astro.build/ja/reference/cli-reference/)を実行 |
 

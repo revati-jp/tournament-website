@@ -1,18 +1,19 @@
 ---
+import { BASE_PATH } from "@tournaments/community/gateway/constants/tournament";
 import { Image } from "astro:assets";
-import GatewayLayout from "@layouts/community/GatewayLayout.astro";
-import SectionTitle from "@components/community/gateway/ui/SectionTitle.astro";
-import SectionBody from "@components/community/gateway/ui/SectionBody.astro";
-import Button from "@components/community/gateway/ui/Button.astro";
+import Layout from "@tournaments/community/gateway/layouts/Layout.astro";
+import SectionTitle from "@tournaments/community/gateway/components/ui/SectionTitle.astro";
+import SectionBody from "@tournaments/community/gateway/components/ui/SectionBody.astro";
+import Button from "@tournaments/community/gateway/components/ui/Button.astro";
 
-import scheduleDay1 from "@assets/community/gateway/schedule_day1.webp";
-import scheduleDay2 from "@assets/community/gateway/schedule_day2.webp";
+import scheduleDay1 from "@tournaments/community/gateway/assets/schedule_day1.webp";
+import scheduleDay2 from "@tournaments/community/gateway/assets/schedule_day2.webp";
 
 const description =
   'REVATI Community Cup "Gateway" のタイムスケジュールを掲載しています。';
 ---
 
-<GatewayLayout title="Schedules" meta={{ description }}>
+<Layout title="Schedules" meta={{ description }}>
   <SectionTitle primary="SCHEDULES" secondary="タイムスケジュール" />
   <SectionBody>
     <div class="schedule-container">
@@ -28,11 +29,11 @@ const description =
   </SectionBody>
 
   <div class="back-button">
-    <Button href="/community/gateway#schedules" variant="outlined" color="gray">
+    <Button href={`${BASE_PATH}#schedule`} variant="outlined" color="gray">
       TOPへ戻る
     </Button>
   </div>
-</GatewayLayout>
+</Layout>
 
 <style lang="scss">
   .schedule-container {

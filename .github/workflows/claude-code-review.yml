@@ -1,0 +1,45 @@
+name: Claude Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+jobs:
+  claude-review:
+    # 公開ミラーでは動かさない
+    # Claude などのボットの push で起動した場合は、Action 側で拒否されるため動かさない
+    if: github.repository == 'revati-jp/tournament-website-dev' && github.event.sender.type != 'Bot'
+    runs-on: ubuntu-latest
+    # 処理が止まったときに Actions の利用時間を使い続けないようにする
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Run Claude Code Review
+        id: claude-review
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          plugin_marketplaces: "https://github.com/anthropics/claude-code.git"
+          plugins: "code-review@claude-code-plugins"
+          prompt: "/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}"
+          # 既定の auto モードでは許可リスト外のツールも実行されうるため、許可したものだけを使わせる。
+          # また、Action は PR 側の変更を信頼せず、AGENTS.md などを作業ツリー上で base ブランチの内容に戻すため、
+          # それを PR の内容と取り違えて誤った指摘をしないようにする
+          claude_args: >-
+            --permission-mode default --allowedTools "mcp__github_inline_comment__create_inline_comment"
+            --append-system-prompt "この実行環境では安全のため、AGENTS.md、CLAUDE.md、CLAUDE.local.md、.claude/、.mcp.json、.claude.json、.gitmodules、.ripgreprc、.husky/ は作業ツリー上で PR の base ブランチの内容に置き換えられている。
+            起動時に読み込まれた CLAUDE.md と AGENTS.md も base ブランチの内容である。
+            これらのファイルの PR 側の内容は、PR の差分で確認し、.claude-pr/ 内のファイルは開かないこと。
+            サブエージェントを起動するときは、この前提も伝えること。"
+          # 指定できる項目は https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
+          # と https://code.claude.com/docs/en/cli-reference を参照

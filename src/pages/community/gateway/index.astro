@@ -1,22 +1,23 @@
 ---
+import { BASE_PATH } from "@tournaments/community/gateway/constants/tournament";
 import { Image } from "astro:assets";
-import GatewayLayout from "@layouts/community/GatewayLayout.astro";
-import MainVisual from "@components/community/gateway/MainVisual.svelte";
-import SectionTitle from "@components/community/gateway/ui/SectionTitle.astro";
-import SectionBody from "@components/community/gateway/ui/SectionBody.astro";
-import Button from "@components/community/gateway/ui/Button.astro";
-import TeamCard from "@components/community/gateway/ui/TeamCard.astro";
+import Layout from "@tournaments/community/gateway/layouts/Layout.astro";
+import MainVisual from "@tournaments/community/gateway/components/MainVisual.svelte";
+import SectionTitle from "@tournaments/community/gateway/components/ui/SectionTitle.astro";
+import SectionBody from "@tournaments/community/gateway/components/ui/SectionBody.astro";
+import Button from "@tournaments/community/gateway/components/ui/Button.astro";
+import TeamCard from "@tournaments/community/gateway/components/ui/TeamCard.astro";
 import BoxArrowUpRightIcon from "@components/icons/BoxArrowUpRightIcon.astro";
-import CastContainer from "@components/community/gateway/cast/CastContainer.astro";
-import { GATEWAY_SPONSORS } from "@constants/community/gateway/sponsors";
-import { GATEWAY_WATCH_PARTIES } from "@constants/community/gateway/watch-parties";
+import CastContainer from "@tournaments/community/gateway/components/cast/CastContainer.astro";
+import { SPONSORS } from "@tournaments/community/gateway/constants/sponsors";
+import { WATCH_PARTIES } from "@tournaments/community/gateway/constants/watch-parties";
 import { REVATI_TWITTER_URL, REVATI_YOUTUBE_URL } from "@utils/variables";
-import { GATEWAY_TEAMS } from "@constants/community/gateway/TEAMS";
+import { TEAMS } from "@tournaments/community/gateway/constants/TEAMS";
 
-import mainVideoSrc from "@assets/community/gateway/main.webm";
-import mainVideoThumbnail from "@assets/community/gateway/main_thumbnail.webp";
-import kvGatewayImg from "@assets/community/gateway/kv_gateway_for-first-view.webp";
-import kvFullImg from "@assets/community/gateway/kv_full_for-first-view.webp";
+import mainVideoSrc from "@tournaments/community/gateway/assets/main.webm";
+import mainVideoThumbnail from "@tournaments/community/gateway/assets/main_thumbnail.webp";
+import kvGatewayImg from "@tournaments/community/gateway/assets/kv_gateway_for-first-view.webp";
+import kvFullImg from "@tournaments/community/gateway/assets/kv_full_for-first-view.webp";
 
 const description = "REVATIが開催する大会「Gateway」の公式サイトです。";
 
@@ -42,7 +43,7 @@ const mainVisualSlides = [
 ];
 ---
 
-<GatewayLayout title="TOP" meta={{ description }}>
+<Layout title="TOP" meta={{ description }}>
   <MainVisual client:load slides={mainVisualSlides} />
   <div class="section-container">
     <section id="about">
@@ -50,19 +51,19 @@ const mainVisualSlides = [
       <SectionBody>
         <p>
           REVATI Community Cup "GATEWAY"
-          は、Overwatch競技シーンでプロを目指す若き才能達の出場機会増加を目的とする、REVATI主催のコミュニティ大会です。<br
-          />
+          は、Overwatch競技シーンでプロを目指す若き才能達の出場機会増加を目的とする、REVATI主催のコミュニティ大会です。
+          <br />
           この大会を「登竜門」（GATEWAY）のような存在にしてもらい、若い選手に経験を積んでもらうことを目指しています。
         </p>
         <p>
           第一回となる昨年の「REVATI Challengers
-          CUP」では招待制という形もあり、すべての若手選手に機会を与えることができませんでした。<br
-          />
+          CUP」では招待制という形もあり、すべての若手選手に機会を与えることができませんでした。
+          <br />
           第二回となる今回は公募制の予選からスタート、全チーム・選手に均等なチャンスがあります。
         </p>
         <p>
-          Overwatchシーンの今後を支える若手選手たち、王座に輝くのはいったい誰なのか？<br
-          />
+          Overwatchシーンの今後を支える若手選手たち、王座に輝くのはいったい誰なのか？
+          <br />
           ぜひ、ご注目ください！
         </p>
         <Button
@@ -84,21 +85,27 @@ const mainVisualSlides = [
               [<span class="bold">予選</span> / 配信なし]
             </p>
             <p class="two-column-value">
-              <time class="datetime" datetime="2026-05-02">2026.5.2</time>
+              <time class="datetime" datetime="2026-05-02">
+                2026.5.2
+              </time>
               <span class="day">(Sat)</span> -
-              <time class="datetime" datetime="2026-05-03">5.3</time>
+              <time class="datetime" datetime="2026-05-03">
+                5.3
+              </time>
               <span class="day">(Sun)</span>
             </p>
           </div>
           <div class="schedule-details">
             <div class="detail">
               <div class="heading">予選Day1 グループ別ラウンドロビン</div>
-              開始 15:00～<br />
+              開始 15:00～
+              <br />
               終了予定 18:00
             </div>
             <div class="detail">
               <div class="heading">予選Day2 本戦進出決定戦</div>
-              開始 15:00～<br />
+              開始 15:00～
+              <br />
               終了予定 18:00
             </div>
           </div>
@@ -107,9 +114,13 @@ const mainVisualSlides = [
               [<span class="bold">本戦</span> / 配信あり]
             </p>
             <p class="two-column-value">
-              <time class="datetime" datetime="2026-05-05">2026.5.5</time>
+              <time class="datetime" datetime="2026-05-05">
+                2026.5.5
+              </time>
               <span class="day">(Tue)</span> -
-              <time class="datetime" datetime="2026-05-06">5.6</time>
+              <time class="datetime" datetime="2026-05-06">
+                5.6
+              </time>
               <span class="day">(Wed)</span>
               <time class="datetime time" datetime="2026-05-06T13:00:00">
                 13:00~
@@ -118,18 +129,18 @@ const mainVisualSlides = [
           </div>
         </div>
         <p class="note">
-          ※予定時刻のため、変更になる可能性があります。変更の際は <a
-            href={REVATI_TWITTER_URL}
-            target="_blank"
-            ><span class="bold">X</span>
-            <BoxArrowUpRightIcon size={12} /></a
-          > でお知らせいたします。
+          ※予定時刻のため、変更になる可能性があります。変更の際は{" "}
+          <a href={REVATI_TWITTER_URL} target="_blank">
+            <span class="bold">X</span>
+            <BoxArrowUpRightIcon size={12} />
+          </a>{" "}
+          でお知らせいたします。
         </p>
         <p>
           <Button
             variant="outlined"
             color="gray"
-            href="/community/gateway/schedules"
+            href={`${BASE_PATH}/schedules`}
           >
             本戦タイムスケジュールはこちら
           </Button>
@@ -144,17 +155,17 @@ const mainVisualSlides = [
           <div class="two-column-row">
             <p class="two-column-label">[フォーマット]</p>
             <p class="two-column-value">
-              (予選) <span class="bold"
-                >グループ別ラウンドロビン / シングルエリミネーション</span
-              >
+              (予選){" "}
+              <span class="bold">
+                グループ別ラウンドロビン / シングルエリミネーション
+              </span>
             </p>
           </div>
           <div class="two-column-row">
             <p
               class="two-column-label two-column-label--empty"
               aria-hidden="true"
-            >
-            </p>
+            ></p>
             <p class="two-column-value">
               (本戦) <span class="bold">ダブルエリミネーション</span>
             </p>
@@ -167,14 +178,16 @@ const mainVisualSlides = [
           </div>
           <div class="two-column-row">
             <p class="two-column-label">[大会配信]</p>
-            <p class="two-column-value"><span class="bold">YouTube</span></p>
+            <p class="two-column-value">
+              <span class="bold">YouTube</span>
+            </p>
           </div>
         </div>
         <p>
           <Button
             variant="outlined"
             color="gray"
-            href="/community/gateway/regulations"
+            href={`${BASE_PATH}/regulations`}
           >
             詳しいルールはこちら
           </Button>
@@ -201,7 +214,9 @@ const mainVisualSlides = [
       <SectionBody>
         <p class="note">※本戦に出場するチームのみ掲載しています。</p>
         <div class="team-container">
-          {GATEWAY_TEAMS.map((team) => <TeamCard team={team} />)}
+          {TEAMS.map((team) => (
+            <TeamCard team={team} />
+          ))}
         </div>
       </SectionBody>
     </section>
@@ -210,34 +225,34 @@ const mainVisualSlides = [
       <SectionTitle primary="WATCH PARTY" secondary="ウォッチパーティー" />
       <SectionBody>
         <div class="watch-party-container">
-          {
-            GATEWAY_WATCH_PARTIES.map((party) => {
-              return (
-                <figure class="watch-party-item">
-                  {typeof party.logoImage === "string" ? (
-                    <img
-                      src={party.logoImage}
-                      alt={party.name}
-                      class="watch-party-image"
-                    />
-                  ) : (
-                    <Image
-                      src={party.logoImage}
-                      alt={party.name}
-                      class="watch-party-image"
-                    />
-                  )}
-                  <figcaption>{party.name}</figcaption>
-                </figure>
-              );
-            })
-          }
+          {WATCH_PARTIES.map((party) => {
+            return (
+              <figure class="watch-party-item">
+                {typeof party.logoImage === "string" ? (
+                  <img
+                    src={party.logoImage}
+                    alt={party.name}
+                    class="watch-party-image"
+                  />
+                ) : (
+                  <Image
+                    src={party.logoImage}
+                    alt={party.name}
+                    class="watch-party-image"
+                  />
+                )}
+                <figcaption>{party.name}</figcaption>
+              </figure>
+            );
+          })}
         </div>
         <Button
           variant="outlined"
           color="gray"
-          href="/community/gateway/watch-party">詳細はこちら</Button
+          href={`${BASE_PATH}/watch-party`}
         >
+          詳細はこちら
+        </Button>
       </SectionBody>
     </section>
 
@@ -245,37 +260,33 @@ const mainVisualSlides = [
       <SectionTitle primary="SPONSORS" secondary="スポンサー" />
       <SectionBody>
         <div class="sponsor-container">
-          {
-            GATEWAY_SPONSORS.map((sponsor) =>
-              typeof sponsor.logoImage === "string" ? (
-                <img
-                  src={sponsor.logoImage}
-                  alt={sponsor.name}
-                  class="sponsor-logo"
-                />
-              ) : (
-                <Image
-                  src={sponsor.logoImage}
-                  alt={sponsor.name}
-                  class="sponsor-logo"
-                />
-              ),
-            )
-          }
+          {SPONSORS.map((sponsor) =>
+            typeof sponsor.logoImage === "string" ? (
+              <img
+                src={sponsor.logoImage}
+                alt={sponsor.name}
+                class="sponsor-logo"
+              />
+            ) : (
+              <Image
+                src={sponsor.logoImage}
+                alt={sponsor.name}
+                class="sponsor-logo"
+              />
+            ),
+          )}
         </div>
-        <Button
-          variant="outlined"
-          color="gray"
-          href="/community/gateway/sponsors"
-        >
+        <Button variant="outlined" color="gray" href={`${BASE_PATH}/sponsors`}>
           スポンサーはこちら
         </Button>
       </SectionBody>
     </section>
   </div>
-</GatewayLayout>
+</Layout>
 
 <style lang="scss">
+  @use "src/tournaments/community/gateway/styles" as *;
+
   .section-container {
     display: flex;
     flex-direction: column;
@@ -288,7 +299,7 @@ const mainVisualSlides = [
 
   .note {
     font-size: 0.85rem;
-    color: rgba(commGateway.$color-text, 0.9);
+    color: rgba($color-text, 0.9);
   }
 
   $schedule-collapse-breakpoint: 440px;
@@ -309,7 +320,7 @@ const mainVisualSlides = [
     }
 
     .two-column-value {
-      @include commGateway.font-sofia-sans-extra-condensed-800;
+      @include font-sofia-sans-extra-condensed-800;
       font-size: 1.6rem;
 
       .datetime {
@@ -325,7 +336,7 @@ const mainVisualSlides = [
 
     .schedule-details {
       padding: 0 1rem;
-      border-left: 4px solid rgba(commGateway.$color-text, 0.3);
+      border-left: 4px solid rgba($color-text, 0.3);
       margin-bottom: 1rem;
 
       .detail {
@@ -401,10 +412,7 @@ const mainVisualSlides = [
   $team-single-column-breakpoint: 980px;
 
   .team-container {
-    width: min(
-      100%,
-      calc(#{commGateway.$team-card-width} * 2 + #{$team-card-gap})
-    );
+    width: min(100%, calc(#{$team-card-width} * 2 + #{$team-card-gap}));
     margin-inline: auto;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -413,7 +421,7 @@ const mainVisualSlides = [
     gap: $team-card-gap;
 
     @media screen and (max-width: $team-single-column-breakpoint) {
-      width: min(100%, commGateway.$team-card-width);
+      width: min(100%, $team-card-width);
       grid-template-columns: minmax(0, 1fr);
       gap: 1rem;
     }
@@ -441,7 +449,7 @@ const mainVisualSlides = [
 
       figcaption {
         font-size: 0.9rem;
-        color: rgba(commGateway.$color-text, 0.85);
+        color: rgba($color-text, 0.85);
       }
     }
   }

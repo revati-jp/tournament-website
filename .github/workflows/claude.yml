@@ -1,0 +1,69 @@
+name: Claude Code
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  issues:
+    types: [opened]
+  pull_request_review:
+    types: [submitted]
+
+jobs:
+  claude:
+    # 公開ミラーでは動かさない
+    if: |
+      github.repository == 'revati-jp/tournament-website-dev' && (
+        (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
+        (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
+        (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
+        (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      id-token: write
+      actions: read # PR の CI 結果を Claude が読むために必要
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      # Claude が pnpm run check などを実行できるようにする
+      - name: Setup pnpm and Node.js
+        uses: pnpm/setup@v3
+        with:
+          cache: true
+
+      - name: Generate licenses.json
+        run: pnpm run licenses
+
+      - name: Run Claude Code
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+          # Claude が作るブランチの名前を、トピックブランチの規約（<type>/<説明>）に合わせる
+          branch_prefix: "chore/claude-"
+
+          # PR の CI 結果を Claude が読めるようにする
+          additional_permissions: |
+            actions: read
+
+          # claude_args で Claude Code の動作を調整する（例: --allowed-tools 'Bash(gh pr *)' で使えるコマンドを増やす）
+          # 指定できる項目は https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
+          # と https://code.claude.com/docs/en/cli-reference を参照
+          #
+          # Action は PR 側の変更を信頼せず、AGENTS.md などを作業ツリー上で base ブランチの内容に戻す。
+          # それを PR の内容と取り違えて、誤った指摘をしたり、PR の変更を巻き戻すコミットを作ったりしないようにする
+          claude_args: >-
+            --append-system-prompt "PR 上での実行時は、安全のため、AGENTS.md、CLAUDE.md、CLAUDE.local.md、.claude/、.mcp.json、.claude.json、.gitmodules、.ripgreprc、.husky/ は作業ツリー上で PR の base ブランチの内容に置き換えられている。
+            起動時に読み込まれた CLAUDE.md と AGENTS.md も base ブランチの内容である。
+            これらのファイルの PR 側の内容は、git show HEAD:<パス> か PR の差分で確認し、.claude-pr/ 内のファイルは開かないこと。
+            この置き換えで生じた差分はコミットに含めないこと。
+            これらのファイルの編集を頼まれたときは、git show HEAD:<パス> の内容をもとに編集すること。"
