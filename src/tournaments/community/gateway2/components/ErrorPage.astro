@@ -1,0 +1,23 @@
+---
+import { BASE_PATH } from "../constants/tournament";
+import Layout from "../layouts/Layout.astro";
+
+interface Props {
+  statusCode: number;
+  title: string;
+  message: string;
+}
+
+const { statusCode, title, message } = Astro.props;
+---
+
+<Layout
+  title={`${statusCode} - ${title}`}
+  meta={{ description: "ページの表示中にエラーが発生しました。" }}
+  seo={{ noindex: true, disableCanonical: true }}
+>
+  <h1>{statusCode}</h1>
+  <h2>{title}</h2>
+  <p>{message}</p>
+  <a href={BASE_PATH}>ホームへ戻る</a>
+</Layout>

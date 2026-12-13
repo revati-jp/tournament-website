@@ -42,7 +42,8 @@
 │   ├── SPECIFICATION.md — 全体の仕様書
 │   └── tournaments — 各大会の仕様書
 │       └── community
-│           └── gateway.md
+│           ├── gateway.md
+│           └── gateway2.md
 ├── eslint.config.js
 ├── package.json
 ├── pnpm-lock.yaml
@@ -60,21 +61,23 @@
 │   ├── middleware.ts — 開発サーバーで大会ごとの 404 ページを表示
 │   ├── pages
 │   │   ├── community ― 大会種類 "Community CUP" のディレクトリ
-│   │   │   └── gateway ― Community CUP の大会 "Gateway" のページ
+│   │   │   ├── gateway ― Community CUP の大会 "Gateway" のページ
+│   │   │   └── gateway2 ― Community CUP の大会 "GATEWAY" #2 のページ
 │   │   └── index.astro — 最新の大会ホームへリダイレクト
 │   ├── styles — 全体共通の SCSS
 │   ├── tournaments — 大会専用のファイル（ページ・favicon・仕様書以外）
 │   │   └── community
-│   │       └── gateway
-│   │           ├── assets
-│   │           ├── components
-│   │           ├── constants
-│   │           │   └── tournament.ts — 大会の情報とルートパス（`BASE_PATH`）
-│   │           ├── layouts
-│   │           │   └── Layout.astro — 大会のレイアウト
-│   │           ├── styles — 大会専用の SCSS（`_index.scss` を `@use` する）
-│   │           ├── types
-│   │           └── utils
+│   │       ├── gateway
+│   │       │   ├── assets
+│   │       │   ├── components
+│   │       │   ├── constants
+│   │       │   │   └── tournament.ts — 大会の情報とルートパス（`BASE_PATH`）
+│   │       │   ├── layouts
+│   │       │   │   └── Layout.astro — 大会のレイアウト
+│   │       │   ├── styles — 大会専用の SCSS（`_index.scss` を `@use` する）
+│   │       │   ├── types
+│   │       │   └── utils
+│   │       └── gateway2 — 中の構成は gateway と同じ
 │   ├── types
 │   └── utils
 ├── worker
@@ -153,6 +156,7 @@
 大会ごとに異なる仕様は、`docs/tournaments/<大会種類>/<大会>.md` に書く。
 
 - [REVATI Community CUP "Gateway"](./tournaments/community/gateway.md)
+- [REVATI Community CUP "GATEWAY" #2](./tournaments/community/gateway2.md)
 
 各大会の仕様書には、次の内容を書く。
 

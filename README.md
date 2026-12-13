@@ -21,6 +21,7 @@
 
 - REVATI Community CUP: `/community`
   - REVATI Community CUP "Gateway": `/community/gateway`
+  - REVATI Community CUP "GATEWAY" #2: `/community/gateway2`
 
 ## ドキュメント
 

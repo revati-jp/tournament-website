@@ -1,0 +1,11 @@
+---
+import Layout from "@tournaments/community/gateway2/layouts/Layout.astro";
+import { TOURNAMENT } from "@tournaments/community/gateway2/constants/tournament";
+
+const description = "REVATIが開催する大会「GATEWAY #2」の公式サイトです。";
+---
+
+<Layout title="TOP" meta={{ description }}>
+  <h1>{TOURNAMENT.label}</h1>
+  <p>日本のOverwatchのこれからを担う若手のためのコミュニティ大会。</p>
+</Layout>
