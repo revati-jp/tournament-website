@@ -23,11 +23,12 @@
 
 Discord 上の資料を参照。
 
-<!-- - カラーパレット（`styles/_color.scss`）
-  - 青: `#1b44ad`（`$color-secondary`）
-  - 黄: `#e4ff00`（`$color-primary`）
+- カラーパレット（`styles/_color.scss`）
+  - 青: `#1b44ad`（`$color-primary`）
+  - 黄: `#e4ff00`（`$color-secondary`）
   - 背景: `#030305`（`$color-background`）
-  - 文字: `#ffffff`（`$color-text`） -->
+  - 文字: `#ffffff`（`$color-text`）
+
 <!-- - フォント（`styles/_mixin.scss` の mixin を使用して指定）
   - Noto Sans JP (日本語メインフォント)
     - 太さ: デフォルト (400)
