@@ -23,19 +23,23 @@
 
 Discord 上の資料を参照。
 
+- 左にナビゲーションを固定
+- モバイルレイアウトでは右上にハンバーガーを配置
+
+---
+
 - カラーパレット（`styles/_color.scss`）
   - 青: `#1b44ad`（`$color-primary`）
   - 黄: `#e4ff00`（`$color-secondary`）
   - 背景: `#030305`（`$color-background`）
   - 文字: `#ffffff`（`$color-text`）
 
-<!-- - フォント（`styles/_mixin.scss` の mixin を使用して指定）
-  - Noto Sans JP (日本語メインフォント)
-    - 太さ: デフォルト (400)
-  - Zalando Sans Expanded (ヘッダー・フッターのナビゲーション用)
-    - 太さ: 500
-  - Sofia Sans Extra Condensed (その他見出し等で使用)
-    - 太さ: 800, 900 -->
+- フォント（<!-- `styles/_mixin.scss` の  -->mixin を使用して指定）
+  - LINE Seed JP（日本語）
+    <!-- - 太さ: デフォルト (400) -->
+  - Funnel Display (英語)
+    <!-- - 太さ: デフォルト (400) -->
+
 <!-- - ブレイクポイント
   - 788px: PC とスマートフォンのレイアウトの切り替え（全大会共通）
   - 1490px: ヘッダーのナビゲーションとハンバーガーボタンの切り替え（`styles/_mixin.scss` の `hb` mixin と `not-hb` mixin。`utils/variables.ts` の `BREAKPOINT_HB` と連動しているので、変えるときは両方を直す） -->
