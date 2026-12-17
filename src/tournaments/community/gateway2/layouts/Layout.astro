@@ -1,4 +1,5 @@
 ---
+import { Font } from "astro:assets";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import TournamentAnnouncementBar from "@components/TournamentAnnouncementBar.astro";
 import { BASE_PATH, TOURNAMENT } from "../constants/tournament";
@@ -25,6 +26,8 @@ const { title, meta, seo } = Astro.props;
   disableCanonical={seo?.disableCanonical ?? false}
 >
   <Fragment slot="head">
+    <Font cssVariable="--font-line-seed-jp" />
+    <Font cssVariable="--font-funnel-display" />
     {/* favicon は `public/images/<大会種類>/<大会>/` に置く */}
     <link
       rel="icon"
@@ -40,8 +43,18 @@ const { title, meta, seo } = Astro.props;
     />
   </Fragment>
 
-  <TournamentAnnouncementBar tournament={TOURNAMENT} />
-  <main>
-    <slot />
-  </main>
+  <div class="layout">
+    <TournamentAnnouncementBar tournament={TOURNAMENT} />
+    <main>
+      <slot />
+    </main>
+  </div>
 </BaseLayout>
+
+<style lang="scss">
+  @use "../styles" as *;
+
+  .layout {
+    @include font-line-seed-jp-400;
+  }
+</style>

@@ -81,6 +81,17 @@ export default defineConfig({
       provider: fontProviders.fontsource(),
       weights: [800, 900],
     },
+    {
+      name: "LINE Seed JP",
+      cssVariable: "--font-line-seed-jp",
+      provider: fontProviders.google(),
+      subsets: ["japanese", "latin"],
+    },
+    {
+      name: "Funnel Display",
+      cssVariable: "--font-funnel-display",
+      provider: fontProviders.fontsource(),
+    },
   ],
   vite: {
     css: {

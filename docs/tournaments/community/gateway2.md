@@ -34,11 +34,11 @@ Discord 上の資料を参照。
   - 背景: `#030305`（`$color-background`）
   - 文字: `#ffffff`（`$color-text`）
 
-- フォント（<!-- `styles/_mixin.scss` の  -->mixin を使用して指定）
-  - LINE Seed JP（日本語）
-    <!-- - 太さ: デフォルト (400) -->
-  - Funnel Display (英語)
-    <!-- - 太さ: デフォルト (400) -->
+- フォント（`styles/_mixin.scss` の mixin を使用して指定）
+  - LINE Seed JP（日本語。基本のフォント）
+    - 太さ (仮): デフォルト (400)
+  - Funnel Display（英語）
+    - 太さ (仮): デフォルト (400)
 
 <!-- - ブレイクポイント
   - 788px: PC とスマートフォンのレイアウトの切り替え（全大会共通）
