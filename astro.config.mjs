@@ -86,11 +86,13 @@ export default defineConfig({
       cssVariable: "--font-line-seed-jp",
       provider: fontProviders.google(),
       subsets: ["japanese", "latin"],
+      weights: [700],
     },
     {
       name: "Funnel Display",
       cssVariable: "--font-funnel-display",
       provider: fontProviders.fontsource(),
+      weights: [700],
     },
   ],
   vite: {

@@ -64,7 +64,53 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
 <style lang="scss">
   @use "../styles" as *;
 
+  :global(*) {
+    scrollbar-color: $color-accent $color-pale-background;
+    // ヘッダーナビゲーションが上部にないため、今回は恐らく不要
+    // scroll-margin-top: calc($header-height + 12px);
+  }
+
+  :global(:focus-visible) {
+    outline: 3px solid #ffc400;
+    outline-offset: 3px;
+  }
+
+  :global(::selection) {
+    color: $color-background;
+    background: $color-accent;
+  }
+
+  :global(a) {
+    color: $color-accent;
+  }
+
+  :global(html) {
+    font-size: 16px;
+    background-color: $color-background;
+    scroll-behavior: smooth;
+
+    @include sp {
+      font-size: 14px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      scroll-behavior: auto;
+    }
+  }
+
   .layout {
-    @include font-line-seed-jp-400;
+    @include font-line-seed-jp-700;
+    font-style: normal;
+    font-optical-sizing: auto;
+    color: $color-text;
+
+    // お知らせバーの高さは折り返しや非表示で変わるため、main が残りの高さを埋める
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+
+  main {
+    flex: 1;
   }
 </style>

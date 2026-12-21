@@ -1,15 +1,15 @@
 // フォント "LINE Seed JP"
 //
-// 日本語用。（太さ 400）
-@mixin font-line-seed-jp-400() {
+// 日本語用。（太さ 700）
+@mixin font-line-seed-jp-700() {
   font-family: var(--font-line-seed-jp), sans-serif;
-  font-weight: 400;
+  font-weight: 700;
 }
 
 // フォント "Funnel Display"
 //
-// 英語用。（太さ 400）
-@mixin font-funnel-display-400() {
+// 英語用。（太さ 700）
+@mixin font-funnel-display-700() {
   font-family: var(--font-funnel-display), sans-serif;
-  font-weight: 400;
+  font-weight: 700;
 }
