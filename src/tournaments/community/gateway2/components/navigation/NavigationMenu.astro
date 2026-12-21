@@ -1,0 +1,148 @@
+---
+import { Image } from "astro:assets";
+import NavList from "./NavList.astro";
+import { ENTRY_BUTTON, SOCIAL_LINKS } from "../../constants/navigation";
+import { BASE_PATH, TOURNAMENT } from "../../constants/tournament";
+
+import logo from "../../assets/logo_white.webp";
+---
+
+{
+  // ナビゲーションメニューの中身（ロゴ・項目・応募フォームへのボタン・SNS など）。
+  //
+  // 置かれた枠の高さいっぱいに広がり、上から順に並べて、ボタン以降を下端に寄せる。
+  // 位置や背景は持たないので、PC のサイドバー（`Sidebar.astro`）でも
+  // スマートフォンのドロワーメニューでも、枠の中に置くだけで使える。
+  // 表示する内容は `constants/navigation.ts` を参照。
+}
+<div class="menu">
+  <a class="logo-link" href={BASE_PATH}>
+    <Image
+      src={logo}
+      alt={TOURNAMENT.label}
+      class="logo"
+      width={210}
+      densities={[1, 2]}
+      loading="eager"
+    />
+  </a>
+
+  <NavList />
+
+  <div class="bottom">
+    <a class="entry-button" href={ENTRY_BUTTON.href}>
+      {ENTRY_BUTTON.label}
+    </a>
+
+    <ul class="socials">
+      {SOCIAL_LINKS.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class="social-link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {/* SVG は拡大しても粗くならないので、高解像度用の画像を作らない */}
+            <Image
+              src={item.icon}
+              alt={item.label}
+              class="social-icon"
+              height={item.height}
+              densities={item.icon.format === "svg" ? undefined : [1, 2]}
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <p class="credit">
+      Provided by
+      <br />
+      REVATI Studio, REVATI
+    </p>
+  </div>
+</div>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  // 縦の余白や高さは、デザイン（画面の高さ 1280px）での値を上限に、画面の高さに合わせて縮める。
+  // `clamp(最小, デザインでの値 / 1280 * 100svh, デザインでの値)` と書く。
+
+  .menu {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding: clamp(32px, 82 / 1280 * 100svh, 82px) 30px
+      clamp(24px, 40 / 1280 * 100svh, 40px);
+  }
+
+  .logo-link {
+    display: block;
+    align-self: center;
+    margin-bottom: clamp(24px, 82 / 1280 * 100svh, 82px);
+  }
+
+  .logo {
+    display: block;
+    width: 210px;
+    height: auto;
+  }
+
+  .bottom {
+    // 下端に寄せる。画面の高さが足りないときも、項目とのあいだを最低限空ける。
+    margin-top: auto;
+    padding-top: 24px;
+  }
+
+  // 仮のデザイン（`constants/navigation.ts` の `ENTRY_BUTTON` を参照）
+  .entry-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: clamp(72px, 120 / 1280 * 100svh, 120px);
+    border-radius: 12px;
+    font-size: 22px;
+    color: $color-background;
+    text-decoration: none;
+    background-color: $color-text;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: $color-accent;
+    }
+  }
+
+  .socials {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: clamp(24px, 54 / 1280 * 100svh, 54px) 0 0;
+    padding: 0;
+  }
+
+  .social-link {
+    display: block;
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+
+  .social-icon {
+    display: block;
+  }
+
+  .credit {
+    @include font-funnel-display-700;
+    margin: clamp(12px, 18 / 1280 * 100svh, 18px) 0 0;
+    font-size: 15px;
+    line-height: 1.35;
+    color: rgba($color-text, 0.7);
+    text-align: center;
+  }
+</style>

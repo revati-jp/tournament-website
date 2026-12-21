@@ -1,0 +1,42 @@
+---
+import NavigationMenu from "./NavigationMenu.astro";
+---
+
+{
+  // PC 用のサイドバー。画面の左に固定され、右側のコンテンツだけがスクロールする。
+  //
+  // このコンポーネントが持つのは「枠」（位置・幅・背景）だけで、
+  // 中身は `NavigationMenu` にまとめてある。
+  // スマートフォンのドロワーメニューを実装するときは、別の枠から同じ `NavigationMenu` を使う。
+}
+<header class="sidebar">
+  <NavigationMenu />
+</header>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  .sidebar {
+    // スマートフォンではハンバーガーボタンとドロワーメニューに置き換える（未実装）
+    display: none;
+
+    @include pc {
+      display: block;
+      flex-shrink: 0;
+      width: 280px;
+      background-color: $color-pale-background;
+
+      // ページ全体のスクロールはそのままに、サイドバーだけを画面に留める
+      position: sticky;
+      top: 0;
+      align-self: flex-start;
+      height: 100svh;
+
+      // 画面の高さが足りないときは、サイドバーの中をスクロールできるようにする。
+      // サイドバーの上でスクロールしても、中がはみ出していなければ（はみ出していても端まで
+      // 進めば）ページがスクロールするよう、`overscroll-behavior` は指定しない。
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+  }
+</style>

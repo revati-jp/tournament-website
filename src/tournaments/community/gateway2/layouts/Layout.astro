@@ -3,6 +3,7 @@ import { Font } from "astro:assets";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import TournamentAnnouncementBar from "@components/TournamentAnnouncementBar.astro";
 import { WEBSITE_BASE_URL } from "@utils";
+import Sidebar from "../components/navigation/Sidebar.astro";
 import { BASE_PATH, TOURNAMENT } from "../constants/tournament";
 
 import keyVisual from "../assets/kv.webp";
@@ -54,10 +55,13 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
   </Fragment>
 
   <div class="layout">
-    <TournamentAnnouncementBar tournament={TOURNAMENT} />
-    <main>
-      <slot />
-    </main>
+    <Sidebar />
+    <div class="content">
+      <TournamentAnnouncementBar tournament={TOURNAMENT} />
+      <main>
+        <slot />
+      </main>
+    </div>
   </div>
 </BaseLayout>
 
@@ -104,10 +108,20 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
     font-optical-sizing: auto;
     color: $color-text;
 
+    // 左にサイドバー（PC のみ）、右にコンテンツを並べる。
+    // サイドバーを画面の高さいっぱいに保つため、お知らせバーはコンテンツ側に置く。
+    display: flex;
+    min-height: 100svh;
+  }
+
+  .content {
+    flex: 1;
+    // 幅の広い内容があっても、サイドバーを押し縮めたり横にはみ出したりしないようにする
+    min-width: 0;
+
     // お知らせバーの高さは折り返しや非表示で変わるため、main が残りの高さを埋める
     display: flex;
     flex-direction: column;
-    min-height: 100svh;
   }
 
   main {
