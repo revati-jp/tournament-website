@@ -9,6 +9,9 @@ const initialCurrentHref = `${Astro.url.pathname}#top`;
 {
   // ナビゲーションの項目の一覧。表示中のセクションを指す項目を、現在地として強調する。
   // 現在地は aria-current で表し、見た目（style）も更新（script）もこの属性だけを見る。
+  //
+  // 現在地を示す点は、項目ごとに持たせず、一覧に 1 つだけ置く。
+  // 現在地が変わると、その 1 つの点が項目のあいだを移動する。
 }
 <nav aria-label="メインメニュー">
   <ul>
@@ -24,10 +27,11 @@ const initialCurrentHref = `${Astro.url.pathname}#top`;
       </li>
     ))}
   </ul>
+  <span class="indicator" data-nav-indicator aria-hidden="true" hidden></span>
 </nav>
 
 <script>
-  // 表示中のセクションを指す項目を、現在地（aria-current）にする。
+  // 表示中のセクションを指す項目を、現在地（aria-current）にし、現在地を示す点をその項目へ動かす。
   // 対象は、このページ内のセクションを指す項目だけ。
 
   /** セクションの上端がこの位置（画面の高さに対する割合）より上に来たら、そのセクションを現在地とみなす。 */
@@ -40,6 +44,23 @@ const initialCurrentHref = `${Astro.url.pathname}#top`;
     const section = document.getElementById(link.hash.slice(1));
     return section === null ? [] : [{ link, section }];
   });
+
+  const indicators = document.querySelectorAll<HTMLElement>(
+    "[data-nav-indicator]",
+  );
+
+  /** 現在地を示す点を、同じ一覧の中の現在地の項目の高さへ動かす。現在地が無ければ隠す。 */
+  function moveIndicator(indicator: HTMLElement) {
+    const link =
+      indicator.parentElement?.querySelector<HTMLElement>("[aria-current]") ??
+      null;
+
+    indicator.hidden = link === null;
+    if (link !== null) {
+      const center = link.offsetTop + link.offsetHeight / 2;
+      indicator.style.translate = `0 ${center}px`;
+    }
+  }
 
   function updateCurrent() {
     // ページの末尾では、判定線に届かない短いセクションも現在地にできるよう、最後の項目を現在地にする。
@@ -62,6 +83,8 @@ const initialCurrentHref = `${Astro.url.pathname}#top`;
         link.removeAttribute("aria-current");
       }
     }
+
+    indicators.forEach(moveIndicator);
   }
 
   if (0 < targets.length) {
@@ -81,9 +104,13 @@ const initialCurrentHref = `${Astro.url.pathname}#top`;
     padding: 0;
   }
 
+  nav {
+    // 現在地を示す点の位置の基準
+    position: relative;
+  }
+
   a {
     @include font-funnel-display-700;
-    position: relative;
     display: block;
     // 項目の間隔は、デザイン（画面の高さ 1280px）での値を上限に、画面の高さに合わせて縮める
     padding-block: clamp(6px, 12 / 1280 * 100svh, 12px);
@@ -95,28 +122,30 @@ const initialCurrentHref = `${Astro.url.pathname}#top`;
     text-decoration: none;
     transition: color 0.2s ease;
 
-    // 現在地を示す点
-    &::before {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 3px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background-color: currentColor;
-      translate: 0 -50%;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-
     &:hover,
     &[aria-current] {
       color: $color-accent;
     }
+  }
 
-    &[aria-current]::before {
-      opacity: 1;
+  // 現在地を示す点。縦の位置（translate）は script が設定する。
+  .indicator {
+    $size: 6px;
+
+    position: absolute;
+    // 点の中心を、一覧の上端に合わせておく
+    top: -$size * 0.5;
+    left: 3px;
+    width: $size;
+    height: $size;
+    border-radius: 50%;
+    background-color: $color-accent;
+    // 点の上をクリックしても、下にある項目が反応するようにする
+    pointer-events: none;
+    transition: translate 0.2s cubic-bezier(0.65, 0, 0.35, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
     }
   }
 </style>
