@@ -3,9 +3,54 @@ import Layout from "@tournaments/community/gateway2/layouts/Layout.astro";
 import { TOURNAMENT } from "@tournaments/community/gateway2/constants/tournament";
 
 const description = "REVATIが開催する大会「GATEWAY #2」の公式サイトです。";
+
+// TODO: 仮のセクション。各セクションを実装するときに置き換える。
+// id は、ナビゲーションの項目（`constants/navigation.ts` の `NAV_ITEMS`）のリンク先と揃える。
+const PLACEHOLDER_SECTIONS = [
+  { id: "concept", title: "Concept" },
+  { id: "rules", title: "Rules" },
+  { id: "schedule", title: "Schedule" },
+  { id: "players", title: "Players" },
+  { id: "contents", title: "Contents" },
+  { id: "cast", title: "Cast" },
+  { id: "sponsors", title: "Sponsors & Partner" },
+];
 ---
 
 <Layout title="TOP" meta={{ description }}>
-  <h1>{TOURNAMENT.label}</h1>
-  <p>日本のOverwatchのこれからを担う若手のためのコミュニティ大会。</p>
+  <section id="top" class="section">
+    <h1>{TOURNAMENT.label}</h1>
+    <p>日本のOverwatchのこれからを担う若手のためのコミュニティ大会。</p>
+  </section>
+
+  {PLACEHOLDER_SECTIONS.map((section) => (
+    <section id={section.id} class="section">
+      <h2>{section.title}</h2>
+    </section>
+  ))}
 </Layout>
+
+<style lang="scss">
+  @use "src/tournaments/community/gateway2/styles" as *;
+
+  // TODO: 仮のスタイル。各セクションを実装するときに置き換える。
+  .section {
+    box-sizing: border-box;
+    min-height: 100svh;
+    padding: 48px;
+
+    & + & {
+      border-top: 1px solid rgba($color-text, 0.2);
+    }
+  }
+
+  h1,
+  h2 {
+    margin: 0;
+  }
+
+  h2 {
+    @include font-funnel-display-700;
+    font-size: 48px;
+  }
+</style>

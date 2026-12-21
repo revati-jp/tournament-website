@@ -24,7 +24,12 @@
 Discord 上の資料を参照。
 
 - 左にナビゲーションを固定
-- モバイルレイアウトでは右上にハンバーガーを配置
+  - PC レイアウトでは、幅 280px のサイドバー（`components/navigation/Sidebar.astro`）を画面に固定し、右側のコンテンツだけをスクロールさせる
+  - サイドバーの中身（ロゴ・項目・応募フォームへのボタン・SNS）は `components/navigation/NavigationMenu.astro` にまとめ、ドロワーメニューでも同じものを使う
+  - 表示する項目やリンク先は `constants/navigation.ts` に書く
+  - ホームのセクションを指す項目は、表示中のセクションに合わせて現在地として強調する（`components/navigation/NavList.astro`）
+    - ページの先頭のセクションの id は `top` にする
+- モバイルレイアウトでは右上にハンバーガーを配置（未実装。現状、モバイルレイアウトではナビゲーションを表示しない）
 
 ---
 
