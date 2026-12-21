@@ -29,9 +29,9 @@ Discord 上の資料を参照。
 ---
 
 - カラーパレット（`styles/_color.scss`）
-  - 青: `#1b44ad`（`$color-primary`）
-  - 黄: `#e4ff00`（`$color-secondary`）
-  - 背景: `#030305`（`$color-background`）
+  - アクセント: `#deff00`（`$color-accent`）
+  - 背景: `#002584`（`$color-background`）
+  - 淡背景: `#113dae`（`$color-pale-background`）
   - 文字: `#ffffff`（`$color-text`）
 
 - フォント（`styles/_mixin.scss` の mixin を使用して指定）
