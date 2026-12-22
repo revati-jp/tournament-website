@@ -12,6 +12,7 @@ import revatiStudioLogo from "@assets/revati/studio_logo_white.webp";
 
 // ナビゲーションメニュー（`components/navigation/NavigationMenu.astro`）に表示する内容。
 // PC のサイドバーとスマートフォンのドロワーメニューで同じ内容を使う。
+// 項目（`NAV_ITEMS`）と SNS（`SOCIAL_LINKS`）は、フッター（`components/Footer.astro`）でも使う。
 
 interface NavItem {
   label: string;

@@ -1,0 +1,283 @@
+---
+import { Image } from "astro:assets";
+import { COPYRIGHT, REVATI_WEBSITE_URL } from "@utils";
+import SocialLinks from "./SocialLinks.astro";
+import { NAV_ITEMS } from "../constants/navigation";
+import { BASE_PATH, TOURNAMENT } from "../constants/tournament";
+
+import character from "../assets/footer_character.webp";
+import logo from "../assets/logo_white.webp";
+---
+
+<footer>
+  <Image src={character} alt="" class="character" />
+
+  <div class="inner">
+    <div class="row">
+      <div>
+        <a class="logo-link" href={BASE_PATH}>
+          <Image src={logo} alt={TOURNAMENT.label} class="logo" />
+        </a>
+        <nav aria-label="フッターメニュー">
+          <ul class="nav-list">
+            {NAV_ITEMS.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+
+      <p class="notice">
+        ※本大会は、Blizzard Japan の許諾のもと運営されるコミュニティ大会です。
+        <br class="notice-break" />
+        同社が主催・協賛するものではありません。
+        <span class="notice-separator">／</span>
+        <span class="notice-copyright">© Blizzard Entertainment</span>
+      </p>
+    </div>
+
+    <div class="row">
+      <div class="legal">
+        <p class="copyright">{COPYRIGHT}</p>
+        <ul class="legal-list">
+          <li>
+            <a
+              href={`${REVATI_WEBSITE_URL}/privacy`}
+              target="_blank"
+              rel="noopener"
+            >
+              プライバシーポリシー
+            </a>
+          </li>
+          <li>
+            <a href={REVATI_WEBSITE_URL} target="_blank" rel="noopener">
+              REVATIについて
+            </a>
+          </li>
+          <li>
+            <a href="/licenses">ライセンス情報</a>
+          </li>
+        </ul>
+      </div>
+
+      <SocialLinks />
+    </div>
+  </div>
+</footer>
+
+<style lang="scss">
+  @use "sass:math";
+  @use "../styles" as *;
+
+  // デザイン（フッターの幅 1640px）での値を上限に、フッターの幅に合わせて縮める長さ。
+  // サイドバーの有無で幅が変わるため、画面ではなくフッターの幅を基準にする。
+  @function scale($min, $max) {
+    @return clamp(#{$min}, #{math.div($max, 1640px) * 100cqw}, #{$max});
+  }
+
+  // 左右に並べると収まらなくなる幅。これ以下では縦に積む。
+  @mixin stacked {
+    @container (max-width: 1080px) {
+      @content;
+    }
+  }
+
+  // スマートフォンの幅。キャラクターを大きめに見せる。
+  @mixin narrow {
+    @container (max-width: 600px) {
+      @content;
+    }
+  }
+
+  // 縦に積むときに、指でタップしやすいようリンクの上下を広げる長さ
+  $tap-padding: 12px;
+
+  // リンクではない文字の色。白のリンクと見分けられるように薄くする。
+  $color-plain-text: rgba($color-text, 0.7);
+
+  footer {
+    container-type: inline-size;
+    position: relative;
+    overflow: hidden;
+    background-color: #030305;
+  }
+
+  // 右上に敷くキャラクター。下端は、画像自体が透明になっていく。
+  .character {
+    position: absolute;
+    top: calc(-1 * #{scale(0px, 27px)});
+    right: -1.5%;
+    width: 80%;
+    max-width: 1312px;
+    height: auto;
+
+    @include narrow {
+      right: -30%;
+      width: 130%;
+    }
+  }
+
+  .inner {
+    // キャラクターの上に重ねる
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: scale(28px, 42px);
+    // 上の余白は、キャラクターを見せるための領域
+    padding: scale(0px, 410px) scale(24px, 57px) scale(32px, 48px)
+      scale(24px, 50px);
+
+    @include stacked {
+      // スマートフォンのホームバーと重ならないように、下を広めに空ける
+      padding-bottom: 56px;
+    }
+
+    @include narrow {
+      padding-top: 45cqw;
+    }
+  }
+
+  .row {
+    display: flex;
+    // 文字を大きくする設定などで収まらないときは、見切れないよう折り返す
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+
+    @include stacked {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    color: $color-text;
+    text-decoration: none;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: $color-accent;
+    }
+  }
+
+  .logo-link {
+    display: block;
+    width: scale(240px, 430px);
+  }
+
+  .logo {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .nav-list {
+    @include font-funnel-display-700;
+    gap: 8px scale(16px, 24px);
+    margin-top: scale(20px, 32px);
+    font-size: scale(16px, 24px);
+    line-height: 1.25;
+
+    @include stacked {
+      row-gap: 0;
+      margin-block: (20px - $tap-padding) (-$tap-padding);
+    }
+  }
+
+  .nav-list a,
+  .legal-list a {
+    display: block;
+
+    @include stacked {
+      padding-block: $tap-padding;
+    }
+  }
+
+  .notice {
+    @include font-line-seed-jp-400;
+    margin: 0;
+    // 2 行目以降を、1 行目の「※」のぶんだけ字下げする
+    padding-left: 1em;
+    text-indent: -1em;
+    font-size: scale(12px, 18px);
+    line-height: 1.3;
+    color: $color-plain-text;
+
+    @include stacked {
+      line-height: 1.5;
+      // 単語の途中や、最後の 1〜2 文字だけでの折り返しを避ける（対応ブラウザのみ）
+      word-break: auto-phrase;
+      text-wrap: pretty;
+    }
+  }
+
+  // 縦に積むときは、文の途中では改行せず、代わりに © 表記を独立した行にする
+  .notice-break,
+  .notice-separator {
+    @include stacked {
+      display: none;
+    }
+  }
+
+  .notice-separator {
+    margin-inline: 0.3em;
+  }
+
+  .notice-copyright {
+    @include stacked {
+      display: block;
+      margin-top: 4px;
+    }
+  }
+
+  .legal {
+    @include font-line-seed-jp-400;
+    display: flex;
+    gap: scale(20px, 40px);
+    font-size: scale(13px, 20px);
+    line-height: 1.3;
+
+    // 縦に積むときは、コピーライトをリンクから離して最後に置けるよう、`.row` に直接並べる
+    @include stacked {
+      display: contents;
+    }
+  }
+
+  .copyright {
+    margin: 0;
+    color: $color-plain-text;
+
+    @include stacked {
+      order: 1;
+    }
+  }
+
+  .legal-list {
+    gap: 8px scale(20px, 40px);
+
+    @include stacked {
+      row-gap: 0;
+      margin-block: -$tap-padding;
+    }
+
+    // 指での操作ではホバーで見分けられないため、下線でリンクだと示す
+    a {
+      @include stacked {
+        text-decoration: underline;
+        text-decoration-color: rgba($color-text, 0.5);
+        text-underline-offset: 4px;
+      }
+    }
+  }
+</style>

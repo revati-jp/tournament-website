@@ -3,6 +3,7 @@ import { Font } from "astro:assets";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import TournamentAnnouncementBar from "@components/TournamentAnnouncementBar.astro";
 import { WEBSITE_BASE_URL } from "@utils";
+import Footer from "../components/Footer.astro";
 import Sidebar from "../components/navigation/Sidebar.astro";
 import { BASE_PATH, TOURNAMENT } from "../constants/tournament";
 
@@ -61,6 +62,7 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
       <main>
         <slot />
       </main>
+      <Footer />
     </div>
   </div>
 </BaseLayout>
