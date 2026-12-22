@@ -1,7 +1,8 @@
 ---
 import { Image } from "astro:assets";
 import NavList from "./NavList.astro";
-import { ENTRY_BUTTON, SOCIAL_LINKS } from "../../constants/navigation";
+import SocialLinks from "../SocialLinks.astro";
+import { ENTRY_BUTTON } from "../../constants/navigation";
 import { BASE_PATH, TOURNAMENT } from "../../constants/tournament";
 
 import logo from "../../assets/logo_white.webp";
@@ -34,27 +35,9 @@ import logo from "../../assets/logo_white.webp";
       {ENTRY_BUTTON.label}
     </a>
 
-    <ul class="socials">
-      {SOCIAL_LINKS.map((item) => (
-        <li>
-          <a
-            href={item.href}
-            class="social-link"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {/* SVG は拡大しても粗くならないので、高解像度用の画像を作らない */}
-            <Image
-              src={item.icon}
-              alt={item.label}
-              class="social-icon"
-              height={item.height}
-              densities={item.icon.format === "svg" ? undefined : [1, 2]}
-            />
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div class="socials">
+      <SocialLinks />
+    </div>
 
     <p class="credit">
       Provided by
@@ -116,25 +99,7 @@ import logo from "../../assets/logo_white.webp";
   }
 
   .socials {
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin: clamp(24px, 54 / 1280 * 100svh, 54px) 0 0;
-    padding: 0;
-  }
-
-  .social-link {
-    display: block;
-    transition: opacity 0.2s ease;
-
-    &:hover {
-      opacity: 0.7;
-    }
-  }
-
-  .social-icon {
-    display: block;
+    margin-top: clamp(24px, 54 / 1280 * 100svh, 54px);
   }
 
   .credit {
