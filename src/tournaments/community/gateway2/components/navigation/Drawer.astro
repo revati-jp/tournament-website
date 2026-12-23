@@ -1,0 +1,263 @@
+---
+import NavigationMenu from "./NavigationMenu.astro";
+import { ENTRY_BUTTON } from "../../constants/navigation";
+---
+
+{
+  // スマートフォン用のドロワーメニューと、画面の右上に固定するボタン。
+  //
+  // このコンポーネントが持つのは「枠」（位置・背景・開閉）とボタンだけで、
+  // 中身は PC のサイドバー（`Sidebar.astro`）と同じ `NavigationMenu` を使う。
+  //
+  // ドロワーメニューは modal な `<dialog>` にしてある。フォーカスを中に閉じ込める、
+  // 後ろのページを操作できなくする、Escape で閉じる、閉じたらフォーカスを開くボタンに戻す、
+  // といった動作はブラウザに任せている。
+  //
+  // 開いているあいだ、`<dialog>` の外にあるボタンは操作できない。そのため、開くボタンと
+  // 同じ位置に閉じるボタンを `<dialog>` の中にも置き、1 つのボタンが変形したように見せる。
+}
+<button
+  class="menu-button open-button"
+  type="button"
+  aria-haspopup="dialog"
+  aria-controls="drawer"
+  aria-label="メニューを開く"
+  data-drawer-open
+>
+  <span></span>
+  <span></span>
+  <span></span>
+</button>
+<a class="entry-tab" href={ENTRY_BUTTON.href}>
+  {ENTRY_BUTTON.shortLabel}
+</a>
+
+<dialog id="drawer" class="drawer" aria-label="メニュー" data-drawer>
+  {/* 開いたときは、中の最初の操作できる要素にフォーカスが移る。閉じるボタンを先頭に置く。 */}
+  <button
+    class="menu-button"
+    type="button"
+    aria-label="メニューを閉じる"
+    data-drawer-close
+  >
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+  <NavigationMenu />
+</dialog>
+
+<script>
+  const drawer = document.querySelector<HTMLDialogElement>("[data-drawer]");
+  const openButton =
+    document.querySelector<HTMLButtonElement>("[data-drawer-open]");
+  const closeButton = document.querySelector<HTMLButtonElement>(
+    "[data-drawer-close]",
+  );
+
+  if (drawer !== null && openButton !== null && closeButton !== null) {
+    /**
+     * フェードアウトしてから閉じる。
+     *
+     * 閉じた `<dialog>` はすぐに表示されなくなるので、`data-closing` 属性で先に見た目だけを
+     * 閉じた状態にし、その動きが終わってから実際に閉じる。
+     */
+    const fadeOutAndClose = async () => {
+      if (drawer.hasAttribute("data-closing")) return;
+      drawer.setAttribute("data-closing", "");
+      await Promise.allSettled(
+        drawer
+          .getAnimations({ subtree: true })
+          .map((animation) => animation.finished),
+      );
+      // 待っているあいだに、ほかの経路で閉じられていたら何もしない
+      if (!drawer.hasAttribute("data-closing")) return;
+      drawer.removeAttribute("data-closing");
+      drawer.close();
+    };
+
+    openButton.addEventListener("click", () => {
+      drawer.showModal();
+    });
+    closeButton.addEventListener("click", () => {
+      void fadeOutAndClose();
+    });
+    // Escape やスマートフォンの「戻る」操作。そのままだとすぐに閉じるので、フェードアウトに置き換える。
+    drawer.addEventListener("cancel", (event) => {
+      if (event.cancelable) {
+        event.preventDefault();
+        void fadeOutAndClose();
+      }
+    });
+    // 項目を選んだら、フェードアウトを待たずに閉じる。
+    // 閉じるとフォーカスが開くボタンに戻る。リンク先への移動より前に閉じておくことで、
+    // キーボード操作の続きが、開くボタンからではなく移動先のセクションから始まる。
+    drawer.addEventListener("click", (event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest("a") !== null
+      ) {
+        drawer.removeAttribute("data-closing");
+        drawer.close();
+      }
+    });
+  }
+</script>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  // 寸法は、スマートフォンで `html` の文字サイズが変わっても崩れないよう px で指定する。
+
+  $duration: 0.25s;
+
+  .drawer {
+    // ブラウザ既定のスタイル（中央寄せ・大きさの上限・枠・余白・色）を打ち消して、画面いっぱいに広げる
+    inset: 0;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: $color-text;
+    background-color: $color-pale-background;
+
+    overflow-y: auto;
+    // メニューの端までスクロールしても、後ろのページをスクロールさせない
+    overscroll-behavior: contain;
+
+    opacity: 0;
+    transition: opacity $duration ease;
+
+    &[open]:not([data-closing]) {
+      opacity: 1;
+
+      // 開いた瞬間の状態。ここからフェードインする。
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    // iOS の Safari は、中身がはみ出していない要素では `overscroll-behavior` を無視する。
+    // 中身が画面に収まるときも後ろのページがスクロールしないよう、常に 1px だけはみ出させる。
+    // ほかのブラウザでは不要で、スクロールバーが出てしまうので、iOS だけに絞る
+    // （`-webkit-touch-callout` に対応しているのは iOS のブラウザだけ）。
+    @supports (-webkit-touch-callout: none) {
+      &::after {
+        content: "";
+        display: block;
+        height: 1px;
+      }
+    }
+
+    // 後ろを暗くする幕は使わない（メニューが画面全体を覆うため）
+    &::backdrop {
+      background: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  // ---- 画面の右上に固定するボタン ----
+
+  .menu-button,
+  .entry-tab {
+    position: fixed;
+    z-index: 100;
+    right: 0;
+    box-sizing: border-box;
+    width: 52px;
+    border: 2px solid $color-text;
+    border-right: 0;
+    border-radius: 6px 0 0 6px;
+    color: $color-text;
+    background-color: $color-pale-background;
+  }
+
+  .menu-button {
+    // 線の太さと間隔。× にするときに上下の線を中央へ寄せる量にも使う
+    --line: 3px;
+    --gap: 6px;
+
+    top: 22px;
+    height: 50px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--gap);
+    cursor: pointer;
+
+    span {
+      width: 30px;
+      height: var(--line);
+      border-radius: var(--line);
+      background-color: currentColor;
+      transition:
+        transform $duration ease,
+        opacity $duration ease;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+  }
+
+  // 閉じるボタンの線は、開いているあいだ × にする。
+  // 開いた瞬間と閉じていくあいだは三本線なので、開くボタンが変形したように見える。
+  .drawer[open]:not([data-closing]) .menu-button span {
+    &:nth-child(1) {
+      transform: translateY(calc(var(--line) + var(--gap))) rotate(45deg);
+
+      @starting-style {
+        transform: none;
+      }
+    }
+
+    &:nth-child(2) {
+      opacity: 0;
+
+      @starting-style {
+        opacity: 1;
+      }
+    }
+
+    &:nth-child(3) {
+      transform: translateY(calc(-1 * (var(--line) + var(--gap))))
+        rotate(-45deg);
+
+      @starting-style {
+        transform: none;
+      }
+    }
+  }
+
+  .entry-tab {
+    top: 96px;
+    padding: 16px 0;
+    display: grid;
+    place-items: center;
+    writing-mode: vertical-rl;
+    font-size: 18px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+  }
+
+  // PC ではサイドバー（`Sidebar.astro`）を表示するので、開くボタンもエントリーボタンも出さない。
+  // 上の `display` の指定に負けないように、最後に書く。
+  //
+  // ドロワーメニューそのものは隠さない。開いたまま PC の幅になったときに隠すと、
+  // 後ろのページを操作できないまま、閉じる手段が無くなるため。
+  .open-button,
+  .entry-tab {
+    @include pc {
+      display: none;
+    }
+  }
+</style>
