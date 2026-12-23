@@ -27,7 +27,8 @@ const { href, external = false, dialogId, size = "medium" } = Astro.props;
     class:list={["button", size]}
     type="button"
     aria-haspopup="dialog"
-    data-dialog-id={dialogId}
+    commandfor={dialogId}
+    command="show-modal"
   >
     <slot />
   </button>
@@ -47,13 +48,19 @@ const { href, external = false, dialogId, size = "medium" } = Astro.props;
 )}
 
 <script>
-  for (const button of document.querySelectorAll<HTMLButtonElement>(
-    "button[data-dialog-id]",
-  )) {
-    button.addEventListener("click", () => {
-      const dialog = document.getElementById(button.dataset.dialogId ?? "");
-      if (dialog instanceof HTMLDialogElement) dialog.showModal();
-    });
+  // ダイアログは `commandfor` と `command` で開くので、JavaScript が動かなくても開ける。
+  // これらの属性に対応していないブラウザでだけ、スクリプトで開く。
+  if (!("commandForElement" in HTMLButtonElement.prototype)) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>(
+      "button[commandfor]",
+    )) {
+      button.addEventListener("click", () => {
+        const dialog = document.getElementById(
+          button.getAttribute("commandfor") ?? "",
+        );
+        if (dialog instanceof HTMLDialogElement) dialog.showModal();
+      });
+    }
   }
 </script>
 
