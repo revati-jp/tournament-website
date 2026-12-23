@@ -1,8 +1,187 @@
 ---
+import TeaserMovie from "../concept/TeaserMovie.astro";
 import SectionTitle from "../ui/SectionTitle.astro";
+import { CONCEPT_PARAGRAPHS } from "../../constants/concept";
+
+const TICKER_TEXT = "REVATI COMMUNITY CUP GATEWAY";
 ---
 
-{/* TODO: 見出しだけの仮のセクション。中身を実装する（#29）。 */}
-<section id="concept" class="placeholder">
-  <SectionTitle en="Concept" ja="大会コンセプト" />
+<section id="concept">
+  <div class="intro">
+    {/* 右端を下から上へ流れる帯。途切れずに繰り返すため、同じ文字を 2 つ並べる。 */}
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>{TICKER_TEXT}</span>
+        <span>{TICKER_TEXT}</span>
+      </div>
+    </div>
+
+    <SectionTitle en="Concept" ja="大会コンセプト" />
+
+    <div class="body">
+      {/* 末尾の「━━━」は、伸びる動きを付けるため、文字ではなく style の線で描く */}
+      <p class="tagline" data-concept-tagline>
+        まだ見ぬ希望に、輝きの場を
+      </p>
+      {CONCEPT_PARAGRAPHS.map((lines) => (
+        <p class="paragraph">
+          {lines.map((line) => (
+            <span>{line}</span>
+          ))}
+        </p>
+      ))}
+    </div>
+  </div>
+
+  <TeaserMovie />
 </section>
+
+<script>
+  import { revealOnScroll } from "../../utils/reveal";
+
+  revealOnScroll("[data-concept-tagline]");
+</script>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  // ティッカーの帯の幅。大文字の高さ（約 0.7em）より少し広くして、文字の端が切れないようにする。
+  $ticker-width: 0.86em;
+  $ticker-font-size: fluid(72, 116);
+
+  .intro {
+    position: relative;
+    padding-bottom: fluid(44, 68);
+
+    @include mobile {
+      padding-bottom: 2.25rem;
+    }
+  }
+
+  .body {
+    padding: fluid(28, 48) $content-padding-inline 0;
+
+    @include desktop {
+      // ティッカーと重ならないようにする
+      padding-right: fluid(112, 184);
+    }
+
+    @include mobile {
+      padding: 1.5rem 1.25rem 0;
+    }
+  }
+
+  .tagline {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0 0 fluid(24, 36);
+    font-size: fluid(26, 36);
+    line-height: 1.3;
+    white-space: nowrap;
+    color: $color-accent;
+
+    @include mobile {
+      margin-bottom: 1.25rem;
+      // 折り返さないので、文字を拡大していても画面からはみ出さない大きさに抑える
+      font-size: min(1.25rem, 6vw);
+    }
+
+    // 「━━━」
+    &::after {
+      content: "";
+      // 幅が足りないときは、折り返さない文字の代わりに、線が縮む
+      flex: 0 1 3em;
+      height: 0.1em;
+      background-color: currentColor;
+      transform-origin: left;
+    }
+  }
+
+  .paragraph {
+    margin: 0;
+    line-height: 1.6;
+    // 単語の途中や、最後の 1〜2 文字だけでの折り返しを避ける（対応ブラウザのみ）
+    word-break: auto-phrase;
+    text-wrap: pretty;
+
+    & + & {
+      margin-top: 1.1em;
+    }
+
+    // どの行も折り返さずに収まる幅でだけ、行の区切りで改行する
+    span {
+      @media screen and (min-width: 1280px) {
+        display: block;
+      }
+    }
+  }
+
+  .ticker {
+    display: none;
+
+    @include desktop {
+      display: block;
+      position: absolute;
+      inset: 0 fluid(14, 26) 0 auto;
+      width: $ticker-width;
+      font-size: $ticker-font-size;
+      overflow: hidden;
+      // 上に向かって消えていくようにする
+      mask-image: linear-gradient(to bottom, transparent 20%, #000 60%);
+      // 動き続ける文字をブラウザがスクロール位置の基準に選び、画面が勝手に動くのを防ぐ
+      overflow-anchor: none;
+      pointer-events: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+  }
+
+  // 横書きの帯を、左下の角を軸に回して縦に置く。
+  // 縦書き（writing-mode）にすると、Firefox で、下端から出てくる文字の描画が遅れる。
+  .ticker-track {
+    @include font-funnel-display-700;
+    position: absolute;
+    bottom: 0;
+    left: 100%;
+    display: flex;
+    transform-origin: left bottom;
+    rotate: -90deg;
+    line-height: $ticker-width;
+    white-space: nowrap;
+    color: $color-accent;
+
+    span {
+      // 次の繰り返しとの間は、単語の間と同じくらい空ける
+      padding-right: 0.25em;
+    }
+  }
+
+  // JavaScript が動かないときと、動きを減らす設定のときは、最初から表示しておく
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .tagline::after {
+      transition: scale 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+    }
+
+    .tagline:not([data-revealed])::after {
+      scale: 0 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ticker-track {
+      animation: ticker 24s linear infinite;
+    }
+  }
+
+  // 1 つ分（全体の半分）だけ動かすと、最初と同じ見た目に戻る。
+  // rotate で回したあとの向きなので、右への移動が画面では上への移動になる。
+  @keyframes ticker {
+    from {
+      transform: translateX(-50%);
+    }
+    to {
+      transform: none;
+    }
+  }
+</style>
