@@ -1,11 +1,10 @@
 ---
-import { Image } from "astro:assets";
 import NavList from "./NavList.astro";
 import SocialLinks from "../SocialLinks.astro";
 import { ENTRY_BUTTON } from "../../constants/navigation";
 import { TOURNAMENT } from "../../constants/tournament";
 
-import logo from "../../assets/logo_white.webp";
+import Logo from "../../assets/logo.svg";
 ---
 
 {
@@ -17,14 +16,7 @@ import logo from "../../assets/logo_white.webp";
   // 表示する内容は `constants/navigation.ts` を参照。
 }
 <div class="menu">
-  <Image
-    src={logo}
-    alt={TOURNAMENT.label}
-    class="logo"
-    width={210}
-    densities={[1, 2]}
-    loading="eager"
-  />
+  <Logo role="img" aria-label={TOURNAMENT.label} class="logo" />
 
   <NavList />
 
@@ -65,6 +57,8 @@ import logo from "../../assets/logo_white.webp";
     align-self: center;
     width: 210px;
     height: auto;
+    // SVG 自体の色（ライム色）を上書きする
+    color: $color-text;
     margin-bottom: clamp(24px, 82 / 1280 * 100svh, 82px);
     // 飾りとして見せるだけなので、ドラッグ・長押しのメニュー・選択をできなくする
     pointer-events: none;
