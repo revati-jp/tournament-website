@@ -67,7 +67,6 @@ Discord 上の資料を参照。
   - Funnel Display（英数字）
     - 太さ: Regular 400, Bold 700
   - 基本は和欧混植（`font-mixed-700` / `font-mixed-400`）。英数字を Funnel Display、日本語を LINE Seed JP で表示する
-    - フッターの注記・コピーライト・規約などのリンクは、英数字も LINE Seed JP で表示している
     - デザイン画像では文章中の英数字も LINE Seed JP だが、Funnel Display が正しい
 
 - 寸法（`styles/_dimension.scss`）

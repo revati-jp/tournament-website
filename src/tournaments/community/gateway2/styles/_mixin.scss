@@ -6,14 +6,6 @@
   font-weight: 700;
 }
 
-// フォント "LINE Seed JP"
-//
-// 日本語用。注記など、小さめの文章に使う。（太さ 400）
-@mixin font-line-seed-jp-400() {
-  font-family: var(--font-line-seed-jp), sans-serif;
-  font-weight: 400;
-}
-
 // フォント "Funnel Display"
 //
 // 英語用。（太さ 700）
