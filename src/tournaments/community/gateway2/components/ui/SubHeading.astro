@@ -1,0 +1,25 @@
+{/* 小セクションの見出し（例: 「・出場資格」） */}
+<h3>
+  <slot />
+</h3>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  h3 {
+    // 「・」の点が、下に続く内容の左端にそろうように、点の左の空白のぶんだけずらす
+    margin: 0 0 fluid(20, 28) -0.37em;
+    font-size: fluid(18, 22);
+    line-height: 1.3;
+    color: $color-accent;
+
+    @include mobile {
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+
+    &::before {
+      content: "・";
+    }
+  }
+</style>

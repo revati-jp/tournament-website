@@ -15,7 +15,7 @@
 
 `/community/gateway2` 配下のページ。
 
-- `/` - **ホーム**
+- `/` - **ホーム**: 1 ページ構成。上から Top / Concept / Rules / Schedule / Players / Contents / Cast / Sponsors の順にセクションを並べる（`components/sections/`）
 - `/404` - **404 ページ**
 - `/500` - **エラーページ**
 
@@ -38,23 +38,55 @@ Discord 上の資料を参照。
 
 ---
 
+- 共通部品（`components/ui/`）
+  - `SectionTitle`: セクションの見出し（英語と日本語の 2 段）
+  - `SubHeading`: 小セクションの見出し（例: 「・出場資格」）
+  - `Panel`: 小セクションをまとめる、グランジを重ねた暗い背景
+  - `PillButton`: 両端が丸いボタン。リンク（`href`）か、ダイアログを開くボタン（`dialogId`）として使う。リンク先が未定（`undefined`）のあいだは押せない
+  - `InfoTable`: 項目名と内容を並べた表
+
+---
+
 - カラーパレット（`styles/_color.scss`）
-  - アクセント: `#deff00`（`$color-accent`）
+  - アクセント: `#e4ff00`（`$color-accent`）
   - 背景: `#002584`（`$color-background`）
-  - 淡背景: `#113dae`（`$color-pale-background`）
+  - 淡背景（サイドバー・ボタン）: `#113dae`（`$color-pale-background`）
+  - 小セクションの背景: `#001447`（`$color-panel`）
   - 文字: `#ffffff`（`$color-text`）
 
 - フォント（`styles/_mixin.scss` の mixin を使用して指定）
-  - LINE Seed JP（日本語。基本のフォント）
-    - 太さ: Regular 400（注記など、小さめの文章）, Bold 700
-  - Funnel Display（英語）
-    - 太さ: Bold 700
+  - LINE Seed JP（日本語）
+    - 太さ: Regular 400, Bold 700
+  - Funnel Display（英数字）
+    - 太さ: Regular 400, Bold 700
+  - 基本は和欧混植（`font-mixed-700` / `font-mixed-400`）。英数字を Funnel Display、日本語を LINE Seed JP で表示する
+    - フッターの注記・コピーライト・規約などのリンクは、英数字も LINE Seed JP で表示している
+    - デザイン画像では文章中の英数字も LINE Seed JP だが、Funnel Display が正しい
 
-<!-- - ブレイクポイント
-  - 788px: PC とスマートフォンのレイアウトの切り替え（全大会共通）
-  - 1490px: ヘッダーのナビゲーションとハンバーガーボタンの切り替え（`styles/_mixin.scss` の `hb` mixin と `not-hb` mixin。`utils/variables.ts` の `BREAKPOINT_HB` と連動しているので、変えるときは両方を直す） -->
+- 寸法（`styles/_dimension.scss`）
+  - 本文・表・ボタンは、ブレイクポイントで段階的に切り替える（`mobile` / 指定なし / `wide`）。本文は 14px / 16px / 18px
+  - 見出しと、セクションの余白は、1024px 以上では `fluid()`（画面の幅に合わせてなめらかに変わる長さ）で、それより狭い幅では固定の値で指定する
+  - デザイン画像の寸法は実際の画面では大きすぎるため、そのまま使わず、一回り以上小さくする
+  - 文字との位置関係を保つもの（見出しの星や吹き出しなど）は em で指定する
+
+- ブレイクポイント
+  - 788px（全体共通の `pc` mixin と `sp` mixin）: サイドバーの有無
+  - 1024px（`styles/_mixin.scss` の `desktop` mixin と `mobile` mixin）: コンテンツのレイアウト。788〜1023px では、サイドバーの横にモバイル用のレイアウトのコンテンツが並ぶ
+  - 1600px（`styles/_mixin.scss` の `wide` mixin）: これ以上の幅では、本文・表・ボタンを一回り大きくする
+
+- アニメーション
+  - セクションの見出しは、画面に入ると下から浮かび上がり、続いて星が回りながら現れる（`components/ui/SectionTitle.astro`）
+  - `prefers-reduced-motion: reduce` のときと、JavaScript が動かないときは、最初から表示しておく
+
+## 仮の内容
+
+情報が届き次第差し替える（各ファイルに `TODO` コメントあり）。
+
+- [ ] ナビゲーションの応募フォームのボタンのデザイン（`constants/navigation.ts` の `ENTRY_BUTTON`）
+- [ ] 各セクションの中身（`components/sections/`）: 現在は見出しだけ
 
 ## z-index
 
-| z-index | エンティティ | パス |
-| ------: | ------------ | ---- |
+| z-index | エンティティ                 | パス                                                                                                                      |
+| ------: | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+|      -1 | 小セクションの背景のグランジ | [`components/ui/Panel.astro>style>.panel::before`](../../../src/tournaments/community/gateway2/components/ui/Panel.astro) |

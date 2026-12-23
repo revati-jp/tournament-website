@@ -43,7 +43,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Players", href: `${BASE_PATH}#players` },
   { label: "Contents", href: `${BASE_PATH}#contents` },
   { label: "Cast", href: `${BASE_PATH}#cast` },
-  // セクションの見出しは "Sponsors & Partner"。ナビゲーションでは略して表示する。
+  // セクションの見出しは "Sponsors & Partners"。ナビゲーションでは略して表示する。
   { label: "Sponsors", href: `${BASE_PATH}#sponsors` },
 ];
 
