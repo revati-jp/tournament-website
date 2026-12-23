@@ -8,7 +8,7 @@ import { BASE_PATH } from "./tournament";
 
 import twitterXLogo from "@assets/logos/x_logo_white.svg";
 import revatiIcon from "@assets/revati/icon_white.svg";
-import revatiStudioLogo from "@assets/revati/studio_logo_white.webp";
+import revatiStudioLogo from "@assets/revati/studio_logo_white.svg";
 
 // ナビゲーションメニュー（`components/navigation/NavigationMenu.astro`）に表示する内容。
 // PC のサイドバーとスマートフォンのドロワーメニューで同じ内容を使う。
