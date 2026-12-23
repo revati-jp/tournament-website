@@ -89,7 +89,7 @@ Discord 上の資料を参照。
 情報が届き次第差し替える（各ファイルに `TODO` コメントあり）。
 
 - [ ] ナビゲーションの応募フォームのボタンのデザイン（`constants/navigation.ts` の `ENTRY_BUTTON`）
-- [ ] Rules 以外のセクションの中身（`components/sections/`）: 現在は見出しだけ
+- [ ] Rules 以外のセクションの中身（`components/sections/`）: 現在は見出しだけ。実装するときに、仮の高さを付ける `placeholder` クラスを外す
 
 ## z-index
 
