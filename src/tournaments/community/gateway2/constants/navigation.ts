@@ -1,7 +1,7 @@
 import type { ImageMetadata } from "astro";
 import {
+  REVATI_COMMUNITY_CUP_TWITTER_URL,
   REVATI_STUDIO_WEBSITE_URL,
-  REVATI_TWITTER_URL,
   REVATI_WEBSITE_URL,
 } from "@utils";
 import { BASE_PATH } from "./tournament";
@@ -74,7 +74,7 @@ export const SOCIAL_LINKS: SocialLink[] = [
   },
   {
     label: "X",
-    href: REVATI_TWITTER_URL,
+    href: REVATI_COMMUNITY_CUP_TWITTER_URL,
     icon: twitterXLogo,
     height: 31,
   },
