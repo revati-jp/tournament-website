@@ -170,7 +170,8 @@ const { startDate, endDate } = TOURNAMENT;
 
     @include portrait {
       right: 0;
-      bottom: calc(150 * var(--text-px));
+      // 幅の狭い画面では、注記が 4 行に折り返す
+      bottom: max(150 * var(--text-px), 32 * var(--text-px) + 56px);
       left: 0;
       text-align: center;
     }
