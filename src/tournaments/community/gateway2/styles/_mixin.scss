@@ -6,18 +6,53 @@
   font-weight: 700;
 }
 
-// フォント "LINE Seed JP"
-//
-// 日本語用。注記など、小さめの文章に使う。（太さ 400）
-@mixin font-line-seed-jp-400() {
-  font-family: var(--font-line-seed-jp), sans-serif;
-  font-weight: 400;
-}
-
 // フォント "Funnel Display"
 //
 // 英語用。（太さ 700）
 @mixin font-funnel-display-700() {
   font-family: var(--font-funnel-display), sans-serif;
   font-weight: 700;
+}
+
+// 和欧混植（太さ 700）
+//
+// 英数字は "Funnel Display"、日本語は "LINE Seed JP" で表示する。基本のフォント。
+@mixin font-mixed-700() {
+  font-family: var(--font-funnel-display), var(--font-line-seed-jp), sans-serif;
+  font-weight: 700;
+}
+
+// 和欧混植（太さ 400）
+//
+// 表の内容や説明文など、長めの文章に使う。
+@mixin font-mixed-400() {
+  font-family: var(--font-funnel-display), var(--font-line-seed-jp), sans-serif;
+  font-weight: 400;
+}
+
+// コンテンツのレイアウトの切り替え
+//
+// サイドバーの有無は全体共通の `pc` / `sp`（788px）で切り替わるので、
+// 788〜1023px では、サイドバーの横にモバイル用のレイアウトのコンテンツが並ぶ。
+$bp-desktop: 1024px;
+
+// 広い画面で、本文・表・ボタンを一回り大きくする幅
+$bp-wide: 1600px;
+
+@mixin desktop {
+  @media screen and (min-width: $bp-desktop) {
+    @content;
+  }
+}
+
+@mixin mobile {
+  @media screen and (max-width: #{$bp-desktop - 1}) {
+    @content;
+  }
+}
+
+@mixin wide {
+  @media screen and (min-width: $bp-wide) {
+    @content;
+  }
 }

@@ -43,15 +43,16 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Players", href: `${BASE_PATH}#players` },
   { label: "Contents", href: `${BASE_PATH}#contents` },
   { label: "Cast", href: `${BASE_PATH}#cast` },
-  // セクションの見出しは "Sponsors & Partner"。ナビゲーションでは略して表示する。
+  // セクションの見出しは "Sponsors & Partners"。ナビゲーションでは略して表示する。
   { label: "Sponsors", href: `${BASE_PATH}#sponsors` },
 ];
 
 /**
  * 応募フォームへのボタン。
  *
- * TODO: ボタンは仮のデザイン。デザインと応募フォームの URL が決まったら差し替える
- * （リンク先は、暫定でホームのセクションを指している）。
+ * 応募フォームはチーム用と個人用の 2 つがあるので、両方のボタンが並ぶ場所（Rules セクションの中）を指す。
+ *
+ * TODO: ボタンは仮のデザイン。決まったら差し替える。
  */
 export const ENTRY_BUTTON = {
   label: "応募フォーム",

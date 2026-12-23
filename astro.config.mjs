@@ -92,7 +92,10 @@ export default defineConfig({
       name: "Funnel Display",
       cssVariable: "--font-funnel-display",
       provider: fontProviders.fontsource(),
-      weights: [700],
+      weights: [400, 700],
+      // 和欧混植で、後ろに日本語のフォントを続けられるようにする。
+      // 既定の `sans-serif` があると、日本語がそこで表示されてしまう。
+      fallbacks: [],
     },
   ],
   vite: {

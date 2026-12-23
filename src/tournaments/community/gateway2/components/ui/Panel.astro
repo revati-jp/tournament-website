@@ -1,0 +1,40 @@
+---
+import grunge from "../../assets/grunge.webp";
+---
+
+{/* 小セクションをまとめる暗い背景 */}
+<div class="panel" style={`--grunge: url(${grunge.src})`}>
+  <slot />
+</div>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  .panel {
+    position: relative;
+    isolation: isolate;
+    padding: fluid(32, 44) fluid(28, 60) fluid(40, 60);
+    background-color: $color-panel;
+
+    // グランジ素材をスクリーン合成で重ねる
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background-image: var(--grunge);
+      background-size: 2048px;
+      mix-blend-mode: screen;
+      opacity: 0.4;
+      pointer-events: none;
+
+      @include mobile {
+        background-size: 1024px;
+      }
+    }
+
+    @include mobile {
+      padding: 1.625rem 1.125rem 2.25rem;
+    }
+  }
+</style>
