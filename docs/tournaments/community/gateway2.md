@@ -35,6 +35,13 @@ Discord 上の資料を参照。
   - サイドバーの有無で幅が変わるため、寸法とレイアウトの切り替えは、画面ではなくフッターの幅を基準にする（コンテナクエリ）
     - 1080px 以下: 縦に積み、リンクのタップ領域を広げる
     - 600px 以下: キャラクターを大きめに表示する
+- Rules セクションに、応募フォーム（Google Forms）へのボタンを置く（`components/sections/Rules.astro`。URL は `constants/links.ts`）
+  - 応募期間は、チーム応募が 12/21〜1/14、個人応募が 12/21〜1/12（デザイン画像の日付とは異なるが、こちらが正しい）
+  - 2 つのボタンは、幅が足りるときは横に並べ、足りないときは縦に積む
+  - 「Overmatch WITH 協力」は個人応募だけの注記なので、個人応募のボタンの中に入れる（外に出すと、縦に積んだときに両方の注記に見える）
+  - ナビゲーションの応募フォームのボタンは、2 つのボタンが並ぶ場所（`#entry`）を指す
+- Rules セクションの「詳しいルールはこちら」で、大会ルールの全文をモーダルダイアログに表示する（`components/rules/RulesDialog.astro`）
+  - 全文は Markdown（`constants/full-rules.md`）に書く
 
 ---
 
@@ -75,7 +82,7 @@ Discord 上の資料を参照。
   - 1600px（`styles/_mixin.scss` の `wide` mixin）: これ以上の幅では、本文・表・ボタンを一回り大きくする
 
 - アニメーション
-  - セクションの見出しは、画面に入ると下から浮かび上がり、続いて星が回りながら現れる（`components/ui/SectionTitle.astro`）
+  - セクションの見出しは、画面に入ると下から浮かび上がり、続いて星が回りながら現れる（`components/ui/SectionTitle.astro`）。Rules セクションで動かすのは、この見出しだけ
   - `prefers-reduced-motion: reduce` のときと、JavaScript が動かないときは、最初から表示しておく
 
 ## 仮の内容
@@ -83,10 +90,11 @@ Discord 上の資料を参照。
 情報が届き次第差し替える（各ファイルに `TODO` コメントあり）。
 
 - [ ] ナビゲーションの応募フォームのボタンのデザイン（`constants/navigation.ts` の `ENTRY_BUTTON`）
-- [ ] 各セクションの中身（`components/sections/`）: 現在は見出しだけ
+- [ ] Rules 以外のセクションの中身（`components/sections/`）: 現在は見出しだけ
 
 ## z-index
 
-| z-index | エンティティ                 | パス                                                                                                                      |
-| ------: | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-|      -1 | 小セクションの背景のグランジ | [`components/ui/Panel.astro>style>.panel::before`](../../../src/tournaments/community/gateway2/components/ui/Panel.astro) |
+| z-index | エンティティ                                     | パス                                                                                                                            |
+| ------: | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+|       1 | 「個人でもチームでも応募が可能です！」の吹き出し | [`components/sections/Rules.astro>style>.callout`](../../../src/tournaments/community/gateway2/components/sections/Rules.astro) |
+|      -1 | 小セクションの背景のグランジ                     | [`components/ui/Panel.astro>style>.panel::before`](../../../src/tournaments/community/gateway2/components/ui/Panel.astro)       |
