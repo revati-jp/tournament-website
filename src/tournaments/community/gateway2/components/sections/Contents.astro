@@ -1,8 +1,94 @@
 ---
+import { Image } from "astro:assets";
+import Panel from "../ui/Panel.astro";
 import SectionTitle from "../ui/SectionTitle.astro";
+
+import risingStarsChallenge from "../../assets/contents/rising_stars_challenge.webp";
 ---
 
-{/* TODO: 見出しだけの仮のセクション。中身を実装する（#33）。 */}
-<section id="contents" class="placeholder">
+<section id="contents">
   <SectionTitle en="Contents" ja="イベント" />
+
+  <div class="panel-wrapper">
+    <Panel>
+      <article>
+        {/* sizes は、style で決まる表示幅（画面の幅から、サイドバーとパネルの余白を引いた長さ）に合わせる */}
+        <Image
+          src={risingStarsChallenge}
+          alt="3世代の熱き戦いがここに――Rising Stars Challenge。Team Freshman（若手）、Team Sophomore（中堅）、Team Veterans（ベテラン）。※チームメンバーは後日発表"
+          widths={[480, 720, 960, 1440, 1920]}
+          sizes="(min-width: 1024px) min(60rem, 100vw - 21rem), (min-width: 788px) calc(100vw - 19.75rem), calc(100vw - 2.25rem)"
+          class="visual"
+        />
+        <h3>
+          エキシビションマッチ{" "}
+          <span class="event-name">“Rising Stars Challenge”</span>
+        </h3>
+        <p>
+          <span>
+            Freshman・Sophomore・Veteransの3チームが、世代を超えてぶつかり合います！
+          </span>
+          <span>本戦 DAY3の決勝戦前に開催されます、お見逃しなく！</span>
+        </p>
+      </article>
+    </Panel>
+  </div>
 </section>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  .panel-wrapper {
+    margin-top: fluid(32, 44);
+
+    @include mobile {
+      margin-top: 1.5rem;
+    }
+  }
+
+  article {
+    width: min(60rem, 100%);
+    margin: 0 auto;
+  }
+
+  .visual {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  h3 {
+    margin: fluid(20, 28) 0 0;
+    font-size: fluid(20, 28);
+    line-height: 1.3;
+    color: $color-accent;
+
+    @include mobile {
+      margin-top: 1rem;
+      font-size: 1.125rem;
+    }
+  }
+
+  // 1 行に収まらないときは、イベント名の途中ではなく、前で改行する
+  .event-name {
+    display: inline-block;
+  }
+
+  p {
+    @include font-mixed-400;
+    margin: fluid(8, 12) 0 0;
+    line-height: 1.6;
+    // 単語の途中や、最後の 1〜2 文字だけでの折り返しを避ける（対応ブラウザのみ）
+    word-break: auto-phrase;
+    text-wrap: pretty;
+
+    @include mobile {
+      margin-top: 0.5rem;
+    }
+  }
+
+  // 1 文ごとに改行する
+  p span {
+    display: block;
+  }
+</style>
