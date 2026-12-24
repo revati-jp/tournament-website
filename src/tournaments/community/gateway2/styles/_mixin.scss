@@ -36,6 +36,8 @@
 @mixin font-mixed-bbh-bogle() {
   font-family: var(--font-bbh-bogle), var(--font-line-seed-jp), sans-serif;
   font-weight: 800;
+  // "BBH Bogle" には太さ 800 がないので、ブラウザーが機械的に太らせないようにする
+  font-synthesis-weight: none;
 }
 
 // コンテンツのレイアウトの切り替え
