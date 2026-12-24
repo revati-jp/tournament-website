@@ -7,7 +7,7 @@ import NavigationMenu from "./NavigationMenu.astro";
   //
   // このコンポーネントが持つのは「枠」（位置・幅・背景）だけで、
   // 中身は `NavigationMenu` にまとめてある。
-  // スマートフォンのドロワーメニューを実装するときは、別の枠から同じ `NavigationMenu` を使う。
+  // スマートフォンのドロワーメニュー（`Drawer.astro`）も、別の枠から同じ `NavigationMenu` を使う。
 }
 <header class="sidebar">
   <NavigationMenu />
@@ -17,7 +17,7 @@ import NavigationMenu from "./NavigationMenu.astro";
   @use "../../styles" as *;
 
   .sidebar {
-    // スマートフォンではハンバーガーボタンとドロワーメニューに置き換える（未実装）
+    // スマートフォンではハンバーガーボタンとドロワーメニュー（`Drawer.astro`）に置き換える
     display: none;
 
     @include pc {

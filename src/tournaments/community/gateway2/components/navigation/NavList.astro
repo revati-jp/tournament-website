@@ -92,6 +92,24 @@ const initialCurrentHref = `${Astro.url.pathname}#top`;
     // scroll と resize は 1 フレームに 1 回までしか発火しないので、間引かずにそのまま更新する
     window.addEventListener("scroll", updateCurrent, { passive: true });
     window.addEventListener("resize", updateCurrent);
+
+    // 表示されていない一覧では、項目の位置を測れない。
+    // 一覧が表示されたとき（閉じていたドロワーメニューが開いたとき）に、点を置き直す。
+    const listObserver = new ResizeObserver(() => {
+      for (const indicator of indicators) {
+        // 現在地が変わったわけではないので、移動の動きは付けずにその場へ置く
+        indicator.style.transition = "none";
+        moveIndicator(indicator);
+        // 動きを戻す前に、ここまでのスタイルを確定させる
+        void indicator.offsetHeight;
+        indicator.style.transition = "";
+      }
+    });
+    for (const indicator of indicators) {
+      if (indicator.parentElement !== null) {
+        listObserver.observe(indicator.parentElement);
+      }
+    }
   }
 </script>
 
