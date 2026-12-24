@@ -53,6 +53,11 @@ Discord 上の資料を参照。
   - PC レイアウトでは左から見出し・本文・閉じるボタンの順に並べ、モバイルレイアウトでは見出しと閉じるボタンの下に本文を置く
   - 閉じるボタンの真下、画面の下端に、続きがあることを示す矢印を置く（ボタンではない）。少しでも下にスクロールするとフェードアウトし、上に戻っても再表示しない。全文が画面に収まるときと、JavaScript が無効のときは表示しない
   - 全文は Markdown（`constants/full-rules.md`）に書く
+- Schedule セクション（`components/sections/Schedule.astro`）に、予選と本戦のタイムテーブルを置く（`components/schedule/Timetable.astro`。内容は `constants/schedule.ts`）
+  - 30 分を 1 行、1 日を 1 列として、枠を時刻の位置に置く。時刻はすべて 30 分単位で書く（そうでない時刻や、表示する時間帯の外の時刻があると、ビルドが止まる）
+  - スマートフォンでも同じ表を縮めて表示する。文字が枠に収まらないときは、あふれさせずに行を伸ばす
+  - HTML では、1 日ごとに見出しと枠のリストをまとめ、枠は「時刻 → 内容」の順に書く（試合の枠で内容を上に置くのは、見た目だけ）。左端の時刻の目盛りと罫線は読み上げない
+  - 進行が未定の日は、`events` を空にする。時間帯の全体を覆う枠に「詳細は後日公開」と表示し、時刻は書かない
 
 ---
 
@@ -70,6 +75,8 @@ Discord 上の資料を参照。
   - 背景: `#002584`（`$color-background`）
   - 淡背景（サイドバー・ボタン）: `#113dae`（`$color-pale-background`）
   - 小セクションの背景: `#001447`（`$color-panel`）
+  - 濃い背景（タイムテーブル）: `#000c2b`（`$color-deep-background`）
+  - タイムテーブルの枠: `#1b44ad`（`$color-block`）
   - 文字: `#ffffff`（`$color-text`）
 
 - フォント（`styles/_mixin.scss` の mixin を使用して指定）
@@ -106,7 +113,9 @@ Discord 上の資料を参照。
 
 - [ ] **【リリース前に必須】** ティザー映像（`assets/concept/teaser_*`）: 現在は前回大会の映像。今回の大会の映像に差し替える（手順は[動画の圧縮](./gateway2/concept.md#動画の圧縮)）
 - [ ] ナビゲーションの応募フォームのボタンのデザイン（`constants/navigation.ts` の `ENTRY_BUTTON`）
-- [ ] Top と Concept と Rules 以外のセクションの中身（`components/sections/`）: 現在は見出しだけ。実装するときに、仮の高さを付ける `placeholder` クラスを外す
+- [ ] 本戦のスケジュール（`constants/schedule.ts` の `FINALS_TIMETABLE`）: 現在は全日「詳細は後日公開」で、時間帯（16:00〜20:00）も仮。進行が決まり次第、時間帯を直し、予選と同じように各日の枠を埋める
+- [ ] タイムテーブルの日の見出し（「予選 DAY1」など）に日付を載せるかどうかと、その見せ方: 未定。各日の日付が決まってから決める。現在は日付を載せていない
+- [ ] Top と Concept と Rules と Schedule 以外のセクションの中身（`components/sections/`）: 現在は見出しだけ。実装するときに、仮の高さを付ける `placeholder` クラスを外す
 
 ## z-index
 

@@ -1,0 +1,266 @@
+---
+import type { Time, Timetable } from "../../types";
+
+interface Props {
+  timetable: Timetable;
+}
+
+const { timetable } = Astro.props;
+
+const SLOT_MINUTES = 30;
+
+/** 時刻を 0:00 からの分に変換する。 */
+function toMinutes(time: Time): number {
+  const [hours, minutes] = time.split(":").map(Number);
+  if (
+    hours === undefined ||
+    minutes === undefined ||
+    !Number.isInteger(hours) ||
+    !Number.isInteger(minutes)
+  ) {
+    throw new Error(`時刻の形式が正しくありません: ${time}`);
+  }
+  return hours * 60 + minutes;
+}
+
+const startMinutes = toMinutes(timetable.start);
+const endMinutes = toMinutes(timetable.end);
+
+/** 時刻が、表示する時間帯の先頭から何枠目か（0 始まり）を返す。 */
+function toSlot(time: Time): number {
+  const minutes = toMinutes(time);
+  // 30 分単位でない時刻や、時間帯の外の時刻は、表が崩れるのでビルドを止める
+  if (
+    minutes % SLOT_MINUTES !== 0 ||
+    minutes < startMinutes ||
+    endMinutes < minutes
+  ) {
+    throw new Error(
+      `${timetable.title}: ${time} は、${timetable.start}〜${timetable.end} の 30 分単位の時刻ではありません`,
+    );
+  }
+  return (minutes - startMinutes) / SLOT_MINUTES;
+}
+
+const slotCount = toSlot(timetable.end);
+
+// 1 時間ごとの目盛り
+const hours = Array.from(
+  { length: Math.floor((endMinutes - startMinutes) / 60) + 1 },
+  (_, i) => {
+    const minutes = startMinutes + i * 60;
+    return {
+      label: `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`,
+      // 1 行目は日の見出しなので、枠は 2 行目から始まる
+      row: (i * 60) / SLOT_MINUTES + 2,
+    };
+  },
+);
+---
+
+{/* 30 分を 1 行、1 日を 1 列とするタイムテーブル */}
+<div
+  class="timetable"
+  style={`--days: ${timetable.days.length}; --slots: ${slotCount}`}
+>
+  {/* 時刻の目盛りと罫線。時刻は各枠にも書いてあるので、読み上げない */}
+  <div class="axis" aria-hidden="true">
+    {hours.map((hour) => (
+      <>
+        <div class="line" style={`grid-row: ${hour.row}`} />
+        <div class="hour" style={`grid-row: ${hour.row}`}>
+          {hour.label}
+        </div>
+      </>
+    ))}
+  </div>
+
+  {timetable.days.map((day, dayIndex) => (
+    <div class="day" style={`grid-column: ${dayIndex + 2}`}>
+      <h4>{day.label}</h4>
+      {day.events.length === 0 ? (
+        <p class="event pending">詳細は後日公開</p>
+      ) : (
+        <ol>
+          {day.events.map((event) => (
+            <li
+              class:list={["event", { minor: event.minor === true }]}
+              style={`grid-row: ${toSlot(event.start) + 1} / ${toSlot(event.end) + 1}`}
+            >
+              <span class="event-time">
+                <time>{event.start}</time>
+                <span aria-hidden="true">{" - "}</span>
+                <span class="visually-hidden">から</span>
+                <time>{event.end}</time>
+              </span>
+              <span>{event.label}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  ))}
+</div>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  .timetable {
+    // 時刻の列の幅、時刻と 1 日目のあいだ、日と日のあいだ、右端の余白
+    --time-width: #{fluid(72, 132)};
+    --gap-start: #{fluid(24, 64)};
+    --gap: #{fluid(16, 44)};
+    --gap-end: #{fluid(12, 56)};
+    // 日の見出しの行と、30 分の枠の高さ
+    --head-height: #{fluid(56, 76)};
+    --slot-height: #{fluid(32, 40)};
+
+    display: grid;
+    // 列の間隔は `--gap` で揃え、時刻と 1 日目のあいだだけ、足りないぶんを時刻の列に含める
+    grid-template-columns:
+      calc(var(--time-width) + var(--gap-start) - var(--gap))
+      repeat(var(--days), minmax(0, 1fr));
+    // 文字が枠に収まらないときは、あふれさせずに行を伸ばす。
+    // 最後の 2 行は、終了時刻の目盛りを書くための余白。
+    grid-template-rows:
+      var(--head-height)
+      repeat(var(--slots), minmax(var(--slot-height), auto))
+      repeat(2, var(--slot-height));
+    column-gap: var(--gap);
+    padding: 0 calc(#{fluid(20, 40)} + var(--gap-end)) fluid(20, 28)
+      fluid(20, 40);
+    background-color: $color-deep-background;
+
+    @include mobile {
+      --time-width: 3.25rem;
+      --gap-start: 0.5rem;
+      --gap: 0.375rem;
+      --gap-end: 0px;
+      --head-height: 3.125rem;
+      --slot-height: 1.75rem;
+
+      padding: 0 0.5rem 1.125rem;
+    }
+  }
+
+  // 全体に重ねて、行と列を親のグリッドに揃える
+  .axis {
+    display: grid;
+    grid-area: 1 / 1 / -1 / -1;
+    grid-template: subgrid / subgrid;
+  }
+
+  .line {
+    grid-column: 1 / -1;
+    border-top: 1px solid rgba($color-text, 0.5);
+  }
+
+  .hour {
+    grid-column: 1;
+    width: var(--time-width);
+    box-sizing: border-box;
+    padding-top: 0.5em;
+    border-top: 2px solid $color-text;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    text-align: center;
+    color: rgba($color-text, 0.8);
+
+    @include wide {
+      font-size: 1rem;
+    }
+
+    @include mobile {
+      font-size: 0.75rem;
+    }
+  }
+
+  // 1 日ぶんの列。行は親のグリッドに揃える
+  .day {
+    display: grid;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+  }
+
+  h4 {
+    grid-row: 1;
+    align-self: center;
+    margin: 0;
+    font-size: fluid(18, 26);
+    line-height: 1.3;
+    text-align: center;
+
+    @include mobile {
+      font-size: 0.875rem;
+    }
+  }
+
+  ol {
+    display: grid;
+    grid-row: 2 / -1;
+    grid-template-rows: subgrid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // 枠。上に内容、下に時刻を置く（HTML では時刻が先）
+  .event {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25em;
+    margin-block: 2px;
+    padding: 0.125rem 0.5rem;
+    background-color: $color-block;
+    font-size: 1rem;
+    line-height: 1.3;
+    text-align: center;
+
+    @include wide {
+      font-size: 1.125rem;
+    }
+
+    @include mobile {
+      padding-inline: 0.25rem;
+      font-size: 0.75rem;
+    }
+
+    // 短い枠は、時刻と内容を 1 行に並べる。入りきらないときは折り返す
+    &.minor {
+      flex-flow: row wrap;
+      gap: 0 1em;
+      background-color: rgba($color-block, 0.5);
+      font-size: 0.8125rem;
+
+      @include wide {
+        font-size: 0.875rem;
+      }
+
+      @include mobile {
+        font-size: 0.625rem;
+        line-height: 1.15;
+      }
+    }
+
+    // 進行が未定の日。時間帯の全体を覆う
+    &.pending {
+      grid-row: 2 / span var(--slots);
+    }
+  }
+
+  .event-time {
+    white-space: nowrap;
+  }
+
+  // 画面には出さず、読み上げだけに使う
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
