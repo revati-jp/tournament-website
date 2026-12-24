@@ -140,6 +140,11 @@ const initialCurrentHref = `${Astro.url.pathname}#top`;
     text-decoration: none;
     transition: color 0.2s ease;
 
+    @include pc {
+      padding-left: 20px;
+      font-size: 22px;
+    }
+
     &:hover,
     &[aria-current] {
       color: $color-accent;
