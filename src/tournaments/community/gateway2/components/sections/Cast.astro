@@ -1,8 +1,117 @@
 ---
+import CastCard from "../cast/CastCard.astro";
+import Panel from "../ui/Panel.astro";
 import SectionTitle from "../ui/SectionTitle.astro";
+import SubHeading from "../ui/SubHeading.astro";
+import { CASTERS, WATCH_PARTY_HOSTS } from "../../constants/cast";
+
+// `sizes` は、style で決まるカードの幅（画面の幅から、サイドバー・パネルの余白・カードのあいだを引いて、列数で割った長さ）に合わせる。
+// 列数が変わる幅（1024px 未満）では、列が少ないとき（カードが大きいとき）の幅を書く。
+const GROUPS = [
+  {
+    title: "実況 / 解説",
+    kind: "casters",
+    members: CASTERS,
+    sizes:
+      "(min-width: 1024px) min(15.5rem, 21.2vw - 3.75rem), (min-width: 788px) calc(50vw - 10.375rem), calc(50vw - 1.625rem)",
+  },
+  {
+    title: "ウォッチパーティー",
+    kind: "hosts",
+    members: WATCH_PARTY_HOSTS,
+    sizes:
+      "(min-width: 1024px) min(21rem, 28.3vw - 4.75rem), (min-width: 788px) calc(33.4vw - 7.25rem), calc(50vw - 1.625rem)",
+  },
+];
 ---
 
-{/* TODO: 見出しだけの仮のセクション。中身を実装する（#35）。 */}
-<section id="cast" class="placeholder">
+<section id="cast">
   <SectionTitle en="Cast" ja="キャスト情報" />
+
+  <div class="panel-wrapper">
+    <Panel>
+      {GROUPS.map((group) => (
+        <div class="block">
+          <SubHeading>{group.title}</SubHeading>
+          <ul class:list={["members", group.kind]}>
+            {group.members.map((member) => (
+              <CastCard member={member} sizes={group.sizes} />
+            ))}
+          </ul>
+        </div>
+      ))}
+    </Panel>
+  </div>
 </section>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  .panel-wrapper {
+    margin-top: fluid(32, 44);
+
+    @include mobile {
+      margin-top: 1.5rem;
+    }
+  }
+
+  // カードの列数を、画面ではなくこの入れ物の幅で切り替える（コンテナクエリ）。
+  // サイドバーの有無で、同じ画面の幅でも、カードを並べられる幅が大きく変わるため
+  .block {
+    container-type: inline-size;
+  }
+
+  .block + .block {
+    margin-top: fluid(38, 61);
+
+    @include mobile {
+      margin-top: 2.25rem;
+    }
+  }
+
+  // カード（`components/cast/CastCard.astro`）を並べるグリッド。
+  // 1 枚のカードが 5 行を使い、横に並ぶカードどうしで、写真・担当・名前・紹介文・SNS の位置を揃える。
+  // 人数が列数で割り切れないときは、左に詰める
+  .members {
+    // 行（カードの上下）のあいだ。行の高さは中身で決まるので `row-gap` では空けられず、カードの下の余白として空ける
+    --card-gap: #{fluid(24, 40)};
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 68rem;
+    // 最後の行のカードの下の余白を打ち消す
+    margin: 0 auto calc(-1 * var(--card-gap));
+    padding: 0;
+    list-style: none;
+
+    @include mobile {
+      --card-gap: 1.625rem;
+    }
+  }
+
+  // 実況 / 解説は 4 列、ウォッチパーティーは 3 列。全体の幅は同じにそろえる。
+  // カードが狭くなりすぎる幅（1 枚あたり 140〜150px 未満）では、どちらも 2 列にする
+  .casters {
+    column-gap: fluid(20, 44);
+
+    @include mobile {
+      column-gap: 1rem;
+    }
+
+    @container (min-width: 40rem) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .hosts {
+    column-gap: fluid(24, 60);
+
+    @include mobile {
+      column-gap: 1rem;
+    }
+
+    @container (min-width: 28rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>
