@@ -60,12 +60,16 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
   </Fragment>
 
   <div class="layout">
+    {/* キーボード操作でナビゲーションを飛ばすためのリンク。最初にフォーカスが当たるよう、先頭に置く */}
+    <a href="#main-content" class="skip-link">
+      コンテンツへ進む
+    </a>
     <Sidebar />
     <div class="content">
       <TournamentAnnouncementBar tournament={TOURNAMENT} />
       {/* 右上のボタンをお知らせバーの下に置くため、バーのすぐ後ろに置く */}
       <Drawer />
-      <main>
+      <main id="main-content">
         <slot />
       </main>
       <Footer />
@@ -115,6 +119,34 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
     // サイドバーを画面の高さいっぱいに保つため、お知らせバーはコンテンツ側に置く。
     display: flex;
     min-height: 100svh;
+  }
+
+  // ふだんは画面の上に隠しておき、キーボード操作でフォーカスが当たったときだけ表示する
+  .skip-link {
+    position: fixed;
+    z-index: 102;
+    top: 0;
+    left: 0;
+    padding: 18px 40px;
+    border-radius: 0 0 12px 0;
+    font-size: 18px;
+    line-height: 1;
+    color: $color-background;
+    background-color: $color-accent;
+    text-decoration: none;
+    transform: translateY(-100%);
+    transition: transform 0.3s ease;
+
+    &:focus-visible {
+      transform: none;
+      // 画面の端で切れないよう、フォーカスの枠は内側に描く
+      outline-color: $color-background;
+      outline-offset: -8px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
   }
 
   .content {
