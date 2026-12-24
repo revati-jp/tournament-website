@@ -6,6 +6,7 @@
 ## 概要
 
 - 名前: REVATI Community CUP "Gateway"
+- コンセプト: 「まだ見ぬ才能に、輝きの場を」
 - URL: https://tournament.revati.jp/community/gateway
 - 大会フォルダ: `src/tournaments/community/gateway/`
 

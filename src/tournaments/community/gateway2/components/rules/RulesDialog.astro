@@ -1,0 +1,362 @@
+---
+import { Content as FullRules } from "../../constants/full-rules.md";
+import { WIPE_MASK, WIPE_ROWS } from "../../utils/pixel-wipe";
+
+interface Props {
+  /** 開くボタン（`PillButton` の `dialogId`）から指す id */
+  id: string;
+}
+
+const { id } = Astro.props;
+const titleId = `${id}-title`;
+---
+
+{
+  // 大会ルールの全文を、画面全体に表示するモーダルダイアログ。文章は `constants/full-rules.md` に書く。
+  //
+  // スクロールするのは本文だけで、見出しと閉じるボタンは画面に留まる。
+  // 閉じるボタンのほか、Esc キーでも閉じる。
+  // 開くときは右上から左下へ、ピクセル風のワイプで現れる。閉じるときは、その逆の順に消える。
+}
+<dialog
+  id={id}
+  aria-labelledby={titleId}
+  style={{ "--wipe-rows": WIPE_ROWS, "--wipe-mask": WIPE_MASK }}
+>
+  <h2 id={titleId} lang="en">
+    Rules
+  </h2>
+  {/* 開いてすぐ矢印キーなどでスクロールできるように、最初のフォーカスを本文に当てる */}
+  {/* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex, astro/jsx-a11y/no-autofocus */}
+  <div
+    class="scroller"
+    role="region"
+    aria-labelledby={titleId}
+    tabindex="0"
+    autofocus
+  >
+    <div class="body">
+      <FullRules />
+    </div>
+  </div>
+  {/* eslint-enable astro/jsx-a11y/no-noninteractive-tabindex, astro/jsx-a11y/no-autofocus */}
+  {/* 最初にフォーカスが当たる本文から、Tab キー 1 回で届くように、本文の後ろに置く */}
+  <form method="dialog">
+    <button class="close-button" aria-label="閉じる">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 5l14 14M19 5L5 19"></path>
+      </svg>
+    </button>
+  </form>
+  {/* 下に続きがあることを示す矢印。押せるボタンではない。 */}
+  <div class="scroll-hint" aria-hidden="true">
+    <svg viewBox="0 0 24 24">
+      <path d="M12 3v18M4 13l8 8 8-8"></path>
+    </svg>
+  </div>
+</dialog>
+
+<script>
+  const scroller = document.querySelector("dialog > .scroller");
+  const body = document.querySelector("dialog > .scroller > .body");
+  const hint = document.querySelector("dialog > .scroll-hint");
+
+  if (scroller !== null && body !== null && hint !== null) {
+    // 少しでも下にスクロールしたら消す。上に戻っても、再び表示することはない。
+    scroller.addEventListener("scroll", () => {
+      if (0 < scroller.scrollTop) hint.toggleAttribute("data-scrolled", true);
+    });
+
+    // 画面が縦に長く、全文が収まっているときは表示しない。
+    // 文字の大きさだけが変わることもあるので、本文の大きさも監視する。
+    const observer = new ResizeObserver(() => {
+      hint.toggleAttribute(
+        "hidden",
+        scroller.scrollHeight <= scroller.clientHeight,
+      );
+    });
+    observer.observe(scroller);
+    observer.observe(body);
+  }
+</script>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  $wipe-duration: 0.7s;
+
+  // 開いているあいだは、後ろのページをスクロールさせない
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+
+    // スクロールバーが消えて後ろのページがずれるので、ワイプが画面を覆い終わるまで待つ
+    @media (prefers-reduced-motion: no-preference) {
+      transition: overflow $wipe-duration step-end allow-discrete;
+    }
+  }
+
+  dialog {
+    // 閉じるワイプの途中では最前面の扱いでなくなるブラウザがあるので、位置と重なりを明示する
+    position: fixed;
+    z-index: 101;
+    inset: 0;
+    box-sizing: border-box;
+    // 後ろのページのスクロールバーの有無で、幅が変わらないようにする
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: $color-text;
+    background-color: $color-background;
+
+    // 上に見出しと閉じるボタン、その下に本文。
+    // 画面の幅が小数だと `pc` にも `sp` にも当てはまらないことがあるので、こちらを基本にする。
+    grid-template:
+      "title close" auto
+      "body body" minmax(0, 1fr) / 1fr auto;
+    align-items: center;
+
+    // 左から、見出し・本文・閉じるボタン。本文は読みやすい幅までにして、余りは見出し側に回す。
+    @include pc {
+      grid-template:
+        "title body close" 100% / minmax(15rem, 1fr) minmax(0, 52rem)
+        auto;
+      align-items: stretch;
+    }
+
+    // 閉じているときの `display: none` を上書きしないように、開いているときだけ指定する
+    &[open] {
+      display: grid;
+    }
+
+    // 閉じるワイプの途中で、中身にフォーカスが入らないようにする（対応ブラウザのみ）。
+    // ダイアログ自体は対象にせず、覆われて見えない後ろのページを押せないようにしておく。
+    &:not([open]) > * {
+      interactivity: inert;
+    }
+
+    &::backdrop {
+      background: none;
+    }
+  }
+
+  // ワイプの進み具合（0 で全体が隠れ、1 で全体が見える）
+  @property --wipe {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+
+  // 開閉のワイプ。マスク画像（`utils/pixel-wipe.ts`）を横に動かして、ダイアログを切り抜く。
+  // 対応していないブラウザでは、動きなしで開閉する。
+  @media (prefers-reduced-motion: no-preference) {
+    dialog {
+      // 1 マスの大きさ。画面の大きさによらず、同じくらいの粗さに見えるようにする。
+      --cell: round(up, max(100vw, 100vh) / var(--wipe-rows), 1px);
+      // 境界が画面を通り抜けるまでの距離
+      --distance: calc(100vw + 100vh + 4 * var(--cell));
+      --wipe: 0;
+
+      // なめらかに動かさず、2 マスずつ進める
+      mask: var(--wipe-mask)
+        calc(
+          100vw - round(down, var(--wipe) * var(--distance), 2 * var(--cell))
+        )
+        0 / auto calc(var(--wipe-rows) * var(--cell)) no-repeat;
+      // 消え終わるまで表示しておく。`display` の切り替えは遅らせられないブラウザがあるため、
+      // 常に配置しておき、`visibility` で隠す。
+      display: grid;
+      visibility: hidden;
+      transition:
+        --wipe $wipe-duration linear,
+        visibility $wipe-duration,
+        overlay $wipe-duration allow-discrete;
+
+      &[open] {
+        --wipe: 1;
+        visibility: visible;
+        // 開き終わったら、マスクを外す
+        mask-image: none;
+        transition:
+          --wipe $wipe-duration linear,
+          mask-image $wipe-duration step-end allow-discrete;
+      }
+    }
+  }
+
+  h2 {
+    @include font-funnel-display-700;
+    grid-area: title;
+    margin: 0;
+    padding: fluid(36, 64) 0 0 fluid(28, 112);
+    font-size: fluid(56, 96);
+    line-height: 1;
+    color: $color-accent;
+
+    @include sp {
+      padding: 0 0 0 1.25rem;
+      font-size: 2.75rem;
+    }
+  }
+
+  form {
+    grid-area: close;
+    padding: 1.25rem;
+
+    @include sp {
+      padding: 1rem;
+    }
+  }
+
+  .close-button {
+    display: block;
+    box-sizing: border-box;
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0.75rem;
+    border: 0;
+    color: $color-background;
+    background-color: $color-accent;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    @include sp {
+      width: 2.75rem;
+      height: 2.75rem;
+      padding: 0.5rem;
+    }
+
+    &:hover {
+      background-color: $color-text;
+    }
+
+    svg {
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+    }
+  }
+
+  .scroller {
+    grid-area: body;
+    box-sizing: border-box;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: $color-accent transparent;
+
+    // 画面の端で切れないように、フォーカスの枠を内側に描く
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+
+  // 閉じるボタンの真下、画面の下端に置く
+  .scroll-hint {
+    grid-area: body;
+    align-self: end;
+    justify-self: end;
+    box-sizing: border-box;
+    width: 2.75rem;
+    margin: 1rem;
+    padding: 0.5rem;
+    // 本文の上に重なるので、文字と混ざらないように背景を敷く
+    border-radius: 50%;
+    color: $color-accent;
+    background-color: $color-background;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+
+    @include pc {
+      grid-area: close;
+      width: 3.5rem;
+      margin: 1.25rem;
+    }
+
+    &[data-scrolled] {
+      opacity: 0;
+    }
+
+    // スクロールしても消せないので、最初から表示しない
+    @media (scripting: none) {
+      display: none;
+    }
+
+    svg {
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  // 中身は Markdown から作られ、このコンポーネントのスコープに入らないため、`:global` で指定する
+  .body {
+    @include font-mixed-400;
+    padding: fluid(44, 80) 1.5rem;
+    font-size: 1rem;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    // 単語の途中や、最後の 1〜2 文字だけでの折り返しを避ける（対応ブラウザのみ）
+    word-break: auto-phrase;
+    text-wrap: pretty;
+
+    @include wide {
+      font-size: 1.125rem;
+    }
+
+    @include sp {
+      padding: 1rem 1.25rem 2.5rem;
+      font-size: 0.9375rem;
+    }
+
+    :global(h3) {
+      @include font-mixed-700;
+      margin: 2.5rem 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba($color-text, 0.3);
+      font-size: 1.2em;
+      line-height: 1.4;
+      color: $color-accent;
+    }
+
+    :global(h4) {
+      @include font-mixed-700;
+      margin: 1.5rem 0 0.5rem;
+      font-size: 1.0625em;
+      line-height: 1.4;
+    }
+
+    :global(p) {
+      margin: 0 0 1rem;
+    }
+
+    :global(:is(ul, ol)) {
+      margin: 0 0 1rem;
+      padding-left: 1.75em;
+    }
+
+    :global(li) {
+      margin-block: 0.25rem;
+    }
+
+    :global(li > :is(ul, ol)) {
+      margin-bottom: 0;
+    }
+
+    > :global(:first-child) {
+      margin-top: 0;
+    }
+
+    > :global(:last-child) {
+      margin-bottom: 0;
+    }
+  }
+</style>

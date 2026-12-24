@@ -6,7 +6,7 @@ import { NAV_ITEMS } from "../constants/navigation";
 import { BASE_PATH, TOURNAMENT } from "../constants/tournament";
 
 import character from "../assets/footer_character.webp";
-import logo from "../assets/logo_white.webp";
+import Logo from "../assets/logo.svg";
 ---
 
 <footer>
@@ -16,7 +16,7 @@ import logo from "../assets/logo_white.webp";
     <div class="row">
       <div>
         <a class="logo-link" href={BASE_PATH}>
-          <Image src={logo} alt={TOURNAMENT.label} class="logo" />
+          <Logo role="img" aria-label={TOURNAMENT.label} class="logo" />
         </a>
         <nav aria-label="フッターメニュー">
           <ul class="nav-list">
@@ -180,6 +180,8 @@ import logo from "../assets/logo_white.webp";
     display: block;
     width: 100%;
     height: auto;
+    // SVG 自体の色（ライム色）を上書きする
+    color: $color-text;
   }
 
   .nav-list {
@@ -205,7 +207,7 @@ import logo from "../assets/logo_white.webp";
   }
 
   .notice {
-    @include font-line-seed-jp-400;
+    @include font-mixed-400;
     margin: 0;
     // 2 行目以降を、1 行目の「※」のぶんだけ字下げする
     padding-left: 1em;
@@ -242,7 +244,7 @@ import logo from "../assets/logo_white.webp";
   }
 
   .legal {
-    @include font-line-seed-jp-400;
+    @include font-mixed-400;
     display: flex;
     gap: scale(20px, 40px);
     font-size: scale(13px, 20px);

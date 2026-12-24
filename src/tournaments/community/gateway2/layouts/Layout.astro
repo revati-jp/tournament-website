@@ -36,6 +36,9 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
   <Fragment slot="head">
     <meta name="thumbnail" content={absThumbnailPath} />
 
+    {/* ↓ Sass 変数 `$color-accent`（`styles/_color.scss`） */}
+    <meta name="theme-color" content="#e4ff00" />
+
     <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:image" content={absThumbnailPath} />
 
@@ -93,13 +96,8 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
   }
 
   :global(html) {
-    font-size: 16px;
     background-color: $color-background;
     scroll-behavior: smooth;
-
-    @include sp {
-      font-size: 14px;
-    }
 
     @media (prefers-reduced-motion: reduce) {
       scroll-behavior: auto;
@@ -107,7 +105,7 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
   }
 
   .layout {
-    @include font-line-seed-jp-700;
+    @include font-mixed-700;
     font-style: normal;
     font-optical-sizing: auto;
     color: $color-text;
@@ -130,5 +128,14 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
 
   main {
     flex: 1;
+    font-size: 1rem;
+
+    @include wide {
+      font-size: 1.125rem;
+    }
+
+    @include mobile {
+      font-size: 0.875rem;
+    }
   }
 </style>
