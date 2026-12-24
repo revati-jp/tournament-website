@@ -1,6 +1,7 @@
 import type { Timetable } from "../types";
 
-// TODO: 各日の日付が決まったら、日付を載せるかどうかと、その見せ方を決める。
+// TODO: 各日の日付は仮。大会の初日（1/16）と最終日（1/30）以外は、土日に開催すると仮定して置いたもの。
+// 日付が決まり次第、差し替える。
 
 /** 予選のスケジュール。 */
 export const QUALIFIER_TIMETABLE = {
@@ -10,6 +11,7 @@ export const QUALIFIER_TIMETABLE = {
   days: [
     {
       label: "予選 DAY1",
+      date: "2027-01-16",
       events: [
         { start: "12:30", end: "13:00", label: "チェックイン", minor: true },
         {
@@ -33,6 +35,7 @@ export const QUALIFIER_TIMETABLE = {
     },
     {
       label: "予選 DAY2",
+      date: "2027-01-17",
       events: [
         { start: "12:30", end: "13:00", label: "チェックイン", minor: true },
         { start: "13:00", end: "15:30", label: "ダブルエリミネーション 前半" },
@@ -57,8 +60,8 @@ export const FINALS_TIMETABLE = {
   start: "16:00",
   end: "20:00",
   days: [
-    { label: "本戦 DAY1", events: [] },
-    { label: "本戦 DAY2", events: [] },
-    { label: "本戦 DAY3", events: [] },
+    { label: "本戦 DAY1", date: "2027-01-23", events: [] },
+    { label: "本戦 DAY2", date: "2027-01-24", events: [] },
+    { label: "本戦 DAY3", date: "2027-01-30", events: [] },
   ],
 } as const satisfies Timetable;

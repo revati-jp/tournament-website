@@ -19,6 +19,8 @@ export interface ScheduleEvent {
 /** タイムテーブルの 1 日（1 列）。 */
 export interface ScheduleDay {
   label: string;
+  /** 日付（`YYYY-MM-DD`）。見出しの横に表示する。 */
+  date?: string;
   /** 進行が未定のあいだは空にする。「詳細は後日公開」と表示される。 */
   events: readonly ScheduleEvent[];
 }
