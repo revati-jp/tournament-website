@@ -1,17 +1,263 @@
 ---
+import { Image } from "astro:assets";
 import { TOURNAMENT } from "../../constants/tournament";
+
+import background from "../../assets/hero/background.svg";
+import character from "../../assets/hero/character.webp";
+import crystal from "../../assets/hero/crystal.webp";
+import Logo from "../../assets/logo.svg";
+
+const { startDate, endDate } = TOURNAMENT;
 ---
 
-{/* TODO: 見出しだけの仮のセクション。ファーストビューを実装する（#28）。 */}
-<section id="top" class="placeholder">
-  <h1>{TOURNAMENT.label}</h1>
+{
+  // ファーストビュー。後ろから順に、背景・キャラクター・クリスタル・グラデーション・文字を重ねる。
+}
+<section id="top">
+  <div class="view">
+    <img src={background.src} alt="" class="art background" />
+    <Image
+      src={character}
+      alt=""
+      loading="eager"
+      fetchpriority="high"
+      class="art character"
+    />
+    <Image src={crystal} alt="" loading="eager" class="art crystal" />
+    <div class="gradient"></div>
+
+    <div class="content">
+      <h1>
+        <Logo role="img" aria-label={TOURNAMENT.label} class="logo" />
+      </h1>
+      <p class="tagline">
+        <span class="landscape-only">
+          Overwatchのこれからを担う若手のため ―― “まだ見ぬ希望に、輝きの場を”
+        </span>
+        <span class="portrait-only">まだ見ぬ希望に、輝きの場を。</span>
+      </p>
+      <p class="date">
+        {/* 開始日と終了日が同じ月なので、終了日は日だけを表示する */}
+        <time datetime={startDate}>
+          {startDate.replaceAll("-", ".")}
+        </time> - <time datetime={endDate}>{endDate.slice(-2)}</time>
+      </p>
+    </div>
+
+    <p class="notice">
+      ※本大会は、Blizzard Japan の許諾のもと運営されるコミュニティ大会です。
+      <br />
+      同社が主催・協賛するものではありません。
+      <span class="copyright">／ © Blizzard Entertainment</span>
+    </p>
+  </div>
 </section>
 
 <style lang="scss">
   @use "../../styles" as *;
 
-  h1 {
+  // 縦長の領域。スマートフォンのデザインに切り替える。
+  // サイドバーの有無で領域の形が変わるため、画面の幅ではなく、この領域の縦横比で判断する。
+  @mixin portrait {
+    @container hero (max-aspect-ratio: 1 / 1) {
+      @content;
+    }
+  }
+
+  // デザインでの左上の位置と幅（px）を指定して、絵を置く。
+  @mixin place($x, $y, $width) {
+    top: calc(#{$y} * var(--art-px));
+    left: calc(var(--art-left) + #{$x} * var(--art-px));
+    width: calc(#{$width} * var(--art-px));
+  }
+
+  section {
+    container: hero / size;
+    height: 100svh;
+    // 横向きのスマートフォンなどで、文字が収まらなくなるのを防ぐ
+    min-height: 340px;
+  }
+
+  .view {
+    // デザインでの、この領域の幅と高さ（サイドバーやブラウザの UI を除く）
+    --design-width: 1640;
+    --design-height: 1280;
+
+    // デザインでの 1px にあたる長さ。
+    // 絵は領域を覆うように（cover）、文字は領域に収まるように（contain）拡大・縮小する。
+    --art-px: max(100cqw / var(--design-width), 100cqh / var(--design-height));
+    --text-px: min(100cqw / var(--design-width), 100cqh / var(--design-height));
+
+    // 絵の左端。横にはみ出すときは、キャラクターが見えるように左側を切る。
+    --art-left: calc(100cqw - var(--design-width) * var(--art-px));
+
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+
+    @include portrait {
+      --design-width: 610;
+      --design-height: 1048;
+      // 横にはみ出すときは、キャラクターの顔が中央に残るように両側を切る
+      --art-left: calc((100cqw - var(--design-width) * var(--art-px)) / 2);
+    }
+  }
+
+  .art {
+    position: absolute;
+    max-width: none;
+    height: auto;
+    // マウスで選択したりドラッグしたりできないようにする
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .background {
+    @include place(-260, -341, 2502);
+
+    @include portrait {
+      @include place(-249, -313, 2061);
+    }
+  }
+
+  .character {
+    @include place(324, -6, 1325);
+
+    @include portrait {
+      @include place(-186, -9, 1048);
+    }
+  }
+
+  .crystal {
+    @include place(240, 0, 1400);
+
+    @include portrait {
+      @include place(-563, -69, 1250);
+    }
+  }
+
+  // 文字を読みやすくするため、下に向かって背景色で覆う
+  .gradient {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba($color-background, 0) 45%,
+      rgba($color-background, 0.19) 62%,
+      rgba($color-background, 0.48) 72%,
+      rgba($color-background, 0.78) 81%,
+      $color-background 88%
+    );
+
+    @include portrait {
+      background: linear-gradient(
+        to bottom,
+        rgba($color-background, 0) 32%,
+        rgba($color-background, 0.2) 48%,
+        rgba($color-background, 0.57) 62%,
+        rgba($color-background, 0.88) 77%,
+        $color-background 86%
+      );
+    }
+  }
+
+  .content {
+    position: absolute;
+    // 注記の文字には下限の大きさがあるので、小さい画面では、注記（2 行）の上に来るように持ち上げる
+    bottom: max(80 * var(--text-px), 40 * var(--text-px) + 30px);
+    left: $content-padding-inline;
+
+    @include portrait {
+      right: 0;
+      // 幅の狭い画面では、注記が 4 行に折り返す
+      bottom: max(150 * var(--text-px), 32 * var(--text-px) + 56px);
+      left: 0;
+      text-align: center;
+    }
+  }
+
+  h1,
+  p {
     margin: 0;
-    padding: $content-padding-inline;
+  }
+
+  .logo {
+    display: block;
+    width: calc(1151 * var(--text-px));
+    height: auto;
+
+    @include portrait {
+      width: calc(511 * var(--text-px));
+      margin-inline: auto;
+    }
+  }
+
+  .tagline {
+    margin-top: calc(16 * var(--text-px));
+    font-size: max(30 * var(--text-px), 14px);
+    line-height: 1.3;
+    color: $color-accent;
+
+    @include portrait {
+      margin-top: calc(14 * var(--text-px));
+      font-size: max(27 * var(--text-px), 14px);
+    }
+  }
+
+  .date {
+    @include font-funnel-display-700;
+    margin-top: calc(32 * var(--text-px));
+    font-size: calc(68 * var(--text-px));
+    line-height: 1.1;
+
+    @include portrait {
+      margin-top: calc(28 * var(--text-px));
+      font-size: calc(60 * var(--text-px));
+    }
+  }
+
+  .notice {
+    @include font-mixed-400;
+    position: absolute;
+    right: $content-padding-inline;
+    bottom: calc(40 * var(--text-px));
+    font-size: max(15 * var(--text-px), 10px);
+    line-height: 1.3;
+    text-align: right;
+    color: rgba($color-text, 0.7);
+
+    @include portrait {
+      right: 0;
+      bottom: calc(32 * var(--text-px));
+      left: 0;
+      padding-inline: 6px;
+      text-align: center;
+    }
+  }
+
+  // 幅が足りないときに、単語の途中や最後の数文字だけで折り返すのを避ける（対応ブラウザのみ）
+  .tagline,
+  .notice {
+    word-break: auto-phrase;
+    text-wrap: balance;
+  }
+
+  .copyright {
+    white-space: nowrap;
+  }
+
+  .landscape-only {
+    @include portrait {
+      display: none;
+    }
+  }
+
+  .portrait-only {
+    display: none;
+
+    @include portrait {
+      display: inline;
+    }
   }
 </style>
