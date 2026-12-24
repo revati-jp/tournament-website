@@ -18,7 +18,9 @@
 
 ## ティザー映像
 
-`components/concept/TeaserMovie.astro`。素材は `assets/concept/` に置く。
+映像が用意できるまでは、代わりに「近日公開」の案内（`components/concept/TeaserComingSoon.astro`）を、映像と同じ大きさの枠で表示する。このあいだ、映像のファイルはビルド結果に含まれない。
+
+以下は、映像を表示するとき（`components/concept/TeaserMovie.astro`）の仕様。素材は `assets/concept/` に置く。
 
 - 画面に入ったときに初めて読み込み、音声なしで繰り返し再生する。画面から出ると止める
 - 操作ボタンは表示しない。ただし、自動で再生しない次の場合は、再生できるように表示する
@@ -54,7 +56,10 @@ ffmpeg -i input.mp4 -frames:v 1 -c:v libwebp -quality 80 -compression_level 6 te
 
 ## 仮の内容
 
-- [ ] **【リリース前に必須】** ティザー映像（`assets/concept/teaser_*`）: 現在は前回大会の映像。今回の大会の映像に差し替える（手順は[動画の圧縮](#動画の圧縮)）
+- [ ] ティザー映像: 現在は「近日公開」と表示している。今回の大会の映像が用意できたら、次の手順で映像の表示に戻す
+  1. `assets/concept/teaser_*`（現在は前回大会の映像）を、今回の大会の映像に差し替える（[動画の圧縮](#動画の圧縮)）
+  2. `components/sections/Concept.astro` の `Teaser` の import 元を、`TeaserComingSoon.astro` から `TeaserMovie.astro` に変える
+  3. `components/concept/TeaserComingSoon.astro` を削除する
 
 ## z-index
 
