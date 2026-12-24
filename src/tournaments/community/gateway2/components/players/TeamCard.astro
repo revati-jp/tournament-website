@@ -54,14 +54,16 @@ const lastRowStartColumn = NARROW_COLUMNS - lastRowCount + 1;
               : undefined
           }
         >
-          <Image
-            class="avatar"
-            src={player.avatar ?? avatarPlaceholder}
-            alt=""
-            width={240}
-            height={240}
-            fit="cover"
-          />
+          {/* 画像を直接置かず、箱で包む（理由はスタイルの `.avatar` を参照） */}
+          <span class="avatar">
+            <Image
+              src={player.avatar ?? avatarPlaceholder}
+              alt=""
+              width={240}
+              height={240}
+              fit="cover"
+            />
+          </span>
           <span class="player-name">{player.name}</span>
           <span class="reading">
             {player.reading !== undefined && `(${player.reading})`}
@@ -227,12 +229,21 @@ const lastRowStartColumn = NARROW_COLUMNS - lastRowCount + 1;
     }
   }
 
+  // アイコンの箱。
+  // 画像を行に直接置くと、Firefox が行の高さを画像のもとの大きさ（240px）で見積もり、行のあいだが大きく空く。
+  // そのため、縦横比だけを持つ箱を行に置き、画像はその中に収める
   .avatar {
+    overflow: hidden;
     width: 100%;
-    height: auto;
     aspect-ratio: 1;
-    object-fit: cover;
     border-radius: 0.25rem;
+
+    :global(img) {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
   }
 
   .player-name {
