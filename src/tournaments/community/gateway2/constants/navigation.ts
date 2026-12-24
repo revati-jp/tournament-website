@@ -56,8 +56,6 @@ export const NAV_ITEMS: NavItem[] = [
  */
 export const ENTRY_BUTTON = {
   label: "応募フォーム",
-  /** 画面の右上に固定するボタン（`components/navigation/Drawer.astro`）に、縦書きで表示する短い名前。 */
-  shortLabel: "エントリー",
   href: `${BASE_PATH}#entry`,
 };
 

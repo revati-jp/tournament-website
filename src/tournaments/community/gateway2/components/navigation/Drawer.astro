@@ -1,10 +1,9 @@
 ---
 import NavigationMenu from "./NavigationMenu.astro";
-import { ENTRY_BUTTON } from "../../constants/navigation";
 ---
 
 {
-  // スマートフォン用のドロワーメニューと、画面の右上に固定するボタン。
+  // スマートフォン用のドロワーメニューと、画面の右上に固定するハンバーガーボタン。
   //
   // このコンポーネントが持つのは「枠」（位置・背景・開閉）とボタンだけで、
   // 中身は PC のサイドバー（`Sidebar.astro`）と同じ `NavigationMenu` を使う。
@@ -17,7 +16,7 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
   // 同じ位置に閉じるボタンを `<dialog>` の中にも置き、1 つのボタンが変形したように見せる。
   //
   // お知らせバー（`TournamentAnnouncementBar`）のすぐ後ろに置くこと。
-  // 右上のボタンは、バーが見えているあいだはその下に、スクロールしたあとは画面の上端に留まる。
+  // ハンバーガーボタンは、バーが見えているあいだはその下に、スクロールしたあとは画面の上端に留まる。
 }
 <div class="fixed-buttons">
   <button
@@ -32,9 +31,6 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
     <span></span>
     <span></span>
   </button>
-  <a class="entry-tab" href={ENTRY_BUTTON.href}>
-    {ENTRY_BUTTON.shortLabel}
-  </a>
 </div>
 
 <dialog id="drawer" class="drawer" aria-label="メニュー" data-drawer>
@@ -117,7 +113,6 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
   // 寸法は、スマートフォンで `html` の文字サイズが変わっても崩れないよう px で指定する。
 
   $duration: 0.25s;
-  $button-top: 22px;
 
   // 開いているあいだは、後ろのページをスクロールさせない
   :global(html:has([data-drawer][open])) {
@@ -175,7 +170,7 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
     }
   }
 
-  // ---- 画面の右上に固定するボタン ----
+  // ---- 画面の右上に固定するハンバーガーボタン ----
 
   // 高さ 0 の枠を `sticky` で画面の上端に留め、ボタンはその中に置く。
   // `fixed` と違い、ページの先頭ではお知らせバーの下に来るので、バーの閉じるボタンに重ならない。
@@ -185,7 +180,7 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
     top: 0;
     height: 0;
 
-    // PC ではサイドバー（`Sidebar.astro`）を表示するので、開くボタンもエントリーボタンも出さない。
+    // PC ではサイドバー（`Sidebar.astro`）を表示するので、開くボタンを出さない。
     //
     // ドロワーメニューそのものは隠さない。開いたまま PC の幅になったときに隠すと、
     // 後ろのページを操作できないまま、閉じる手段が無くなるため。
@@ -194,12 +189,18 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
     }
   }
 
-  .menu-button,
-  .entry-tab {
+  .menu-button {
+    // 線の太さと間隔。× にするときに上下の線を中央へ寄せる量にも使う
+    --line: 3px;
+    --gap: 6px;
+
     position: absolute;
+    top: 22px;
     right: 0;
     box-sizing: border-box;
     width: 52px;
+    height: 50px;
+    padding: 0;
     border: 2px solid $color-text;
     border-right: 0;
     border-radius: 6px 0 0 6px;
@@ -207,16 +208,6 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
     background-color: $color-pale-background;
     // ダブルタップによる拡大防止
     touch-action: manipulation;
-  }
-
-  .menu-button {
-    // 線の太さと間隔。× にするときに上下の線を中央へ寄せる量にも使う
-    --line: 3px;
-    --gap: 6px;
-
-    top: $button-top;
-    height: 50px;
-    padding: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -277,19 +268,5 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
         transform: none;
       }
     }
-  }
-
-  .entry-tab {
-    top: $button-top + 74px;
-    padding: 16px 0;
-    display: grid;
-    place-items: center;
-    writing-mode: vertical-rl;
-    // 高さ 0 の枠の中では、文字ごとに折り返されてしまうので、折り返しを止める
-    white-space: nowrap;
-    font-size: 18px;
-    line-height: 1;
-    letter-spacing: 0.08em;
-    text-decoration: none;
   }
 </style>
