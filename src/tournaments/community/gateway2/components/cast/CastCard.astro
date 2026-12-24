@@ -7,7 +7,11 @@ import type { CastMember } from "../../types";
 
 interface Props {
   member: CastMember;
-  /** 写真の `sizes`。カードの幅に合わせる。`sizes="auto"` に対応していないブラウザで使う。 */
+  /**
+   * 写真の `sizes`。カードの幅に合わせる。
+   *
+   * `auto` は使わない。Firefox でカードを並べるグリッドの高さが足りなくなり、次のセクションに重なるため。
+   */
   sizes: string;
 }
 
@@ -28,7 +32,7 @@ const socials = [
     src={member.image}
     alt=""
     widths={[160, 240, 320, 480, 720]}
-    sizes={`auto, ${sizes}`}
+    sizes={sizes}
     class="photo"
   />
   <h4>{member.name}</h4>
