@@ -237,6 +237,9 @@ const lastRowStartColumn = NARROW_COLUMNS - lastRowCount + 1;
     width: 100%;
     aspect-ratio: 1;
     border-radius: 0.25rem;
+    // 選択もドラッグもできないようにする
+    user-select: none;
+    pointer-events: none;
 
     :global(img) {
       display: block;
