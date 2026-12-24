@@ -41,6 +41,7 @@ Discord 上の資料を参照。
   - 素材の位置と文字の大きさは、デザイン（PC は 1640×1280、スマートフォンは 610×1048。サイドバーやブラウザの UI を除く）での px 値で書く。絵は領域を覆うように、文字は領域に収まるように、それぞれ拡大・縮小する
   - キャッチコピーは「まだ見ぬ希望に、輝きの場を」（前回大会の「まだ見ぬ才能に」とは異なる）
   - 大会日程は 1/16〜1/30（デザイン画像の日付とは異なるが、こちらが正しい）。`src/constants/tournaments.ts` の開始日と終了日から表示する。時刻は載せない
+- Concept セクション（`components/sections/Concept.astro`）に、大会コンセプトの説明とティザー映像を置く。詳細は [Concept セクションの仕様](./gateway2/concept.md)を参照
 - Rules セクションに、応募フォーム（Google Forms）へのボタンを置く（`components/sections/Rules.astro`。URL は `constants/links.ts`）
   - 応募期間は、チーム応募が 12/21〜1/14、個人応募が 12/21〜1/12（デザイン画像の日付とは異なるが、こちらが正しい）
   - 2 つのボタンは、幅が足りるときは横に並べ、足りないときは縦に積む
@@ -91,7 +92,9 @@ Discord 上の資料を参照。
 
 - アニメーション
   - セクションの見出しは、画面に入ると下から浮かび上がり、続いて星が回りながら現れる（`components/ui/SectionTitle.astro`）。Rules セクションで動かすのは、この見出しと、大会ルールの全文のダイアログだけ
-    - `prefers-reduced-motion: reduce` のときと、JavaScript が動かないときは、最初から表示しておく
+  - 画面に入ったことの判定には、`utils/reveal.ts` を使う
+  - 動かす要素には `overflow-anchor: none` を付ける。付けないと、ブラウザがその要素をスクロール位置の基準に選び、画面が勝手に動くことがある（Firefox で確認）
+  - `prefers-reduced-motion: reduce` のときと、JavaScript が動かないときは、最初から表示しておく
   - 大会ルールの全文のダイアログは、低解像度のピクセル風のワイプで開閉する（`components/rules/RulesDialog.astro`。マスク画像は `utils/pixel-wipe.ts` で作る）
     - 開くときは右上（閉じるボタンのあたり）から左下へ斜めに現れ、閉じるときは左下から右上へ消える
     - CSS だけで動かす。対応していないブラウザと、`prefers-reduced-motion: reduce` のときは、動きなしで切り替わる
@@ -100,13 +103,15 @@ Discord 上の資料を参照。
 
 情報が届き次第差し替える（各ファイルに `TODO` コメントあり）。
 
+- [ ] **【リリース前に必須】** ティザー映像（`assets/concept/teaser_*`）: 現在は前回大会の映像。今回の大会の映像に差し替える（手順は[動画の圧縮](./gateway2/concept.md#動画の圧縮)）
 - [ ] ナビゲーションの応募フォームのボタンのデザイン（`constants/navigation.ts` の `ENTRY_BUTTON`）
-- [ ] Top と Rules 以外のセクションの中身（`components/sections/`）: 現在は見出しだけ。実装するときに、仮の高さを付ける `placeholder` クラスを外す
+- [ ] Top と Concept と Rules 以外のセクションの中身（`components/sections/`）: 現在は見出しだけ。実装するときに、仮の高さを付ける `placeholder` クラスを外す
 
 ## z-index
 
-| z-index | エンティティ                                                                             | パス                                                                                                                                |
-| ------: | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-|     101 | 大会ルールの全文のダイアログ（閉じるワイプの途中で最前面の扱いでなくなるブラウザのため） | [`components/rules/RulesDialog.astro>style>dialog`](../../../src/tournaments/community/gateway2/components/rules/RulesDialog.astro) |
-|       1 | 「個人でもチームでも応募が可能です！」の吹き出し                                         | [`components/sections/Rules.astro>style>.callout`](../../../src/tournaments/community/gateway2/components/sections/Rules.astro)     |
-|      -1 | 小セクションの背景のグランジ                                                             | [`components/ui/Panel.astro>style>.panel::before`](../../../src/tournaments/community/gateway2/components/ui/Panel.astro)           |
+| z-index | エンティティ                                                                             | パス                                                                                                                                       |
+| ------: | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+|     101 | 大会ルールの全文のダイアログ（閉じるワイプの途中で最前面の扱いでなくなるブラウザのため） | [`components/rules/RulesDialog.astro>style>dialog`](../../../src/tournaments/community/gateway2/components/rules/RulesDialog.astro)        |
+|       1 | 「個人でもチームでも応募が可能です！」の吹き出し                                         | [`components/sections/Rules.astro>style>.callout`](../../../src/tournaments/community/gateway2/components/sections/Rules.astro)            |
+|      -1 | 小セクションの背景のグランジ                                                             | [`components/ui/Panel.astro>style>.panel::before`](../../../src/tournaments/community/gateway2/components/ui/Panel.astro)                  |
+|      -1 | ティザー映像の背景に流す、ぼかした映像                                                   | [`components/concept/TeaserMovie.astro>style>.backdrop`](../../../src/tournaments/community/gateway2/components/concept/TeaserMovie.astro) |

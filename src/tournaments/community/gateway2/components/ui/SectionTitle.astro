@@ -18,22 +18,9 @@ const { en, ja } = Astro.props;
 </h2>
 
 <script>
-  // 画面に入った見出しに data-revealed を付ける。動きそのものは style が持つ。
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.toggleAttribute("data-revealed", true);
-        observer.unobserve(entry.target);
-      }
-    },
-    // 画面の下端に少し入っただけでは動かさず、見える位置まで来てから動かす
-    { rootMargin: "0px 0px -12% 0px" },
-  );
+  import { revealOnScroll } from "../../utils/reveal";
 
-  for (const title of document.querySelectorAll("[data-section-title]")) {
-    observer.observe(title);
-  }
+  revealOnScroll("[data-section-title]");
 </script>
 
 <style lang="scss">
@@ -50,6 +37,8 @@ const { en, ja } = Astro.props;
     line-height: 1.1;
     // 右肩の星が画面からはみ出しても、ページが横にスクロールしないようにする
     overflow-x: clip;
+    // 浮かび上がる途中の見出しをブラウザがスクロール位置の基準に選び、画面が勝手に動くのを防ぐ
+    overflow-anchor: none;
 
     @include mobile {
       padding: 2.25rem 1.25rem 0.75rem;
