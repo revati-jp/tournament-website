@@ -92,6 +92,7 @@ const lastRowStartColumn = NARROW_COLUMNS - lastRowCount + 1;
   @use "../../styles" as *;
 
   $border-width: 3px;
+  $watermark-letter-spacing: -0.03em;
 
   // カードの幅に合わせてなめらかに変わる長さ。
   //
@@ -139,6 +140,10 @@ const lastRowStartColumn = NARROW_COLUMNS - lastRowCount + 1;
     // 半角 4 文字で、カードの幅の 8 割ほどになる大きさ
     font-size: 47cqi;
     line-height: 1;
+    // モックアップは太字を合成していて、文字が太ったぶん字間が詰まって見えていた。その詰まり具合に寄せる
+    letter-spacing: $watermark-letter-spacing;
+    // 字間は最後の文字の後ろにも付くので、そのぶん右にずれるのを戻す
+    padding-right: -$watermark-letter-spacing;
     white-space: nowrap;
     color: #000;
     // ソフトライト合成 30%
