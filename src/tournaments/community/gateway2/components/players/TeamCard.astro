@@ -2,7 +2,7 @@
 import { Image } from "astro:assets";
 import TwitterXIcon from "@components/icons/TwitterXIcon.astro";
 import type { Team } from "../../types";
-import { abbreviate, startsWithWide } from "../../utils/watermark";
+import { getWatermark, startsWithWide } from "../../utils/watermark";
 
 import avatarPlaceholder from "../../assets/players/avatar-placeholder.webp";
 
@@ -13,7 +13,7 @@ interface Props {
 const { team } = Astro.props;
 
 /** カードの背景に敷く文字。 */
-const watermark = team.watermark ?? abbreviate(team.name);
+const watermark = getWatermark(team);
 
 const playerCount = team.players.length;
 

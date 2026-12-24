@@ -82,7 +82,7 @@ Discord 上の資料を参照。
 - Players セクション（`components/sections/Players.astro`）に、本戦に出場するチームのカードを並べる（`components/players/TeamCard.astro`。内容は `constants/teams.ts`）
   - カードの中の寸法は、サイドバーの有無で幅が大きく変わるため、画面ではなくカードの幅を基準にする。モックアップの寸法は大きすぎるので、カードの幅と文字に上限を設ける
   - スマートフォンでは、1 行に並べると名前がほとんど折り返すので、人数によらず 3 人ずつに分ける
-  - チームが決まるまでは案内を表示する。開発サーバーでは、代わりに架空のチーム（`constants/sample-teams.ts`）を表示する
+  - チームが決まるまでは案内を表示する。確認用の架空のチーム（`constants/sample-teams.ts`）は、本番に出す前に `constants/teams.ts` でコメントアウトする
 
 ---
 
@@ -106,7 +106,7 @@ Discord 上の資料を参照。
 
 - フォント（`styles/_mixin.scss` の mixin を使用して指定）
   - LINE Seed JP（日本語）
-    - 太さ: Regular 400, Bold 700, ExtraBold 800（800 は、チームカードの背景の文字だけ）
+    - 太さ: Regular 400, Bold 700, ExtraBold 800（800 は、チームカードの背景の文字に使う文字だけを読み込む。全部読み込むと、全ページの HTML が約 95KB 増えるため）
   - Funnel Display（英数字）
     - 太さ: Regular 400, Bold 700
   - BBH Bogle（チームカードの背景の文字の英数字だけ）

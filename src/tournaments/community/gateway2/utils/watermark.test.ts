@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vite-plus/test";
-import { abbreviate, startsWithWide } from "./watermark";
+import {
+  abbreviate,
+  collectWideCharacters,
+  getWatermark,
+  startsWithWide,
+} from "./watermark";
 
 describe("abbreviate", () => {
   test.each([
@@ -39,5 +44,35 @@ describe("startsWithWide", () => {
     ["", false],
   ])("%j は %j", (text, expected) => {
     expect(startsWithWide(text)).toBe(expected);
+  });
+});
+
+describe("getWatermark", () => {
+  test("指定がなければ、チーム名から作る", () => {
+    expect(getWatermark({ name: "Grow Muscles", players: [] })).toBe("GROW");
+  });
+
+  test("指定があれば、それを使う", () => {
+    expect(
+      getWatermark({ name: "NEXT GATE", watermark: "NXGT", players: [] }),
+    ).toBe("NXGT");
+  });
+});
+
+describe("collectWideCharacters", () => {
+  test("全角の文字だけを、重複なしで集める", () => {
+    expect(
+      collectWideCharacters([
+        { name: "Grow Muscles", players: [] },
+        { name: "オムライス", players: [] },
+        { name: "オムレツ", players: [] },
+        { name: "NEXT GATE", watermark: "夜N", players: [] },
+      ]),
+    ).toEqual(["オ", "ム", "夜"]);
+  });
+
+  test("全角の文字がなければ空", () => {
+    expect(collectWideCharacters([])).toEqual([]);
+    expect(collectWideCharacters([{ name: "Grow", players: [] }])).toEqual([]);
   });
 });

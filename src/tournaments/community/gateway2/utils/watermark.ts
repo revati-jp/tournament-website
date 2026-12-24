@@ -1,3 +1,5 @@
+import type { Team } from "../types";
+
 // チームカード（`components/players/TeamCard.astro`）の背景に敷く文字を作る。
 //
 // 背景の文字は、半角（BBH Bogle）なら 4 文字でカードの幅いっぱいになる大きさで表示する。
@@ -47,4 +49,19 @@ export function abbreviate(teamName: string): string {
     .slice(0, narrow ? MAX_NARROW_LENGTH : MAX_WIDE_LENGTH)
     .join("")
     .toUpperCase();
+}
+
+/** チームの背景の文字。指定（`watermark`）があればそれを、なければチーム名から作ったものを使う。 */
+export function getWatermark(team: Team): string {
+  return team.watermark ?? abbreviate(team.name);
+}
+
+/**
+ * チームの背景の文字に使われている、全角の文字を集める（重複なし）。
+ *
+ * LINE Seed JP の太さ 800 を、この文字のぶんだけ読み込むために使う（`astro.config.mjs`）。
+ */
+export function collectWideCharacters(teams: readonly Team[]): string[] {
+  const characters = teams.flatMap((team) => [...getWatermark(team)]);
+  return [...new Set(characters.filter((character) => !isNarrow(character)))];
 }
