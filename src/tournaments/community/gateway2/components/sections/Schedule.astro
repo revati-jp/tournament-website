@@ -1,8 +1,45 @@
 ---
+import Timetable from "../schedule/Timetable.astro";
+import Panel from "../ui/Panel.astro";
 import SectionTitle from "../ui/SectionTitle.astro";
+import SubHeading from "../ui/SubHeading.astro";
+import {
+  FINALS_TIMETABLE,
+  QUALIFIER_TIMETABLE,
+} from "../../constants/schedule";
 ---
 
-{/* TODO: 見出しだけの仮のセクション。中身を実装する（#34）。 */}
-<section id="schedule" class="placeholder">
+<section id="schedule">
   <SectionTitle en="Schedule" ja="スケジュール" />
+
+  <div class="panel-wrapper">
+    <Panel>
+      {[QUALIFIER_TIMETABLE, FINALS_TIMETABLE].map((timetable) => (
+        <div class="block">
+          <SubHeading>{timetable.title}</SubHeading>
+          <Timetable timetable={timetable} />
+        </div>
+      ))}
+    </Panel>
+  </div>
 </section>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  .panel-wrapper {
+    margin-top: fluid(32, 44);
+
+    @include mobile {
+      margin-top: 2rem;
+    }
+  }
+
+  .block + .block {
+    margin-top: fluid(38, 61);
+
+    @include mobile {
+      margin-top: 2.25rem;
+    }
+  }
+</style>

@@ -11,6 +11,7 @@
     "format": "vp fmt",
     "lint": "vp fmt --check && eslint \"src/**/*.{js,ts,astro,svelte}\"",
     "lint:fix": "vp fmt --check && eslint \"src/**/*.{js,ts,astro,svelte}\" --fix",
+    "test": "vp test",
     "check": "astro sync && astro check --tsconfig ./tsconfig.json && tsc -p ./worker/tsconfig.json",
     "prepare": "vp config"
   },

@@ -57,6 +57,7 @@
   - TypeScript
 - Vite+（`vp`）
   - Oxfmt（整形）
+  - Vitest（ユニットテスト）
 - ESLint
 - Cloudflare Workers
 
@@ -73,6 +74,7 @@
 | `pnpm run format`    | Oxfmt（`vp fmt`）を使用してコードをフォーマット                                               |
 | `pnpm run check`     | エラーをチェック                                                                              |
 | `pnpm run lint`      | 整形の確認と ESLint によるコード検査                                                          |
+| `pnpm run test`      | ユニットテスト（`vp test`）を実行                                                             |
 | `pnpm run lint:fix`  | ESLint を使用してコードを自動修正                                                             |
 | `pnpm run astro ...` | `astro add` などの [CLI コマンド](https://docs.astro.build/ja/reference/cli-reference/)を実行 |
 
