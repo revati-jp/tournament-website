@@ -79,6 +79,10 @@ Discord 上の資料を参照。
   - HTML では、1 日ごとに見出しと枠のリストをまとめ、枠は「時刻 → 内容」の順に書く（試合の枠で内容を上に置くのは、見た目だけ）。左端の時刻の目盛りと罫線は読み上げない
   - 日の見出しには、日の名前（「予選 DAY1」など）の横に日付と曜日を並べる。幅が足りないときは、日付を下の行に送る。モバイル用のレイアウトでは、いつも下の行に置く
   - 進行が未定の日は、`events` を空にする。時間帯の全体を覆う枠に「詳細は後日公開」と表示し、時刻は書かない
+- Players セクション（`components/sections/Players.astro`）に、本戦に出場するチームのカードを並べる（`components/players/TeamCard.astro`。内容は `constants/teams.ts`）
+  - カードの中の寸法は、サイドバーの有無で幅が大きく変わるため、画面ではなくカードの幅を基準にする。モックアップの寸法は大きすぎるので、カードの幅と文字に上限を設ける
+  - スマートフォンでは、1 行に並べると名前がほとんど折り返すので、人数によらず 3 人ずつに分ける
+  - チームが決まるまでは案内を表示する。開発サーバーでは、代わりに架空のチーム（`constants/sample-teams.ts`）を表示する
 
 ---
 
@@ -102,9 +106,11 @@ Discord 上の資料を参照。
 
 - フォント（`styles/_mixin.scss` の mixin を使用して指定）
   - LINE Seed JP（日本語）
-    - 太さ: Regular 400, Bold 700
+    - 太さ: Regular 400, Bold 700, ExtraBold 800（800 は、チームカードの背景の文字だけ）
   - Funnel Display（英数字）
     - 太さ: Regular 400, Bold 700
+  - BBH Bogle（チームカードの背景の文字の英数字だけ）
+    - 太さ: Regular 400
   - 基本は和欧混植（`font-mixed-700` / `font-mixed-400`）。英数字を Funnel Display、日本語を LINE Seed JP で表示する
     - デザイン画像では文章中の英数字も LINE Seed JP だが、Funnel Display が正しい
 
@@ -137,7 +143,8 @@ Discord 上の資料を参照。
 - [ ] Schedule セクションのデザイン（`components/sections/Schedule.astro`、`components/schedule/Timetable.astro`）: 元のデザインが仮置きのため、現在の見た目も仮。デザインが確定したら合わせて直す（日付の見せ方、3 日以上を並べる表の狭い画面での見せ方を含む）
 - [ ] 本戦のスケジュール（`constants/schedule.ts` の `FINALS_TIMETABLE`）: 現在は全日「詳細は後日公開」で、時間帯（16:00〜20:00）も仮。進行が決まり次第、時間帯を直し、予選と同じように各日の枠を埋める
 - [ ] タイムテーブルの各日の日付（`constants/schedule.ts` の `date`）: 仮。大会の初日（1/16）と最終日（1/30）以外は、土日に開催すると仮定して置いたもの。日付が決まり次第、差し替える
-- [ ] Top と Concept と Rules と Schedule 以外のセクションの中身（`components/sections/`）: 現在は見出しだけ。実装するときに、仮の高さを付ける `placeholder` クラスを外す
+- [ ] 本戦出場チーム（`constants/teams.ts`）: 現在は空。予選 DAY2 の終了後、決まり次第書く
+- [ ] Cast と Sponsors のセクションの中身（`components/sections/`）: 現在は見出しだけ。実装するときに、仮の高さを付ける `placeholder` クラスを外す
 
 ## z-index
 
@@ -152,3 +159,4 @@ Discord 上の資料を参照。
 |       1 | 「個人でもチームでも応募が可能です！」の吹き出し                                         | [`components/sections/Rules.astro>style>.callout`](../../../src/tournaments/community/gateway2/components/sections/Rules.astro)             |
 |      -1 | 小セクションの背景のグランジ                                                             | [`components/ui/Panel.astro>style>.panel::before`](../../../src/tournaments/community/gateway2/components/ui/Panel.astro)                   |
 |      -1 | ティザー映像の背景に流す、ぼかした映像                                                   | [`components/concept/TeaserMovie.astro>style>.backdrop`](../../../src/tournaments/community/gateway2/components/concept/TeaserMovie.astro)  |
+|      -1 | チームカードの背景の文字                                                                 | [`components/players/TeamCard.astro>style>.watermark`](../../../src/tournaments/community/gateway2/components/players/TeamCard.astro)       |

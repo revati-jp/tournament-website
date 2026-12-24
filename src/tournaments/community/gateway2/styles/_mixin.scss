@@ -30,6 +30,14 @@
   font-weight: 400;
 }
 
+// 和欧混植（チームカードの背景の文字用）
+//
+// 英数字は "BBH Bogle"（太さは 400 だけ）、日本語は "LINE Seed JP"（太さ 800）で表示する。
+@mixin font-mixed-bbh-bogle() {
+  font-family: var(--font-bbh-bogle), var(--font-line-seed-jp), sans-serif;
+  font-weight: 800;
+}
+
 // コンテンツのレイアウトの切り替え
 //
 // サイドバーの有無は全体共通の `pc` / `sp`（788px）で切り替わるので、

@@ -86,7 +86,8 @@ export default defineConfig({
       cssVariable: "--font-line-seed-jp",
       provider: fontProviders.google(),
       subsets: ["japanese", "latin"],
-      weights: [400, 700],
+      // 800 は、チームカードの背景の文字にだけ使う
+      weights: [400, 700, 800],
     },
     {
       name: "Funnel Display",
@@ -95,6 +96,15 @@ export default defineConfig({
       weights: [400, 700],
       // 和欧混植で、後ろに日本語のフォントを続けられるようにする。
       // 既定の `sans-serif` があると、日本語がそこで表示されてしまう。
+      fallbacks: [],
+    },
+    {
+      name: "BBH Bogle",
+      cssVariable: "--font-bbh-bogle",
+      provider: fontProviders.google(),
+      subsets: ["latin"],
+      weights: [400],
+      // Funnel Display と同じく、後ろに日本語のフォントを続けられるようにする。
       fallbacks: [],
     },
   ],
