@@ -1,5 +1,6 @@
 ---
-import type { Time, Timetable } from "../../types";
+import type { Timetable } from "../../types";
+import { formatDate, layoutTimetable } from "../../utils/timetable";
 
 interface Props {
   timetable: Timetable;
@@ -7,94 +8,30 @@ interface Props {
 
 const { timetable } = Astro.props;
 
-const SLOT_MINUTES = 30;
-
-/** 時刻を 0:00 からの分に変換する。 */
-function toMinutes(time: Time): number {
-  const [hours, minutes] = time.split(":").map(Number);
-  if (
-    hours === undefined ||
-    minutes === undefined ||
-    !Number.isInteger(hours) ||
-    !Number.isInteger(minutes)
-  ) {
-    throw new Error(`時刻の形式が正しくありません: ${time}`);
-  }
-  return hours * 60 + minutes;
-}
-
-const startMinutes = toMinutes(timetable.start);
-const endMinutes = toMinutes(timetable.end);
-
-/** 時刻が、表示する時間帯の先頭から何枠目か（0 始まり）を返す。 */
-function toSlot(time: Time): number {
-  const minutes = toMinutes(time);
-  // 30 分単位でない時刻や、時間帯の外の時刻は、表が崩れるのでビルドを止める
-  if (
-    minutes % SLOT_MINUTES !== 0 ||
-    minutes < startMinutes ||
-    endMinutes < minutes
-  ) {
-    throw new Error(
-      `${timetable.title}: ${time} は、${timetable.start}〜${timetable.end} の 30 分単位の時刻ではありません`,
-    );
-  }
-  return (minutes - startMinutes) / SLOT_MINUTES;
-}
-
-const slotCount = toSlot(timetable.end);
-
-const weekdayFormat = new Intl.DateTimeFormat("ja-JP", {
-  weekday: "short",
-  timeZone: "UTC",
-});
-
-/** 日付（`YYYY-MM-DD`）を、見出しに書く「月/日」と曜日に分ける。 */
-function formatDate(date: string) {
-  const parsed = new Date(`${date}T00:00:00Z`);
-  if (Number.isNaN(parsed.getTime())) {
-    throw new Error(`日付の形式が正しくありません: ${date}`);
-  }
-  return {
-    monthDay: `${parsed.getUTCMonth() + 1}/${parsed.getUTCDate()}`,
-    weekday: weekdayFormat.format(parsed),
-  };
-}
-
-// 1 時間ごとの目盛り
-const hours = Array.from(
-  { length: Math.floor((endMinutes - startMinutes) / 60) + 1 },
-  (_, i) => {
-    const minutes = startMinutes + i * 60;
-    return {
-      label: `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`,
-      // 1 行目は日の見出しなので、枠は 2 行目から始まる
-      row: (i * 60) / SLOT_MINUTES + 2,
-    };
-  },
-);
+const { slotCount, hours, days } = layoutTimetable(timetable);
 ---
 
 {/* 30 分を 1 行、1 日を 1 列とするタイムテーブル */}
 {/* TODO: 元のデザインが仮置きのため、見た目は仮。デザインが確定したら合わせて直す。 */}
 <div class="container">
   <div
-    class:list={["timetable", { dense: 3 <= timetable.days.length }]}
-    style={`--days: ${timetable.days.length}; --slots: ${slotCount}`}
+    class:list={["timetable", { dense: 3 <= days.length }]}
+    style={`--days: ${days.length}; --slots: ${slotCount}`}
   >
     {/* 時刻の目盛りと罫線。時刻は各枠にも書いてあるので、読み上げない */}
     <div class="axis" aria-hidden="true">
       {hours.map((hour) => (
         <>
-          <div class="line" style={`grid-row: ${hour.row}`} />
-          <div class="hour" style={`grid-row: ${hour.row}`}>
+          {/* 1 行目は日の見出しなので、枠は 2 行目から始まる */}
+          <div class="line" style={`grid-row: ${hour.slot + 2}`} />
+          <div class="hour" style={`grid-row: ${hour.slot + 2}`}>
             {hour.label}
           </div>
         </>
       ))}
     </div>
 
-    {timetable.days.map((day, dayIndex) => (
+    {days.map((day, dayIndex) => (
       <div class="day" style={`grid-column: ${dayIndex + 2}`}>
         <h4>
           <span>{day.label}</span>{" "}
@@ -112,7 +49,7 @@ const hours = Array.from(
             {day.events.map((event) => (
               <li
                 class:list={["event", { minor: event.minor === true }]}
-                style={`grid-row: ${toSlot(event.start) + 1} / ${toSlot(event.end) + 1}`}
+                style={`grid-row: ${event.startSlot + 1} / ${event.endSlot + 1}`}
               >
                 <span class="event-time">
                   <time>{event.start}</time>
