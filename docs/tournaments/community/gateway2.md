@@ -79,6 +79,9 @@ Discord 上の資料を参照。
   - HTML では、1 日ごとに見出しと枠のリストをまとめ、枠は「時刻 → 内容」の順に書く（試合の枠で内容を上に置くのは、見た目だけ）。左端の時刻の目盛りと罫線は読み上げない
   - 日の見出しには、日の名前（「予選 DAY1」など）の横に日付と曜日を並べる。幅が足りないときは、日付を下の行に送る。モバイル用のレイアウトでは、いつも下の行に置く
   - 進行が未定の日は、`events` を空にする。時間帯の全体を覆う枠に「詳細は後日公開」と表示し、時刻は書かない
+- Cast セクション（`components/sections/Cast.astro`）に、実況・解説とウォッチパーティーの出演者を、カードで並べる（`components/cast/CastCard.astro`。内容は `constants/cast.ts`）
+  - 実況・解説は 4 列、ウォッチパーティーは 3 列。狭い幅では、どちらも 2 列にする。サイドバーの有無で使える幅が大きく変わるため、列数は画面ではなく、カードを並べる領域の幅で切り替える（コンテナクエリ）
+  - 紹介文は省略せずに全文を表示する。長さが違っても、横に並ぶカードどうしで各行の位置を揃える（`subgrid`）
 
 ---
 
@@ -137,7 +140,8 @@ Discord 上の資料を参照。
 - [ ] Schedule セクションのデザイン（`components/sections/Schedule.astro`、`components/schedule/Timetable.astro`）: 元のデザインが仮置きのため、現在の見た目も仮。デザインが確定したら合わせて直す（日付の見せ方、3 日以上を並べる表の狭い画面での見せ方を含む）
 - [ ] 本戦のスケジュール（`constants/schedule.ts` の `FINALS_TIMETABLE`）: 現在は全日「詳細は後日公開」で、時間帯（16:00〜20:00）も仮。進行が決まり次第、時間帯を直し、予選と同じように各日の枠を埋める
 - [ ] タイムテーブルの各日の日付（`constants/schedule.ts` の `date`）: 仮。大会の初日（1/16）と最終日（1/30）以外は、土日に開催すると仮定して置いたもの。日付が決まり次第、差し替える
-- [ ] Top と Concept と Rules と Schedule 以外のセクションの中身（`components/sections/`）: 現在は見出しだけ。実装するときに、仮の高さを付ける `placeholder` クラスを外す
+- [ ] **【リリース前に必須】** キャスト（`constants/cast.ts`、`assets/cast/test.webp`）: すべて仮。出演者が決まり次第差し替え、仮の写真は消す
+- [ ] Players と Sponsors のセクションの中身（`components/sections/`）: 現在は見出しだけ。実装するときに、仮の高さを付ける `placeholder` クラスを外す
 
 ## z-index
 
@@ -145,6 +149,7 @@ Discord 上の資料を参照。
 
 | z-index | エンティティ                                                                             | パス                                                                                                                                        |
 | ------: | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+|     102 | コンテンツへ進むボタン                                                                   | [`layouts/Layout.astro>style>.skip-link`](../../../src/tournaments/community/gateway2/layouts/Layout.astro)                                 |
 |     101 | 大会ルールの全文のダイアログ（閉じるワイプの途中で最前面の扱いでなくなるブラウザのため） | [`components/rules/RulesDialog.astro>style>dialog`](../../../src/tournaments/community/gateway2/components/rules/RulesDialog.astro)         |
 |     100 | 画面の右上のボタン（ハンバーガーボタン、エントリーボタン）                               | [`components/navigation/Drawer.astro>style>.fixed-buttons`](../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro) |
 |       1 | ドロワーメニューの閉じるボタン                                                           | [`components/navigation/Drawer.astro>style>.close-button`](../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro)  |
