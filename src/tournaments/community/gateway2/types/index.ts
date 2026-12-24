@@ -37,6 +37,30 @@ export interface Timetable {
   days: readonly ScheduleDay[];
 }
 
+/** 本戦出場チームの選手。 */
+export interface Player {
+  name: string;
+  /** 名前の読み。名前の下に、かっこで囲んで表示する。 */
+  reading?: string;
+  /** アイコン。省略すると、仮のアイコンを表示する。 */
+  avatar?: ImageMetadata;
+  /** X のプロフィールの URL。省略すると、リンクの代わりに「-」を表示する。 */
+  twitterUrl?: string;
+}
+
+/** 本戦出場チーム（`components/players/TeamCard.astro`）。 */
+export interface Team {
+  name: string;
+  /**
+   * カードの背景に敷く文字。省略すると、チーム名の先頭から作る（`utils/watermark.ts`）。
+   *
+   * 自動で作った文字が不自然なときに書く。半角なら 4 文字、全角なら 2 文字が目安。
+   */
+  watermark?: string;
+  /** 選手。5 人か 6 人。 */
+  players: readonly Player[];
+}
+
 /** キャスト（`components/cast/CastCard.astro`）。 */
 export interface CastMember {
   name: string;
