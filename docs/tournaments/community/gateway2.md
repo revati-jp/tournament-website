@@ -145,6 +145,7 @@ Discord 上の資料を参照。
 
 | z-index | エンティティ                                                                             | パス                                                                                                                                        |
 | ------: | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+|     102 | コンテンツへ進むボタン                                                                   | [`layouts/Layout.astro>style>.skip-link`](../../../src/tournaments/community/gateway2/layouts/Layout.astro)                                 |
 |     101 | 大会ルールの全文のダイアログ（閉じるワイプの途中で最前面の扱いでなくなるブラウザのため） | [`components/rules/RulesDialog.astro>style>dialog`](../../../src/tournaments/community/gateway2/components/rules/RulesDialog.astro)         |
 |     100 | 画面の右上のボタン（ハンバーガーボタン、エントリーボタン）                               | [`components/navigation/Drawer.astro>style>.fixed-buttons`](../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro) |
 |       1 | ドロワーメニューの閉じるボタン                                                           | [`components/navigation/Drawer.astro>style>.close-button`](../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro)  |
