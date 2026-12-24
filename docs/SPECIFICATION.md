@@ -43,7 +43,8 @@
 │   └── tournaments — 各大会の仕様書
 │       └── community
 │           ├── gateway.md
-│           └── gateway2.md
+│           ├── gateway2.md
+│           └── gateway2 — gateway2.md から分けた、セクションごとの仕様
 ├── eslint.config.js
 ├── package.json
 ├── pnpm-lock.yaml
@@ -94,7 +95,7 @@
 - `src/tournaments/<大会種類>/<大会>/`: ページ・favicon・仕様書以外のすべて
 - `src/pages/<大会種類>/<大会>/`: ページ
 - `public/images/<大会種類>/<大会>/`: favicon
-- `docs/tournaments/<大会種類>/<大会>.md`: 仕様書
+- `docs/tournaments/<大会種類>/<大会>.md`: 仕様書（長くなるときは、`docs/tournaments/<大会種類>/<大会>/` にセクションごとのファイルを置いて分ける）
 
 `src/assets/` や `src/components/` などの直下には、全大会で共通のものだけを置く。
 
@@ -166,3 +167,6 @@
 - サイトマップ（その大会のページ一覧）
 - デザイン（カラーパレット、フォントの用途、大会専用のブレイクポイント）
 - z-index の一覧
+
+仕様書が長くなるときは、`docs/tournaments/<大会種類>/<大会>/` にセクションごとのファイルを置き、`<大会>.md` には概要・サイトマップ・各ファイルへのリンク・書く場所の決まりだけを残す（例: [GATEWAY #2](./tournaments/community/gateway2.md#仕様書の構成)）。
+機能ごとのブランチが同じファイルの同じ場所を変更せずに済み、コンフリクトが起きにくくなる。

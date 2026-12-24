@@ -1,9 +1,10 @@
 # Concept セクションの仕様
 
 [REVATI Community CUP "GATEWAY" #2 仕様書](../gateway2.md)のうち、Concept セクション（`components/sections/Concept.astro`）の詳細をまとめる。
-z-index と、差し替えが必要な仮の内容は、元の仕様書に書く。
 
 以下に出てくるファイルのパスは、大会フォルダ（`src/tournaments/community/gateway2/`）からの相対パス。
+
+大会コンセプトの説明とティザー映像を置く。
 
 ## 説明文
 
@@ -50,3 +51,13 @@ ffmpeg -i input.mp4 -frames:v 1 -c:v libwebp -quality 80 -compression_level 6 te
 - 現在の元の映像は 8.8MB（854×480、24fps、21.5 秒）。元の映像との近さ（VMAF。100 が最高）は、AV1 が 92.9、H.264 が 89.7
 - 音声トラックは無音だったので、`-an` で削除している。音声のある映像でも、音を出さずに再生するので削除してよい
 - 解像度やフレームレートの違う映像に差し替えるときは、`components/concept/TeaserMovie.astro` の `<video>` の `width` / `height` と、`<source>` の `type` の `codecs` も合わせる
+
+## 仮の内容
+
+- [ ] **【リリース前に必須】** ティザー映像（`assets/concept/teaser_*`）: 現在は前回大会の映像。今回の大会の映像に差し替える（手順は[動画の圧縮](#動画の圧縮)）
+
+## z-index
+
+| z-index | エンティティ                           | パス                                                                                                                                          |
+| ------: | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+|      -1 | ティザー映像の背景に流す、ぼかした映像 | [`components/concept/TeaserMovie.astro>style>.backdrop`](../../../../src/tournaments/community/gateway2/components/concept/TeaserMovie.astro) |
