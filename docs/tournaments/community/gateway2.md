@@ -25,13 +25,14 @@
 Discord 上の資料を参照。
 
 - 左にナビゲーションを固定
-  - PC レイアウトでは、幅 280px のサイドバー（`components/navigation/Sidebar.astro`）を画面に固定し、右側のコンテンツだけをスクロールさせる
+  - PC レイアウトでは、幅 224px のサイドバー（`components/navigation/Sidebar.astro`）を画面に固定し、右側のコンテンツだけをスクロールさせる
   - サイドバーの中身（ロゴ・項目・応募フォームへのボタン・SNS）は `components/navigation/NavigationMenu.astro` にまとめ、ドロワーメニューでも同じものを使う
+    - サイドバーでは、デザインの寸法だとコンテンツに対して大きすぎるので、全体を約 0.8 倍にする。ドロワーメニューでは、指で押しやすいよう、デザインの寸法のままにする
   - 表示する項目やリンク先は `constants/navigation.ts` に書く
   - ホームのセクションを指す項目は、表示中のセクションに合わせて現在地として強調する（`components/navigation/NavList.astro`）
     - ページの先頭のセクションの id は `top` にする
 - モバイルレイアウトでは、サイドバーの代わりにドロワーメニューを使う（`components/navigation/Drawer.astro`）
-  - 画面の右上にハンバーガーボタンを、その下に応募フォームへのボタン（縦書きの「エントリー」）を固定する
+  - 画面の右上にハンバーガーボタンを固定する
     - ページの先頭でお知らせバーが表示されているあいだは、バーの閉じるボタンに重ならないよう、バーの下に置く（`position: sticky`）
   - ハンバーガーボタンを押すと、画面全体を覆うドロワーメニューがフェードインする。中身はサイドバーと同じ `NavigationMenu.astro`
   - ドロワーメニューは modal な `<dialog>` で、次の動作はブラウザに任せる
@@ -74,7 +75,7 @@ Discord 上の資料を参照。
   - 寸法と文字の大きさは、モックアップ（`tmp/mockup`）の値と、ほかの部品と同じように一回り小さくした値の中間にする（小さくしすぎると、表の中の余白が足りなくなる）。文字も 1024px 以上では `fluid()` で指定する
   - 最終日の右には、1 日目の左（時刻の目盛りとのあいだ）と同じ幅の余白を取り、罫線をそこまで伸ばす。どの画面の幅でも左右が同じになる
   - スマートフォンでも同じ表を縮めて表示する。文字が枠に収まらないときは、あふれさせずに行を伸ばす
-    - モバイル用のレイアウトでは、時刻の列の幅と余白を、画面ではなく表の幅に合わせて変える（コンテナクエリの単位）。表の幅が 480px 以下では詰め、そこから 680px にかけて広げる。サイドバーが出た直後（画面の幅 788px）は表がいちばん狭く（約 470px）、ここで余白を広げると枠の文字が折り返すので、それより広くなってから広げ始める。サイドバーの有無で、同じ画面の幅でも表の幅が大きく変わるため
+    - モバイル用のレイアウトでは、時刻の列の幅と余白を、画面ではなく表の幅に合わせて変える（コンテナクエリの単位）。表の幅が 480px 以下では詰め、そこから 680px にかけて広げる。表が狭いうちに余白を広げると、枠の文字が折り返すため
     - 3 日以上を並べる表は、狭い画面で 1 列が時刻（「16:00 - 18:00」）の幅を下回るので、表の幅が狭いあいだは時刻の列と枠の余白をさらに詰め、試合の枠の時刻を 10〜12px に縮める
   - HTML では、1 日ごとに見出しと枠のリストをまとめ、枠は「時刻 → 内容」の順に書く（試合の枠で内容を上に置くのは、見た目だけ）。左端の時刻の目盛りと罫線は読み上げない
   - 日の見出しには、日の名前（「予選 DAY1」など）の横に日付と曜日を並べる。幅が足りないときは、日付を下の行に送る。モバイル用のレイアウトでは、いつも下の行に置く
@@ -124,8 +125,9 @@ Discord 上の資料を参照。
   - 文字との位置関係を保つもの（見出しの星や吹き出しなど）は em で指定する
 
 - ブレイクポイント
-  - 788px（全体共通の `pc` mixin と `sp` mixin）: サイドバーの有無と、大会ルールの全文のダイアログのレイアウト（画面全体を使い、サイドバーの幅に左右されないため）
-  - 1024px（`styles/_mixin.scss` の `desktop` mixin と `mobile` mixin）: コンテンツのレイアウト。788〜1023px では、サイドバーの横にモバイル用のレイアウトのコンテンツが並ぶ
+  - 788px（全体共通の `pc` mixin と `sp` mixin）: 大会ルールの全文のダイアログのレイアウト（画面全体を使い、サイドバーの幅に左右されないため）
+  - 1024px（`styles/_mixin.scss` の `desktop` mixin と `mobile` mixin）: サイドバーの有無と、コンテンツのレイアウト
+    - 788〜1023px には、縦向きのタブレットのほか、開いた折りたたみスマートフォンや横向きの大型スマートフォンが入る。サイドバーを出すとコンテンツが狭くなり、画面の高さも足りなくなるため、ドロワーメニューにする
   - 1600px（`styles/_mixin.scss` の `wide` mixin）: これ以上の幅では、本文・表・ボタンを一回り大きくする
 
 - アニメーション
@@ -158,7 +160,7 @@ Discord 上の資料を参照。
 | ------: | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 |     102 | コンテンツへ進むボタン                                                                   | [`layouts/Layout.astro>style>.skip-link`](../../../src/tournaments/community/gateway2/layouts/Layout.astro)                                 |
 |     101 | 大会ルールの全文のダイアログ（閉じるワイプの途中で最前面の扱いでなくなるブラウザのため） | [`components/rules/RulesDialog.astro>style>dialog`](../../../src/tournaments/community/gateway2/components/rules/RulesDialog.astro)         |
-|     100 | 画面の右上のボタン（ハンバーガーボタン、エントリーボタン）                               | [`components/navigation/Drawer.astro>style>.fixed-buttons`](../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro) |
+|     100 | 画面の右上のハンバーガーボタン                                                           | [`components/navigation/Drawer.astro>style>.fixed-buttons`](../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro) |
 |       1 | ドロワーメニューの閉じるボタン                                                           | [`components/navigation/Drawer.astro>style>.close-button`](../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro)  |
 |       1 | 「個人でもチームでも応募が可能です！」の吹き出し                                         | [`components/sections/Rules.astro>style>.callout`](../../../src/tournaments/community/gateway2/components/sections/Rules.astro)             |
 |      -1 | 小セクションの背景のグランジ                                                             | [`components/ui/Panel.astro>style>.panel::before`](../../../src/tournaments/community/gateway2/components/ui/Panel.astro)                   |
