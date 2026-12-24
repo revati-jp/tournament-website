@@ -52,4 +52,4 @@ grep -rn -- "- \[ \]" docs/tournaments/community/gateway2/
 grep -rhE "^\| *-?[0-9]+ *\|" docs/tournaments/community/gateway2/ | sort -t "|" -k 2 -n -r
 ```
 
-画面全体での重なりを決める z-index（100 以上）は、いまのところ `navigation.md` と `rules.md` にある。新しく 100 以上の値を使うときは、上のコマンドで既存の値を確認する。
+画面全体での重なりを決める z-index（100 以上）は、いまのところ `navigation.md` と `design.md` にある。新しく 100 以上の値を使うときは、上のコマンドで既存の値を確認する。
