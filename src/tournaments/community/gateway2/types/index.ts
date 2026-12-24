@@ -75,3 +75,18 @@ export interface CastMember {
   youtubeUrl?: string;
   twitchUrl?: string;
 }
+
+/** スポンサー・パートナー・運営（`components/sections/Sponsors.astro`）。 */
+export interface Sponsor {
+  /** 名前。ロゴの代替テキストに使う。 */
+  name: string;
+  /** ロゴ。白い背景と余白も含めた画像。ビルド時に変換せず、そのまま配信する。作り方は仕様書の `sponsors.md` を参照。 */
+  logo: ImageMetadata;
+  /** ロゴを押したときに、ダイアログ（`components/sponsors/SponsorDialog.astro`）に表示する内容。省略すると、押せないロゴになる。 */
+  details?: {
+    description?: string;
+    // 書いたものだけ、ウェブサイト・X の順にボタンを表示する
+    websiteUrl?: string;
+    twitterUrl?: string;
+  };
+}
