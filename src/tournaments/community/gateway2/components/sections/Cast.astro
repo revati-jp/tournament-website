@@ -6,21 +6,21 @@ import SubHeading from "../ui/SubHeading.astro";
 import { CASTERS, WATCH_PARTY_HOSTS } from "../../constants/cast";
 
 // `sizes` は、style で決まるカードの幅（画面の幅から、サイドバー・パネルの余白・カードのあいだを引いて、列数で割った長さ）に合わせる。
-// 列数が変わる幅（1024px 未満）では、列が少ないとき（カードが大きいとき）の幅を書く。
+// 1024px 未満の区切り（676px と 484px）は、下のコンテナクエリで列が増える幅に、パネルの左右の余白を足した画面の幅。
 const GROUPS = [
   {
     title: "実況 / 解説",
     kind: "casters",
     members: CASTERS,
     sizes:
-      "(min-width: 1024px) min(15.5rem, 21.2vw - 3.75rem), (min-width: 788px) calc(50vw - 10.375rem), calc(50vw - 1.625rem)",
+      "(min-width: 1024px) min(15.5rem, 21.2vw - 2.875rem), (min-width: 676px) calc(25vw - 1.3125rem), calc(50vw - 1.625rem)",
   },
   {
     title: "ウォッチパーティー",
     kind: "hosts",
     members: WATCH_PARTY_HOSTS,
     sizes:
-      "(min-width: 1024px) min(21rem, 28.3vw - 4.75rem), (min-width: 788px) calc(33.4vw - 7.25rem), calc(50vw - 1.625rem)",
+      "(min-width: 1024px) min(21rem, 28.3vw - 3.5rem), (min-width: 484px) calc(33.4vw - 1.4375rem), calc(50vw - 1.625rem)",
   },
 ];
 ---

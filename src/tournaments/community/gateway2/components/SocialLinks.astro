@@ -14,6 +14,7 @@ import { SOCIAL_LINKS } from "../constants/navigation";
           alt={item.label}
           class="icon"
           height={item.height}
+          style={`--height: ${item.height}px`}
           densities={item.icon.format === "svg" ? undefined : [1, 2]}
         />
       </a>
@@ -22,11 +23,12 @@ import { SOCIAL_LINKS } from "../constants/navigation";
 </ul>
 
 <style lang="scss">
+  // 大きさは、置く側で `--social-links-scale`（倍率。既定は 1）を指定して変えられる
   ul {
     list-style: none;
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: calc(15px * var(--social-links-scale, 1));
     margin: 0;
     padding: 0;
   }
@@ -42,5 +44,7 @@ import { SOCIAL_LINKS } from "../constants/navigation";
 
   .icon {
     display: block;
+    width: auto;
+    height: calc(var(--height) * var(--social-links-scale, 1));
   }
 </style>

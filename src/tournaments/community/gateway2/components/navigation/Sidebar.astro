@@ -20,10 +20,10 @@ import NavigationMenu from "./NavigationMenu.astro";
     // スマートフォンではハンバーガーボタンとドロワーメニュー（`Drawer.astro`）に置き換える
     display: none;
 
-    @include pc {
+    @include desktop {
       display: block;
       flex-shrink: 0;
-      width: 280px;
+      width: 224px;
       background-color: $color-pale-background;
 
       // ページ全体のスクロールはそのままに、サイドバーだけを画面に留める
