@@ -236,6 +236,11 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
       @media (prefers-reduced-motion: reduce) {
         transition: none;
       }
+
+      // 強制カラーモードでは背景色が塗りつぶされて線が消えるので、システムカラーで描く
+      @media (forced-colors: active) {
+        background-color: ButtonText;
+      }
     }
   }
 
