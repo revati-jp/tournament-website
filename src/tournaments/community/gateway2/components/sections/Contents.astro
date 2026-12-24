@@ -15,7 +15,7 @@ import risingStarsChallenge from "../../assets/contents/rising_stars_challenge.w
         {/* sizes は、style で決まる表示幅（画面の幅から、サイドバーとパネルの余白を引いた長さ）に合わせる */}
         <Image
           src={risingStarsChallenge}
-          alt="3世代の熱き戦いがここに――Rising Stars Challenge。Team Freshman（若手）、Team Sophomore（中堅）、Team Veterans（ベテラン）。※チームメンバーは後日発表"
+          alt="3世代の熱き戦いがここに――Rising Stars Challenge。Team Freshman（若手）、Team Sophomore（中堅）、Team Veterans（ベテラン）"
           widths={[480, 720, 960, 1440, 1920]}
           sizes="(min-width: 1024px) min(60rem, 100vw - 21rem), (min-width: 788px) calc(100vw - 19.75rem), calc(100vw - 2.25rem)"
           class="visual"
@@ -24,6 +24,8 @@ import risingStarsChallenge from "../../assets/contents/rising_stars_challenge.w
           エキシビションマッチ{" "}
           <span class="event-name">“Rising Stars Challenge”</span>
         </h3>
+        {/* TODO: チームメンバーが発表されたら消す。画像の中の同じ注記は、スマートフォンでは小さくて読めない。 */}
+        <p class="notice">※チームメンバーは後日発表</p>
         <p>
           <span>
             Freshman・Sophomore・Veteransの3チームが、世代を超えてぶつかり合います！
@@ -85,6 +87,11 @@ import risingStarsChallenge from "../../assets/contents/rising_stars_challenge.w
     @include mobile {
       margin-top: 0.5rem;
     }
+  }
+
+  .notice {
+    margin-top: 0.25rem;
+    font-size: 0.875em;
   }
 
   // 1 文ごとに改行する
