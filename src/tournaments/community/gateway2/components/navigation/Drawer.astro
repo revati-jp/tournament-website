@@ -111,6 +111,11 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
 
   $duration: 0.25s;
 
+  // 開いているあいだは、後ろのページをスクロールさせない
+  :global(html:has([data-drawer][open])) {
+    overflow: hidden;
+  }
+
   .drawer {
     // ブラウザ既定のスタイル（中央寄せ・大きさの上限・枠・余白・色）を打ち消して、画面いっぱいに広げる
     inset: 0;
@@ -125,7 +130,7 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
     background-color: $color-pale-background;
 
     overflow-y: auto;
-    // メニューの端までスクロールしても、後ろのページをスクロールさせない
+    // `html` の `overflow` が効かないブラウザでも、メニューの端から後ろのページへスクロールを伝えない
     overscroll-behavior: contain;
 
     opacity: 0;

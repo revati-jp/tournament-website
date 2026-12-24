@@ -20,6 +20,7 @@ const titleId = `${id}-title`;
 }
 <dialog
   id={id}
+  data-rules-dialog
   aria-labelledby={titleId}
   style={{ "--wipe-rows": WIPE_ROWS, "--wipe-mask": WIPE_MASK }}
 >
@@ -86,7 +87,7 @@ const titleId = `${id}-title`;
   $wipe-duration: 0.7s;
 
   // 開いているあいだは、後ろのページをスクロールさせない
-  :global(html:has(dialog[open])) {
+  :global(html:has([data-rules-dialog][open])) {
     overflow: hidden;
 
     // スクロールバーが消えて後ろのページがずれるので、ワイプが画面を覆い終わるまで待つ
