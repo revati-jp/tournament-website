@@ -61,9 +61,10 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
 
   <div class="layout">
     <Sidebar />
-    <Drawer />
     <div class="content">
       <TournamentAnnouncementBar tournament={TOURNAMENT} />
+      {/* 右上のボタンをお知らせバーの下に置くため、バーのすぐ後ろに置く */}
+      <Drawer />
       <main>
         <slot />
       </main>

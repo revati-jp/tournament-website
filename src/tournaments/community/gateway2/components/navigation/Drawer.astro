@@ -15,27 +15,32 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
   //
   // 開いているあいだ、`<dialog>` の外にあるボタンは操作できない。そのため、開くボタンと
   // 同じ位置に閉じるボタンを `<dialog>` の中にも置き、1 つのボタンが変形したように見せる。
+  //
+  // お知らせバー（`TournamentAnnouncementBar`）のすぐ後ろに置くこと。
+  // 右上のボタンは、バーが見えているあいだはその下に、スクロールしたあとは画面の上端に留まる。
 }
-<button
-  class="menu-button open-button"
-  type="button"
-  aria-haspopup="dialog"
-  aria-controls="drawer"
-  aria-label="メニューを開く"
-  data-drawer-open
->
-  <span></span>
-  <span></span>
-  <span></span>
-</button>
-<a class="entry-tab" href={ENTRY_BUTTON.href}>
-  {ENTRY_BUTTON.shortLabel}
-</a>
+<div class="fixed-buttons">
+  <button
+    class="menu-button"
+    type="button"
+    aria-haspopup="dialog"
+    aria-controls="drawer"
+    aria-label="メニューを開く"
+    data-drawer-open
+  >
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+  <a class="entry-tab" href={ENTRY_BUTTON.href}>
+    {ENTRY_BUTTON.shortLabel}
+  </a>
+</div>
 
 <dialog id="drawer" class="drawer" aria-label="メニュー" data-drawer>
   {/* 開いたときは、中の最初の操作できる要素にフォーカスが移る。閉じるボタンを先頭に置く。 */}
   <button
-    class="menu-button"
+    class="menu-button close-button"
     type="button"
     aria-label="メニューを閉じる"
     data-drawer-close
@@ -77,6 +82,8 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
     };
 
     openButton.addEventListener("click", () => {
+      // 開くボタンの位置はお知らせバーの有無で変わるので、閉じるボタンを同じ位置に合わせる
+      closeButton.style.top = `${openButton.getBoundingClientRect().top}px`;
       drawer.showModal();
     });
     closeButton.addEventListener("click", () => {
@@ -110,6 +117,7 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
   // 寸法は、スマートフォンで `html` の文字サイズが変わっても崩れないよう px で指定する。
 
   $duration: 0.25s;
+  $button-top: 22px;
 
   // 開いているあいだは、後ろのページをスクロールさせない
   :global(html:has([data-drawer][open])) {
@@ -169,10 +177,26 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
 
   // ---- 画面の右上に固定するボタン ----
 
+  // 高さ 0 の枠を `sticky` で画面の上端に留め、ボタンはその中に置く。
+  // `fixed` と違い、ページの先頭ではお知らせバーの下に来るので、バーの閉じるボタンに重ならない。
+  .fixed-buttons {
+    position: sticky;
+    z-index: 100;
+    top: 0;
+    height: 0;
+
+    // PC ではサイドバー（`Sidebar.astro`）を表示するので、開くボタンもエントリーボタンも出さない。
+    //
+    // ドロワーメニューそのものは隠さない。開いたまま PC の幅になったときに隠すと、
+    // 後ろのページを操作できないまま、閉じる手段が無くなるため。
+    @include pc {
+      display: none;
+    }
+  }
+
   .menu-button,
   .entry-tab {
-    position: fixed;
-    z-index: 100;
+    position: absolute;
     right: 0;
     box-sizing: border-box;
     width: 52px;
@@ -190,7 +214,7 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
     --line: 3px;
     --gap: 6px;
 
-    top: 22px;
+    top: $button-top;
     height: 50px;
     padding: 0;
     display: flex;
@@ -213,6 +237,12 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
         transition: none;
       }
     }
+  }
+
+  // 開くボタンと同じ位置に重ねる。`top` は開くときにスクリプトで合わせる。
+  .close-button {
+    position: fixed;
+    z-index: 1;
   }
 
   // 閉じるボタンの線は、開いているあいだ × にする。
@@ -245,26 +275,16 @@ import { ENTRY_BUTTON } from "../../constants/navigation";
   }
 
   .entry-tab {
-    top: 96px;
+    top: $button-top + 74px;
     padding: 16px 0;
     display: grid;
     place-items: center;
     writing-mode: vertical-rl;
+    // 高さ 0 の枠の中では、文字ごとに折り返されてしまうので、折り返しを止める
+    white-space: nowrap;
     font-size: 18px;
     line-height: 1;
     letter-spacing: 0.08em;
     text-decoration: none;
-  }
-
-  // PC ではサイドバー（`Sidebar.astro`）を表示するので、開くボタンもエントリーボタンも出さない。
-  // 上の `display` の指定に負けないように、最後に書く。
-  //
-  // ドロワーメニューそのものは隠さない。開いたまま PC の幅になったときに隠すと、
-  // 後ろのページを操作できないまま、閉じる手段が無くなるため。
-  .open-button,
-  .entry-tab {
-    @include pc {
-      display: none;
-    }
   }
 </style>

@@ -32,6 +32,7 @@ Discord 上の資料を参照。
     - ページの先頭のセクションの id は `top` にする
 - モバイルレイアウトでは、サイドバーの代わりにドロワーメニューを使う（`components/navigation/Drawer.astro`）
   - 画面の右上にハンバーガーボタンを、その下に応募フォームへのボタン（縦書きの「エントリー」）を固定する
+    - ページの先頭でお知らせバーが表示されているあいだは、バーの閉じるボタンに重ならないよう、バーの下に置く（`position: sticky`）
   - ハンバーガーボタンを押すと、画面全体を覆うドロワーメニューがフェードインする。中身はサイドバーと同じ `NavigationMenu.astro`
   - ドロワーメニューは modal な `<dialog>` で、次の動作はブラウザに任せる
     - 開いているあいだ、フォーカスを中に閉じ込め、後ろのページを操作できなくする
@@ -122,10 +123,11 @@ Discord 上の資料を参照。
 
 ドロワーメニューは `<dialog>` を modal で開くので、z-index に関係なく最前面に表示される。
 
-| z-index | エンティティ                                                                             | パス                                                                                                                                                  |
-| ------: | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-|     101 | 大会ルールの全文のダイアログ（閉じるワイプの途中で最前面の扱いでなくなるブラウザのため） | [`components/rules/RulesDialog.astro>style>dialog`](../../../src/tournaments/community/gateway2/components/rules/RulesDialog.astro)                   |
-|     100 | ハンバーガーボタン（開く・閉じる）、エントリーボタン                                     | [`components/navigation/Drawer.astro>style>.menu-button, .entry-tab`](../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro) |
-|       1 | 「個人でもチームでも応募が可能です！」の吹き出し                                         | [`components/sections/Rules.astro>style>.callout`](../../../src/tournaments/community/gateway2/components/sections/Rules.astro)                       |
-|      -1 | 小セクションの背景のグランジ                                                             | [`components/ui/Panel.astro>style>.panel::before`](../../../src/tournaments/community/gateway2/components/ui/Panel.astro)                             |
-|      -1 | ティザー映像の背景に流す、ぼかした映像                                                   | [`components/concept/TeaserMovie.astro>style>.backdrop`](../../../src/tournaments/community/gateway2/components/concept/TeaserMovie.astro)            |
+| z-index | エンティティ                                                                             | パス                                                                                                                                        |
+| ------: | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+|     101 | 大会ルールの全文のダイアログ（閉じるワイプの途中で最前面の扱いでなくなるブラウザのため） | [`components/rules/RulesDialog.astro>style>dialog`](../../../src/tournaments/community/gateway2/components/rules/RulesDialog.astro)         |
+|     100 | 画面の右上のボタン（ハンバーガーボタン、エントリーボタン）                               | [`components/navigation/Drawer.astro>style>.fixed-buttons`](../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro) |
+|       1 | ドロワーメニューの閉じるボタン                                                           | [`components/navigation/Drawer.astro>style>.close-button`](../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro)  |
+|       1 | 「個人でもチームでも応募が可能です！」の吹き出し                                         | [`components/sections/Rules.astro>style>.callout`](../../../src/tournaments/community/gateway2/components/sections/Rules.astro)             |
+|      -1 | 小セクションの背景のグランジ                                                             | [`components/ui/Panel.astro>style>.panel::before`](../../../src/tournaments/community/gateway2/components/ui/Panel.astro)                   |
+|      -1 | ティザー映像の背景に流す、ぼかした映像                                                   | [`components/concept/TeaserMovie.astro>style>.backdrop`](../../../src/tournaments/community/gateway2/components/concept/TeaserMovie.astro)  |
