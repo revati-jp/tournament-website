@@ -75,10 +75,7 @@ const { slotCount, hours, days } = layoutTimetable(timetable);
   //
   // 表の幅が `$from` 以下なら `$min`、`$to` 以上なら `$max`、その間は幅に比例する。
   // 引数はすべて px 値（単位なし）で、結果は rem になる。
-  // 画面ではなく表の幅を基準にするのは、サイドバーの有無で、同じ画面の幅でも表の幅が大きく変わるため。
-  // 既定の範囲は、サイドバーが出た直後（画面の幅 788px）の表の幅（約 530px）より少し狭い幅から、
-  // PC レイアウトに切り替わる直前の表の幅のあたりまで。
-  // サイドバーが出た直後は表が狭く、余白を広げすぎると枠の文字が折り返すので、少しずつ広げる。
+  // 表が狭いうちに余白を広げると枠の文字が折り返すので、480px から少しずつ広げる。
   @function by-table-width($min, $max, $from: 480, $to: 680) {
     $slope: math.div($max - $min, $to - $from);
     $intercept: $min - $slope * $from;
@@ -121,7 +118,7 @@ const { slotCount, hours, days } = layoutTimetable(timetable);
     background-color: $color-deep-background;
 
     @include mobile {
-      // スマートフォンでは詰め、サイドバーの横に並ぶ幅（788〜1023px）では余白を広げる
+      // スマートフォンでは詰め、タブレットなどの広めの幅では余白を広げる
       --time-width: #{by-table-width(52, 72)};
       --gap-outer: #{by-table-width(8, 24)};
       --gap: #{by-table-width(6, 16)};
