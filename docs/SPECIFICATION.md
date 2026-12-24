@@ -83,6 +83,7 @@
 ├── worker
 │   └── main.ts — Cloudflare Worker のエントリーポイント
 ├── vite.config.ts — Vite+ のツールチェーン設定（整形など）
+├── vitest.config.ts — ユニットテストの設定
 ├── svelte.config.js
 ├── tsconfig.json
 └── wrangler.jsonc
@@ -123,6 +124,7 @@
   - `production`: プロダクション
     - `production` へのマージは本番環境への適用を意味する
 - 整形等: Vite+（Oxfmt）+ ESLint
+- ユニットテスト: Vite+（Vitest）
 - デプロイ: Cloudflare Workers
 - バージョニング: 無し
 

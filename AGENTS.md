@@ -17,6 +17,7 @@ REVATI Community CUP などの Overwatch の大会の公式ウェブサイト (t
 - 開発サーバー起動: `pnpm run dev`
 - ビルド: `pnpm run build`
 - チェック・整形・Lint: `pnpm run check && pnpm run format && pnpm run lint`
+- ユニットテスト: `pnpm run test`
 
 ## import エイリアス
 
@@ -70,6 +71,9 @@ import revatiIcon from "@assets/revati/icon_white.svg";
 
 ## その他の指示
 
+- 時刻や日付の計算など、書き間違えても見た目では気づきにくい処理は、`.astro` に直接書かず `utils/` の関数に切り出し、隣に `<ファイル名>.test.ts` を置いてユニットテストを書くこと。
+  - テストの関数は `vite-plus/test` から import する（Vitest と同じ API）。
+  - テストの設定は `vitest.config.ts` に書く。Astro の設定を読み込むので、import エイリアスや `.astro` の import も使える。
 - フォントやその太さを指定する際は専用の mixin を使用すること（各大会の `styles/_mixin.scss` に定義する）。
 - `z-index` プロパティを使用する際は、仕様書内の z-index リストを更新すること。
   - 大会専用のファイル（大会フォルダ内のファイルと、その大会のページ）なら、その大会の仕様書（`docs/tournaments/<大会種類>/<大会>.md`）
