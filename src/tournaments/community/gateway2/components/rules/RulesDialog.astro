@@ -26,13 +26,6 @@ const titleId = `${id}-title`;
   <h2 id={titleId} lang="en">
     Rules
   </h2>
-  <form method="dialog">
-    <button class="close-button" aria-label="閉じる">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M5 5l14 14M19 5L5 19"></path>
-      </svg>
-    </button>
-  </form>
   {/* 開いてすぐ矢印キーなどでスクロールできるように、最初のフォーカスを本文に当てる */}
   {/* eslint-disable astro/jsx-a11y/no-noninteractive-tabindex, astro/jsx-a11y/no-autofocus */}
   <div
@@ -47,6 +40,14 @@ const titleId = `${id}-title`;
     </div>
   </div>
   {/* eslint-enable astro/jsx-a11y/no-noninteractive-tabindex, astro/jsx-a11y/no-autofocus */}
+  {/* 最初にフォーカスが当たる本文から、Tab キー 1 回で届くように、本文の後ろに置く */}
+  <form method="dialog">
+    <button class="close-button" aria-label="閉じる">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 5l14 14M19 5L5 19"></path>
+      </svg>
+    </button>
+  </form>
   {/* 下に続きがあることを示す矢印。押せるボタンではない。 */}
   <div class="scroll-hint" aria-hidden="true">
     <svg viewBox="0 0 24 24">
