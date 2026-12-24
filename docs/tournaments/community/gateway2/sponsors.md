@@ -58,7 +58,7 @@ magick input.jpg -background white -alpha remove -colorspace Gray \
 
 ### 色の付いたロゴ
 
-色数は減らさず、非可逆の WebP にする。#OvermatchWITH で試したところ、色数を減らすと、劣化が目立つか、かえって重くなった。
+色数は減らさず、非可逆の WebP にする。Overmatch WITH で試したところ、色数を減らすと、劣化が目立つか、かえって重くなった。
 
 ```sh
 magick input.jpg -quality 90 -define webp:method=6 output.webp

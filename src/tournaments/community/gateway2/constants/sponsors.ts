@@ -31,11 +31,11 @@ export const SPONSORS: readonly Sponsor[] = [
 /** パートナー。 */
 export const PARTNERS: readonly Sponsor[] = [
   {
-    name: "#OvermatchWITH",
+    name: "Overmatch WITH",
     logo: withLogo,
     details: {
       description:
-        "#OvermatchWITHは、オーバーウォッチのコミュニティ大会向けチームマッチングサービスです。1人で応募すると、一緒に出場するチームメイトをお探しします。東京メトロカップやX-STAGE SAKURA CUPなど、さまざまな大会と連携してきました。「出てみたいけれど、メンバーが足りない」。そんな方の、大会への第一歩を支えます。",
+        "Overmatch WITHは、オーバーウォッチのコミュニティ大会向けチームマッチングサービスです。1人で応募すると、一緒に出場するチームメイトをお探しします。東京メトロカップやX-STAGE SAKURA CUPなど、さまざまな大会と連携してきました。「出てみたいけれど、メンバーが足りない」。そんな方の、大会への第一歩を支えます。",
     },
   },
 ];
