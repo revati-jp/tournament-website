@@ -10,6 +10,7 @@ const PLACEHOLDER_MEMBER = {
     "吾輩は猫である。名前はまだ無い。どこで生れたか頓と見当がつかぬ。何でも薄暗いじめじめした所でニャーニャー泣いて居た事丈は記憶して居る。吾輩はこゝで始めて人間といふものを見た。",
   image: testImage,
   twitterUrl: "https://x.com/revati_jp",
+  youtubeUrl: "https://www.youtube.com/",
   twitchUrl: "https://www.twitch.tv/",
 } as const satisfies Omit<CastMember, "role">;
 
@@ -24,9 +25,5 @@ export const CASTERS: readonly CastMember[] = [
 /** ウォッチパーティーの出演者。 */
 export const WATCH_PARTY_HOSTS: readonly CastMember[] = Array.from(
   { length: 3 },
-  () => ({
-    ...PLACEHOLDER_MEMBER,
-    role: "DAY ?",
-    youtubeUrl: "https://www.youtube.com/",
-  }),
+  () => ({ ...PLACEHOLDER_MEMBER, role: "DAY ?" }),
 );
