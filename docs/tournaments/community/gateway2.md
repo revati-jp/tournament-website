@@ -40,7 +40,10 @@ Discord 上の資料を参照。
   - 2 つのボタンは、幅が足りるときは横に並べ、足りないときは縦に積む
   - 「Overmatch WITH 協力」は個人応募だけの注記なので、個人応募のボタンの中に入れる（外に出すと、縦に積んだときに両方の注記に見える）
   - ナビゲーションの応募フォームのボタンは、2 つのボタンが並ぶ場所（`#entry`）を指す
-- Rules セクションの「詳しいルールはこちら」で、大会ルールの全文をモーダルダイアログに表示する（`components/rules/RulesDialog.astro`）
+- Rules セクションの「詳しいルールはこちら」で、大会ルールの全文を、画面全体を覆うモーダルダイアログに表示する（`components/rules/RulesDialog.astro`）
+  - スクロールするのは本文だけで、見出しの「Rules」と閉じるボタンは画面に固定する
+  - PC レイアウトでは左から見出し・本文・閉じるボタンの順に並べ、モバイルレイアウトでは見出しと閉じるボタンの下に本文を置く
+  - 閉じるボタンの真下、画面の下端に、続きがあることを示す矢印を置く（ボタンではない）。少しでも下にスクロールするとフェードアウトし、上に戻っても再表示しない。全文が画面に収まるときと、JavaScript が無効のときは表示しない
   - 全文は Markdown（`constants/full-rules.md`）に書く
 
 ---
@@ -76,13 +79,16 @@ Discord 上の資料を参照。
   - 文字との位置関係を保つもの（見出しの星や吹き出しなど）は em で指定する
 
 - ブレイクポイント
-  - 788px（全体共通の `pc` mixin と `sp` mixin）: サイドバーの有無
+  - 788px（全体共通の `pc` mixin と `sp` mixin）: サイドバーの有無と、大会ルールの全文のダイアログのレイアウト（画面全体を使い、サイドバーの幅に左右されないため）
   - 1024px（`styles/_mixin.scss` の `desktop` mixin と `mobile` mixin）: コンテンツのレイアウト。788〜1023px では、サイドバーの横にモバイル用のレイアウトのコンテンツが並ぶ
   - 1600px（`styles/_mixin.scss` の `wide` mixin）: これ以上の幅では、本文・表・ボタンを一回り大きくする
 
 - アニメーション
-  - セクションの見出しは、画面に入ると下から浮かび上がり、続いて星が回りながら現れる（`components/ui/SectionTitle.astro`）。Rules セクションで動かすのは、この見出しだけ
-  - `prefers-reduced-motion: reduce` のときと、JavaScript が動かないときは、最初から表示しておく
+  - セクションの見出しは、画面に入ると下から浮かび上がり、続いて星が回りながら現れる（`components/ui/SectionTitle.astro`）。Rules セクションで動かすのは、この見出しと、大会ルールの全文のダイアログだけ
+    - `prefers-reduced-motion: reduce` のときと、JavaScript が動かないときは、最初から表示しておく
+  - 大会ルールの全文のダイアログは、低解像度のピクセル風のワイプで開閉する（`components/rules/RulesDialog.astro`。マスク画像は `utils/pixel-wipe.ts` で作る）
+    - 開くときは右上（閉じるボタンのあたり）から左下へ斜めに現れ、閉じるときは左下から右上へ消える
+    - CSS だけで動かす。対応していないブラウザと、`prefers-reduced-motion: reduce` のときは、動きなしで切り替わる
 
 ## 仮の内容
 
@@ -93,7 +99,8 @@ Discord 上の資料を参照。
 
 ## z-index
 
-| z-index | エンティティ                                     | パス                                                                                                                            |
-| ------: | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
-|       1 | 「個人でもチームでも応募が可能です！」の吹き出し | [`components/sections/Rules.astro>style>.callout`](../../../src/tournaments/community/gateway2/components/sections/Rules.astro) |
-|      -1 | 小セクションの背景のグランジ                     | [`components/ui/Panel.astro>style>.panel::before`](../../../src/tournaments/community/gateway2/components/ui/Panel.astro)       |
+| z-index | エンティティ                                                                             | パス                                                                                                                                |
+| ------: | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+|     101 | 大会ルールの全文のダイアログ（閉じるワイプの途中で最前面の扱いでなくなるブラウザのため） | [`components/rules/RulesDialog.astro>style>dialog`](../../../src/tournaments/community/gateway2/components/rules/RulesDialog.astro) |
+|       1 | 「個人でもチームでも応募が可能です！」の吹き出し                                         | [`components/sections/Rules.astro>style>.callout`](../../../src/tournaments/community/gateway2/components/sections/Rules.astro)     |
+|      -1 | 小セクションの背景のグランジ                                                             | [`components/ui/Panel.astro>style>.panel::before`](../../../src/tournaments/community/gateway2/components/ui/Panel.astro)           |
