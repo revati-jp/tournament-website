@@ -172,8 +172,11 @@ import NavigationMenu from "./NavigationMenu.astro";
       if (!drawer.open) location.assign(link.href);
     };
 
-    openButton.addEventListener("click", () => {
+    openButton.addEventListener("click", (event) => {
       alignCloseButton();
+      // iOS の Safari は、タップで開いたときも、閉じるボタンにフォーカスの枠を表示する。
+      // 枠が要るのはキーボードで開いたとき（`detail` が 0）だけなので、それ以外では隠す（style を参照）。
+      drawer.toggleAttribute("data-opened-by-pointer", 0 < event.detail);
       if (canSplit()) {
         void split("open", () => {
           if (!drawer.open) drawer.showModal();
@@ -184,6 +187,12 @@ import NavigationMenu from "./NavigationMenu.astro";
     });
     closeButton.addEventListener("click", () => {
       void closeWithSplit();
+    });
+    // 途中でキーボード操作に切り替えたら、枠を表示する
+    drawer.addEventListener("keydown", (event) => {
+      if (event.key === "Tab") {
+        drawer.removeAttribute("data-opened-by-pointer");
+      }
     });
     // Escape やスマートフォンの「戻る」操作。そのままだとすぐに閉じるので、動きを付けた閉じ方に置き換える。
     drawer.addEventListener("cancel", (event) => {
@@ -548,6 +557,10 @@ import NavigationMenu from "./NavigationMenu.astro";
     @media (prefers-reduced-motion: no-preference) {
       transition: top $button-duration $button-easing;
     }
+  }
+
+  .drawer[data-opened-by-pointer] .close-button:focus-visible {
+    outline: none;
   }
 
   // 閉じるボタンの線は、開いているあいだ × にする。
