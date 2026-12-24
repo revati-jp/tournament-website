@@ -250,6 +250,8 @@ const lastRowStartColumn = NARROW_COLUMNS - lastRowCount + 1;
   }
 
   .player-name {
+    // ほかの選手の名前が折り返して行が高くなったら、行の中で縦の中央に置く
+    align-self: center;
     max-width: 100%;
     margin-top: by-card-width(6, 8);
     font-size: by-card-width(12, 18);
