@@ -25,13 +25,3 @@ const description = "REVATIが開催する大会「GATEWAY #2」の公式サイ�
   <Cast />
   <Sponsors />
 </Layout>
-
-<style lang="scss">
-  // TODO: 見出しだけの仮のセクションの高さ。
-  // 低すぎると、ナビゲーションの現在地（`components/navigation/NavList.astro`）が正しく切り替わらない。
-  // セクションを実装するときに `placeholder` クラスを外し、使う場所がなくなったら、このスタイルも消す。
-  :global(.placeholder) {
-    box-sizing: border-box;
-    min-height: 100svh;
-  }
-</style>
