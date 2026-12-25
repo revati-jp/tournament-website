@@ -46,6 +46,8 @@ export const ORGANIZERS: readonly Sponsor[] = [
     name: "REVATI Studio",
     logo: revatiStudioLogo,
     details: {
+      description:
+        "REVATI Studioは、eスポーツチーム「REVATI」から生まれたクリエイティブスタジオです。映像、デザイン、イラスト、音楽、翻訳、Web開発まで、幅広い制作をまとめてお引き受けします。「GATEWAY」では、キービジュアルや映像、配信画面など、大会を彩るクリエイティブを手がけています。制作のご依頼・ご相談は、公式サイトから受け付けています。",
       websiteUrl: REVATI_STUDIO_WEBSITE_URL,
       twitterUrl: "https://x.com/revati_studio",
     },
@@ -54,6 +56,8 @@ export const ORGANIZERS: readonly Sponsor[] = [
     name: "REVATI",
     logo: revatiLogo,
     details: {
+      description:
+        "REVATIは、2022年に発足したeスポーツチームです。オーバーウォッチとレインボーシックス シージの競技部門を中心に、ストリーマーやクリエイターも所属しています。競技に挑むだけでなく、若手選手が活躍できる場づくりにも力を入れ、コミュニティ大会「GATEWAY」を主催しています。思うように勝てないときも、粘り強く、最後までやり遂げる。その姿勢で挑戦を続けています。",
       websiteUrl: REVATI_WEBSITE_URL,
       twitterUrl: REVATI_TWITTER_URL,
     },
