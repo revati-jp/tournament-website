@@ -1,0 +1,54 @@
+---
+interface Props {
+  code: 404 | 500;
+}
+
+const { code } = Astro.props;
+
+/** 数字の高さ。ロゴ（`assets/logo.svg`）の「GATEWAY」の文字の高さと同じ。 */
+const HEIGHT = 146;
+/** 数字 1 つの幅 */
+const DIGIT_WIDTH = 200;
+/** 数字どうしの間隔 */
+const GAP = 5;
+/** ロゴの「GATEWAY」の文字の傾き（度） */
+const SLANT = 14.2;
+
+/** 傾ける前の数字の形。線の太さは、ロゴの「T」（縦 62・横 38）に合わせる。 */
+const DIGITS: Record<string, string> = {
+  "0": "M100 0C162 0 200 27 200 73S162 146 100 146 0 119 0 73 38 0 100 0ZM100 38C75 38 62 50 62 73S75 108 100 108 138 96 138 73 125 38 100 38Z",
+  "4": "M92 0H174V84H200V120H174V146H112V120H0V82ZM112 38 58 84H112Z",
+  "5": "M20 0H194V38H76L73 55C84 50 99 47 117 47 168 47 200 65 200 95 200 128 162 146 101 146 43 146 6 131 0 103L61 95C64 105 79 110 101 110 125 110 138 105 138 95 138 86 126 81 106 81 90 81 77 83 69 87L10 84Z",
+};
+
+const digits = [...String(code)];
+// 傾けると下端が左にずれるので、そのぶんだけ右に寄せて、左端を 0 に揃える
+const offset = HEIGHT * Math.tan((SLANT * Math.PI) / 180);
+const width = digits.length * (DIGIT_WIDTH + GAP) - GAP + offset;
+---
+
+{/* ロゴの「GATEWAY」に合わせて描いた、ステータスコードの数字 */}
+<svg
+  viewBox={`0 0 ${width.toFixed(1)} ${HEIGHT}`}
+  fill="currentColor"
+  role="img"
+  aria-label={String(code)}
+>
+  <g transform={`translate(${offset.toFixed(1)} 0) skewX(${-SLANT})`}>
+    {digits.map((digit, index) => (
+      <path
+        fill-rule="evenodd"
+        transform={`translate(${index * (DIGIT_WIDTH + GAP)} 0)`}
+        d={DIGITS[digit]}
+      />
+    ))}
+  </g>
+</svg>
+
+<style lang="scss">
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

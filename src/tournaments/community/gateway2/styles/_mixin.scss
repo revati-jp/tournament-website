@@ -70,3 +70,13 @@ $bp-wide: 1600px;
     @content;
   }
 }
+
+// キービジュアル（`components/ui/KeyVisual.astro`）が縦長のとき。スマートフォンのデザインに切り替える。
+//
+// サイドバーの有無で領域の形が変わるため、画面の幅ではなく、キービジュアルの縦横比で判断する。
+// `KeyVisual` の中に置いた要素で使う。
+@mixin key-visual-portrait {
+  @container key-visual (max-aspect-ratio: 1 / 1) {
+    @content;
+  }
+}

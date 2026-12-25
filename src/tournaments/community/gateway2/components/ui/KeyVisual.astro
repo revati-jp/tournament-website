@@ -1,0 +1,165 @@
+---
+import { Image } from "astro:assets";
+
+import background from "../../assets/hero/background.svg";
+import character from "../../assets/hero/character.webp";
+import crystal from "../../assets/hero/crystal.webp";
+
+interface Props {
+  /** キャラクターを表示する。表示しないときは、グラデーションを上のほうからかける。 */
+  character?: boolean;
+}
+
+const { character: hasCharacter = true } = Astro.props;
+---
+
+{
+  // 画面の高さいっぱいのキービジュアル。ファーストビューとエラーページで使う。
+  // 後ろから順に、背景・キャラクター・クリスタル・グラデーションを重ね、その上に中身を置く。
+  //
+  // 中身は、デザインでの 1px にあたる長さ `--text-px` と、`key-visual-portrait` mixin を使って配置する。
+}
+<div class="key-visual">
+  <div class:list={["view", { plain: !hasCharacter }]}>
+    <img src={background.src} alt="" class="art background" />
+    {hasCharacter && (
+      <Image
+        src={character}
+        alt=""
+        loading="eager"
+        fetchpriority="high"
+        class="art character"
+      />
+    )}
+    <Image src={crystal} alt="" loading="eager" class="art crystal" />
+    <div class="gradient"></div>
+
+    <slot />
+  </div>
+</div>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  // デザインでの左上の位置と幅（px）を指定して、絵を置く。
+  @mixin place($x, $y, $width) {
+    top: calc(#{$y} * var(--art-px));
+    left: calc(var(--art-left) + #{$x} * var(--art-px));
+    width: calc(#{$width} * var(--art-px));
+  }
+
+  .key-visual {
+    container: key-visual / size;
+    height: 100svh;
+    // 横向きのスマートフォンなどで、文字が収まらなくなるのを防ぐ
+    min-height: 340px;
+  }
+
+  .view {
+    // デザインでの、この領域の幅と高さ（サイドバーやブラウザの UI を除く）
+    --design-width: 1640;
+    --design-height: 1280;
+
+    // デザインでの 1px にあたる長さ。
+    // 絵は領域を覆うように（cover）、文字は領域に収まるように（contain）拡大・縮小する。
+    --art-px: max(100cqw / var(--design-width), 100cqh / var(--design-height));
+    --text-px: min(100cqw / var(--design-width), 100cqh / var(--design-height));
+
+    // 絵の左端。横にはみ出すときは、キャラクターが見えるように左側を切る。
+    --art-left: calc(100cqw - var(--design-width) * var(--art-px));
+
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+
+    @include key-visual-portrait {
+      --design-width: 610;
+      --design-height: 1048;
+      // 横にはみ出すときは、キャラクターの顔が中央に残るように両側を切る
+      --art-left: calc((100cqw - var(--design-width) * var(--art-px)) / 2);
+    }
+  }
+
+  .art {
+    position: absolute;
+    max-width: none;
+    height: auto;
+    // マウスで選択したりドラッグしたりできないようにする
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .background {
+    @include place(-260, -341, 2502);
+
+    @include key-visual-portrait {
+      @include place(-249, -313, 2061);
+    }
+  }
+
+  .character {
+    @include place(324, -6, 1325);
+
+    @include key-visual-portrait {
+      @include place(-186, -9, 1048);
+    }
+  }
+
+  .crystal {
+    @include place(240, 0, 1400);
+
+    @include key-visual-portrait {
+      @include place(-563, -69, 1250);
+    }
+  }
+
+  // 文字を読みやすくするため、下に向かって背景色で覆う
+  .gradient {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba($color-background, 0) 45%,
+      rgba($color-background, 0.19) 62%,
+      rgba($color-background, 0.48) 72%,
+      rgba($color-background, 0.78) 81%,
+      $color-background 88%
+    );
+
+    @include key-visual-portrait {
+      background: linear-gradient(
+        to bottom,
+        rgba($color-background, 0) 32%,
+        rgba($color-background, 0.2) 48%,
+        rgba($color-background, 0.57) 62%,
+        rgba($color-background, 0.88) 77%,
+        $color-background 86%
+      );
+    }
+  }
+
+  // 大きな数字の後ろまで背景色で覆い、背景のライム色に数字が溶け込まないようにする
+  .plain .gradient {
+    background: linear-gradient(
+      to bottom,
+      rgba($color-background, 0) 28%,
+      rgba($color-background, 0.3) 45%,
+      rgba($color-background, 0.72) 60%,
+      rgba($color-background, 0.94) 74%,
+      $color-background 84%
+    );
+
+    // 横向きのスマートフォンなど、高さが足りない領域では、数字が上のほうに来る
+    @container key-visual (max-height: 480px) {
+      background: linear-gradient(
+        to bottom,
+        rgba($color-background, 0) 5%,
+        rgba($color-background, 0.55) 28%,
+        rgba($color-background, 0.85) 48%,
+        rgba($color-background, 0.96) 66%,
+        $color-background 80%
+      );
+    }
+  }
+</style>
