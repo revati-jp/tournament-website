@@ -24,15 +24,23 @@
 
 - 画面の右上にハンバーガーボタンを固定する
   - ページの先頭でお知らせバーが表示されているあいだは、バーの閉じるボタンに重ならないよう、バーの下に置く（`position: sticky`）
-- ハンバーガーボタンを押すと、画面全体を覆うドロワーメニューがフェードインする。中身はサイドバーと同じ `NavigationMenu.astro`
+  - アクセント色の台形で、右の辺が画面の端に接する
+- ハンバーガーボタンを押すと、後ろのページが斜め（6°）の線で上下に割れ、奥から画面全体を覆うドロワーメニューが現れる。中身はサイドバーと同じ `NavigationMenu.astro`
+  - 割れ目に沿って、アクセント色の線を表示する。線は、開き始めにだんだん太くなり、閉じ終わりにだんだん細くなって消える
+  - メニューの中身は動かさない。はじめから表示されていて、割れ目が広がるにつれて見えてくる
+  - ページを割る動きには View Transitions API を使う。対応していないブラウザと、`prefers-reduced-motion: reduce` のときは、ページを割らずに開閉する
+  - 割れる動きのあいだ（0.6 秒）は、クリックやタップを受け付けない。キーボードでは操作できるが、閉じ始めたあとは項目を選べない
 - ドロワーメニューは modal な `<dialog>` で、次の動作はブラウザに任せる
   - 開いているあいだ、フォーカスを中に閉じ込め、後ろのページを操作できなくする
   - Escape（スマートフォンでは「戻る」操作）で閉じる
   - 閉じたら、フォーカスをハンバーガーボタンに戻す
 - 開いているあいだは `<dialog>` の外のボタンを操作できないため、同じ位置に閉じるボタンを `<dialog>` の中にも置き、1 つのボタンが三本線から × へ変形したように見せる
-- 閉じるボタンと Escape ではフェードアウトしてから閉じる。項目を選んだときは、移動先のセクションからキーボード操作を続けられるよう、すぐに閉じる
+- 閉じるボタンと Escape では、割れたページが閉じ合わさる
+  - 項目を選んだときは、メニューの後ろでページを移動先のセクションまで一気に動かしておき、閉じ合わさったときには移動が済んでいるように見せる
+  - ほかのページや新しいタブで開くリンクでは、割れる動きを付けずにすぐ閉じる
+- タップやクリックで開いたときは、閉じるボタンにフォーカスの枠を表示しない。キーボードで開いたときと、Tab キーを押したあとは表示する
 - 開いているあいだ、後ろのページはスクロールさせない（`html` を `overflow: hidden` にする）
-- 強制カラーモード（Windows のハイコントラストなど）でも、ボタンの線が見えるようにする
+- 強制カラーモード（Windows のハイコントラストなど）でも、ボタンの線と割れ目の線が見えるようにする（ボタンは、後ろの画像に埋もれないよう、背景も塗る）
 - 開いたまま PC レイアウトの幅になったときは、閉じるまでドロワーメニューを表示したままにする
 
 ## フッター
@@ -51,9 +59,13 @@
 ## z-index
 
 ドロワーメニューは `<dialog>` を modal で開くので、z-index に関係なく最前面に表示される。
+「割れる動き」の z-index は、動いているあいだの疑似要素（`::view-transition-group()`）どうしの重なりだけを決める。
 
-| z-index | エンティティ                   | パス                                                                                                                                           |
-| ------: | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-|     102 | コンテンツへ進むボタン         | [`layouts/Layout.astro>style>.skip-link`](../../../../src/tournaments/community/gateway2/layouts/Layout.astro)                                 |
-|     100 | 画面の右上のハンバーガーボタン | [`components/navigation/Drawer.astro>style>.fixed-buttons`](../../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro) |
-|       1 | ドロワーメニューの閉じるボタン | [`components/navigation/Drawer.astro>style>.close-button`](../../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro)  |
+| z-index | エンティティ                   | パス                                                                                                                                                                   |
+| ------: | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|     102 | コンテンツへ進むボタン         | [`layouts/Layout.astro>style>.skip-link`](../../../../src/tournaments/community/gateway2/layouts/Layout.astro)                                                         |
+|     100 | 画面の右上のハンバーガーボタン | [`components/navigation/Drawer.astro>style>.fixed-buttons`](../../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro)                         |
+|       3 | 割れる動き: ボタン             | [`components/navigation/Drawer.astro>style>::view-transition-group(drawer-button)`](../../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro) |
+|       2 | 割れる動き: 割れたページ       | [`components/navigation/Drawer.astro>style>::view-transition-group(root)`](../../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro)          |
+|       1 | ドロワーメニューの閉じるボタン | [`components/navigation/Drawer.astro>style>.close-button`](../../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro)                          |
+|       1 | 割れる動き: 割れ目の線         | [`components/navigation/Drawer.astro>style>::view-transition-group(drawer-line-*)`](../../../../src/tournaments/community/gateway2/components/navigation/Drawer.astro) |

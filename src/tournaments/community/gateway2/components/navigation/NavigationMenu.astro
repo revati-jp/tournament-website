@@ -62,7 +62,8 @@ import Logo from "../../assets/logo.svg";
   .logo {
     display: block;
     align-self: center;
-    width: 210px;
+    // 狭い画面では、ドロワーメニューの右上の閉じるボタン（幅 65px）に重ならないよう縮める
+    width: min(210px, 100vw - 140px);
     height: auto;
     // SVG 自体の色（ライム色）を上書きする
     color: $color-text;
