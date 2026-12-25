@@ -50,13 +50,12 @@ export const NAV_ITEMS: NavItem[] = [
 /**
  * 応募フォームへのボタン。
  *
- * 応募フォームはチーム用と個人用の 2 つがあるので、両方のボタンが並ぶ場所（Rules セクションの中）を指す。
- *
- * TODO: ボタンは仮のデザイン。決まったら差し替える。
+ * 応募フォームはチーム用と個人用の 2 つがあるので、両方のボタンがある Rules セクションを指す。
+ * 応募の前に出場資格が目に入るよう、ボタンの位置ではなくセクションの先頭にする。
  */
 export const ENTRY_BUTTON = {
-  label: "応募フォーム",
-  href: `${BASE_PATH}#entry`,
+  label: "大会に応募する",
+  href: `${BASE_PATH}#rules`,
 };
 
 export const SOCIAL_LINKS: SocialLink[] = [

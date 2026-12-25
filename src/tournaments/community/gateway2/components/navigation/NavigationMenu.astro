@@ -85,27 +85,26 @@ import Logo from "../../assets/logo.svg";
     padding-top: 24px;
   }
 
-  // 仮のデザイン（`constants/navigation.ts` の `ENTRY_BUTTON` を参照）
+  // `PillButton` は背景がサイドバーと同じ色で埋もれるので使わず、形だけをそろえる
   .entry-button {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: clamp(72px, 120 / 1280 * 100svh, 120px);
-    border-radius: 12px;
+    height: 72px;
+    border-radius: 999px;
     font-size: 22px;
     color: $color-background;
     text-decoration: none;
-    background-color: $color-text;
+    background-color: $color-accent;
     transition: background-color 0.2s ease;
 
     @include desktop {
-      height: clamp(56px, 96 / 1280 * 100svh, 96px);
-      border-radius: 10px;
+      height: 56px;
       font-size: 18px;
     }
 
     &:hover {
-      background-color: $color-accent;
+      background-color: $color-text;
     }
   }
 

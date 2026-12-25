@@ -28,8 +28,7 @@ const RULES_DIALOG_ID = "rules-dialog";
       <SubHeading>出場資格</SubHeading>
       <InfoTable rows={ELIGIBILITY} />
 
-      {/* ナビゲーションの応募ボタン（`constants/navigation.ts` の `ENTRY_BUTTON`）のリンク先 */}
-      <div id="entry" class="entry">
+      <div class="entry">
         <PillButton href={TEAM_ENTRY_FORM_URL} external size="large">
           <span>
             チーム応募はこちら <small>※Google Forms</small>
@@ -104,7 +103,6 @@ const RULES_DIALOG_ID = "rules-dialog";
     gap: 0.75rem 1.25rem;
     max-width: 52rem;
     margin: fluid(32, 44) auto fluid(36, 48);
-    scroll-margin-top: 1.5rem;
 
     @include mobile {
       margin-block: 1.75rem 2rem;
