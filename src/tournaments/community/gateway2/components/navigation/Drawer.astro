@@ -427,6 +427,11 @@ import NavigationMenu from "./NavigationMenu.astro";
     &:global(::view-transition-group(drawer-line-lower)) {
       transform: none;
       background-color: $color-accent;
+
+      // 強制カラーモードでは、線もページもメニューも同じ背景色になるので、文字の色で描く
+      @media (forced-colors: active) {
+        background-color: CanvasText;
+      }
     }
 
     &:global(::view-transition-group(drawer-line-upper)) {
