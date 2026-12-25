@@ -540,6 +540,8 @@ import NavigationMenu from "./NavigationMenu.astro";
     @media (forced-colors: active) {
       border: 2px solid ButtonText;
       border-right: 0;
+      // 後ろの画像は残るので、背景を塗らないと線が埋もれる
+      background-color: ButtonFace;
 
       &::before {
         display: none;
