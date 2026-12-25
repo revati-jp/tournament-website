@@ -154,22 +154,31 @@ import NavigationMenu from "./NavigationMenu.astro";
       ]);
     };
 
-    /** 後ろのページを `section` へ移動させておいてから、ページを閉じ合わせる。 */
-    const closeAtSection = async (
-      link: HTMLAnchorElement,
-      section: Element,
-    ) => {
-      // 先に URL を変えて、「戻る」で移動前の位置に戻れるようにする。
-      // ページは `scroll-behavior: smooth` でゆっくり動き始めるので、すぐに移動先まで飛ばす。
-      location.assign(link.href);
+    /**
+     * ページ内の `hash` へ移動し、スクロールを待たずに `section` を表示する。
+     *
+     * リンクの URL ではなく `hash` だけを使う。いまの URL にクエリ（`?utm_source=…` など）が
+     * 付いているとき、クエリのない URL へ移動すると、ページが再読み込みされるため。
+     */
+    const jumpToSection = (hash: string, section: Element) => {
+      location.assign(hash);
+      // ページは `scroll-behavior: smooth` でゆっくり動き始めるので、すぐに移動先まで飛ばす
       section.scrollIntoView({ behavior: "instant" });
+    };
+
+    /** 後ろのページを `section` へ移動させておいてから、ページを閉じ合わせる。 */
+    const closeAtSection = async (hash: string, section: Element) => {
+      jumpToSection(hash, section);
       alignCloseButton();
 
       await closeWithSplit(loadVisibleImages());
 
-      // 閉じるとフォーカスが開くボタンに戻る。もう一度同じリンク先へ移動して、
+      // 閉じるまでのあいだに、もう一度開いたり「戻る」で別の位置へ移動したりしていたら、何もしない
+      if (drawer.open || location.hash !== hash) return;
+      // 閉じるとフォーカスが開くボタンに戻る。もう一度同じ場所へ移動して、
       // キーボード操作の続きが、移動先のセクションから始まるようにする。
-      if (!drawer.open) location.assign(link.href);
+      // スクロールバーが戻ってページの幅が変わったときの、位置のずれもここで直る。
+      jumpToSection(hash, section);
     };
 
     openButton.addEventListener("click", (event) => {
@@ -217,16 +226,21 @@ import NavigationMenu from "./NavigationMenu.astro";
         event.shiftKey ||
         event.altKey;
 
-      if (section !== null && !opensNewTab && canSplit()) {
-        event.preventDefault();
-        if (!drawer.hasAttribute("data-closing")) {
-          void closeAtSection(link, section);
-        }
-      } else {
-        // ほかのページや新しいタブで開くリンクと、割れる動きを付けないときは、すぐに閉じる。
-        // リンク先への移動より前に閉じておくことで、キーボード操作の続きが、
-        // 開くボタンからではなく移動先のセクションから始まる。
+      if (section === null || opensNewTab) {
+        // ほかのページや新しいタブで開くリンクでは、動きを付けずにすぐ閉じる
         drawer.close();
+        return;
+      }
+
+      event.preventDefault();
+      if (drawer.hasAttribute("data-closing")) return;
+      if (canSplit()) {
+        void closeAtSection(link.hash, section);
+      } else {
+        // 移動より前に閉じておくことで、キーボード操作の続きが、
+        // 開くボタンからではなく移動先のセクションから始まる
+        drawer.close();
+        location.assign(link.hash);
       }
     });
     // 動きの途中でも、閉じたらすぐに元の状態へ戻す
