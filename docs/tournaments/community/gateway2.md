@@ -34,6 +34,7 @@
 | [`contents.md`](./gateway2/contents.md)     | Contents セクション                                            |
 | [`cast.md`](./gateway2/cast.md)             | Cast セクション                                                |
 | [`sponsors.md`](./gateway2/sponsors.md)     | Sponsors セクション                                            |
+| [`error.md`](./gateway2/error.md)           | 404 ページ・エラーページ                                       |
 
 ### 書く場所の決まり
 
