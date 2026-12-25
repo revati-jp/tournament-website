@@ -13,6 +13,7 @@
 - 表示する項目やリンク先は `constants/navigation.ts` に書く
 - ホームのセクションを指す項目は、表示中のセクションに合わせて現在地として強調する（`components/navigation/NavList.astro`）
   - ページの先頭のセクションの id は `top` にする
+- ページ内のセクションを指すリンクでは、URL にクエリ（`?utm_source=…` など）が付いていても、ページを再読み込みせず、クエリを残したまま移動する（`layouts/Layout.astro`。ドロワーメニューの項目は `components/navigation/Drawer.astro`）
 
 ## サイドバー（PC レイアウト）
 

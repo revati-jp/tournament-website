@@ -77,6 +77,43 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
       <Footer />
     </div>
   </div>
+
+  <script>
+    // ページ内のセクションを指すリンクでは、いまの URL のクエリを残したまま、`#…` の部分だけで移動する。
+    //
+    // メニューのリンク先は `/community/gateway2#cast` のように、クエリのない URL で書いてある。
+    // いまの URL にクエリ（`?utm_source=…` など）が付いていると、ブラウザは別のページへの移動とみなして
+    // 再読み込みするため、代わりにここで移動させる。
+    document.addEventListener("click", (event) => {
+      // ドロワーメニューの項目は、`Drawer.astro` が先に処理している
+      if (event.defaultPrevented || !(event.target instanceof Element)) return;
+
+      const link = event.target.closest("a");
+      if (
+        link === null ||
+        link.hash === "" ||
+        link.search !== "" ||
+        link.origin !== location.origin ||
+        link.pathname !== location.pathname
+      ) {
+        return;
+      }
+      // サーバーの障害中は、ホームの URL のままエラーページが表示される。移動先のセクションがないので、
+      // ブラウザに任せてホームを読み込み直す。
+      if (document.getElementById(link.hash.slice(1)) === null) return;
+
+      const opensNewTab =
+        link.target === "_blank" ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey;
+      if (opensNewTab) return;
+
+      event.preventDefault();
+      location.assign(link.hash);
+    });
+  </script>
 </BaseLayout>
 
 <style lang="scss">
