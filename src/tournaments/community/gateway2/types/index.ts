@@ -64,7 +64,7 @@ export interface Team {
 /** キャスト（`components/cast/CastCard.astro`）。 */
 export interface CastMember {
   name: string;
-  /** 担当（例: `実況 - DAY1・DAY2`）。名前の上に表示する。 */
+  /** 担当（例: `実況 - 本戦 DAY1・DAY2`）。名前の上に表示する。 */
   role: string;
   /** 紹介文。省略せずに全文を表示するので、90 字くらいまでを目安にする。 */
   description: string;
