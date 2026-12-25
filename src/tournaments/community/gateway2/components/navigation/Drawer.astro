@@ -88,6 +88,8 @@ import NavigationMenu from "./NavigationMenu.astro";
         update?.();
       });
       transition = current;
+      // 準備が終わる前に次の動きが始まると、`ready` は失敗する。想定内なので、エラーとして報告させない
+      current.ready.catch(() => undefined);
       await current.finished;
       // 途中で次の動きが始まっていたら、属性はその動きのものなので残す
       if (transition === current) {
