@@ -198,7 +198,8 @@ import NavigationMenu from "./NavigationMenu.astro";
       void closeWithSplit();
     });
     // 途中でキーボード操作に切り替えたら、枠を表示する
-    drawer.addEventListener("keydown", (event) => {
+    // （開く途中にページを押すと、フォーカスがメニューの外に移るので、`document` で受け取る）
+    document.addEventListener("keydown", (event) => {
       if (event.key === "Tab") {
         drawer.removeAttribute("data-opened-by-pointer");
       }
