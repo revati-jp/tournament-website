@@ -89,10 +89,8 @@ const titleId = `${id}-title`;
 <style lang="scss">
   @use "../../styles" as *;
 
-  $wipe-duration: 0.7s;
-  // 閉じるときは、すぐに後ろのページへ戻れるように短くする。
-  // これ以上短くすると、1 段ずつ進む動きが見えにくくなり、ピクセル風に見えなくなる。
-  $wipe-close-duration: 0.35s;
+  // 短くしすぎると、1 段ずつ進む動きが見えにくくなり、ピクセル風に見えなくなる。
+  $wipe-duration: 0.4s;
 
   // 開いているあいだは、後ろのページをスクロールさせない
   :global(html:has([data-full-screen-dialog][open])) {
@@ -180,9 +178,9 @@ const titleId = `${id}-title`;
       display: grid;
       visibility: hidden;
       transition:
-        --wipe $wipe-close-duration linear,
-        visibility $wipe-close-duration,
-        overlay $wipe-close-duration allow-discrete;
+        --wipe $wipe-duration linear,
+        visibility $wipe-duration,
+        overlay $wipe-duration allow-discrete;
 
       &[open] {
         --wipe: 1;
