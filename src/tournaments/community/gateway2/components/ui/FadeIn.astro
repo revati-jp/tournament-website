@@ -1,0 +1,24 @@
+{/* 表や文章を包む入れ物。画面に入ると、中身がその場でフェードインする。 */}
+<div class="fade-in" data-fade-in>
+  <slot />
+</div>
+
+<script>
+  import { revealOnScroll } from "../../utils/reveal";
+
+  revealOnScroll("[data-fade-in]");
+</script>
+
+<style lang="scss">
+  // JavaScript が動かないときと、動きを減らす設定のときは、最初から表示しておく。
+  // 印刷では、まだ画面に入っていない内容も表示する
+  @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .fade-in {
+      transition: opacity 0.8s ease;
+
+      &:not([data-revealed]) {
+        opacity: 0;
+      }
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import FadeIn from "../ui/FadeIn.astro";
 import Panel from "../ui/Panel.astro";
 import SectionTitle from "../ui/SectionTitle.astro";
 
@@ -20,18 +21,20 @@ import risingStarsChallenge from "../../assets/contents/rising_stars_challenge.w
           sizes="(min-width: 1024px) min(60rem, 100vw - 17.5rem), min(60rem, 100vw - 2.25rem)"
           class="visual"
         />
-        <h3>
-          エキシビションマッチ{" "}
-          <span class="event-name">“Rising Stars Challenge”</span>
-        </h3>
-        {/* TODO: チームメンバーが発表されたら消す。画像の中の同じ注記は、スマートフォンでは小さくて読めない。 */}
-        <p class="notice">※チームメンバーは後日発表</p>
-        <p>
-          <span>
-            Freshman・Sophomore・Veteransの3チームが、世代を超えてぶつかり合います！
-          </span>
-          <span>本戦 DAY3の決勝戦前に開催されます、お見逃しなく！</span>
-        </p>
+        <FadeIn>
+          <h3>
+            エキシビションマッチ{" "}
+            <span class="event-name">“Rising Stars Challenge”</span>
+          </h3>
+          {/* TODO: チームメンバーが発表されたら消す。画像の中の同じ注記は、スマートフォンでは小さくて読めない。 */}
+          <p class="notice">※チームメンバーは後日発表</p>
+          <p>
+            <span>
+              Freshman・Sophomore・Veteransの3チームが、世代を超えてぶつかり合います！
+            </span>
+            <span>本戦 DAY3の決勝戦前に開催されます、お見逃しなく！</span>
+          </p>
+        </FadeIn>
       </article>
     </Panel>
   </div>

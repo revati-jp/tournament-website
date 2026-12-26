@@ -2,6 +2,7 @@
 // TODO: 今回の大会の映像が用意できたら、`TeaserMovie.astro` に戻す。
 // 手順は、`docs/tournaments/community/gateway2/concept.md` の「仮の内容」を参照。
 import Teaser from "../concept/TeaserComingSoon.astro";
+import FadeIn from "../ui/FadeIn.astro";
 import SectionTitle from "../ui/SectionTitle.astro";
 import { CONCEPT_PARAGRAPHS } from "../../constants/concept";
 
@@ -21,16 +22,20 @@ const TICKER_TEXT = "REVATI COMMUNITY CUP GATEWAY";
     <SectionTitle en="Concept" ja="大会コンセプト" />
 
     <div class="body">
-      {/* 末尾の「━━━」は、伸びる動きを付けるため、文字ではなく style の線で描く */}
-      <p class="tagline" data-concept-tagline>
-        まだ見ぬ希望に、輝きの場を
-      </p>
-      {CONCEPT_PARAGRAPHS.map((lines) => (
-        <p class="paragraph">
-          {lines.map((line) => (
-            <span>{line}</span>
-          ))}
+      <FadeIn>
+        {/* 末尾の「━━━」は、伸びる動きを付けるため、文字ではなく style の線で描く */}
+        <p class="tagline" data-concept-tagline>
+          まだ見ぬ希望に、輝きの場を
         </p>
+      </FadeIn>
+      {CONCEPT_PARAGRAPHS.map((lines) => (
+        <FadeIn>
+          <p class="paragraph">
+            {lines.map((line) => (
+              <span>{line}</span>
+            ))}
+          </p>
+        </FadeIn>
       ))}
     </div>
   </div>
@@ -101,15 +106,12 @@ const TICKER_TEXT = "REVATI COMMUNITY CUP GATEWAY";
   }
 
   .paragraph {
-    margin: 0;
+    // 最初の段落では、キャッチコピーの下の余白（こちらのほうが大きい）に重なって消える
+    margin: 1.1em 0 0;
     line-height: 1.6;
     // 単語の途中や、最後の 1〜2 文字だけでの折り返しを避ける（対応ブラウザのみ）
     word-break: auto-phrase;
     text-wrap: pretty;
-
-    & + & {
-      margin-top: 1.1em;
-    }
 
     // どの行も折り返さずに収まる幅でだけ、行の区切りで改行する
     span {
