@@ -2,15 +2,13 @@ import type { CastMember } from "../types";
 
 import hoshimiImage from "../assets/cast/hoshimi.webp";
 import koreniteItomaImage from "../assets/cast/korenite-itoma.webp";
+import mimozaImage from "../assets/cast/mimoza.webp";
 import oyatsuImage from "../assets/cast/oyatsu.webp";
 import tallemiEllaImage from "../assets/cast/tallemi-ella.webp";
-import testImage from "../assets/cast/test.webp";
 
 // TODO: 【リリース前に必須】`PLACEHOLDER_` の付いた値はすべて仮の内容。決まり次第、差し替える。
-// 写真は `assets/cast/` に置いて import し、仮の写真（`assets/cast/test.webp`）は消す。
 // タルレミ・エラさんの日程。本戦 DAY2・DAY3 の見込みだが、未定
 const PLACEHOLDER_HOST_ROLE = "本戦（日程未定）";
-const PLACEHOLDER_IMAGE = testImage;
 
 /** hoshimi さんは、実況・解説とウォッチパーティーの両方に出演する。 */
 const HOSHIMI = {
@@ -31,7 +29,7 @@ export const CASTERS: readonly CastMember[] = [
     role: "解説 - 本戦 DAY2",
     description:
       "元VARREL所属のプロ選手であり、現在はOWCS公式キャスターとして活躍。全ロールチャンピオン到達の実力と、元プロ選手ならではの視点を活かした解説が魅力。",
-    image: PLACEHOLDER_IMAGE,
+    image: mimozaImage,
     twitterUrl: "https://x.com/mimoza_ow",
     youtubeUrl: "https://www.youtube.com/@Mimoza_ow",
     twitchUrl: "https://www.twitch.tv/mimoza_ow",

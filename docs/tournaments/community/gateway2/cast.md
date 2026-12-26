@@ -11,6 +11,5 @@
 
 ## 仮の内容
 
-- [ ] **【リリース前に必須】** キャスト（`constants/cast.ts` の `PLACEHOLDER_` の付いた値、`assets/cast/test.webp`）: 次の内容が仮。決まり次第差し替え、仮の写真は消す
+- [ ] **【リリース前に必須】** キャスト（`constants/cast.ts` の `PLACEHOLDER_` の付いた値）: 次の内容が仮。決まり次第差し替える
   - タルレミ・エラさんがウォッチパーティーを行う DAY（本戦 DAY2・DAY3 の見込み）
-  - Mimoza さんの写真
