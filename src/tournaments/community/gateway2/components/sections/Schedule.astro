@@ -1,5 +1,6 @@
 ---
 import Timetable from "../schedule/Timetable.astro";
+import FadeIn from "../ui/FadeIn.astro";
 import Panel from "../ui/Panel.astro";
 import SectionTitle from "../ui/SectionTitle.astro";
 import SubHeading from "../ui/SubHeading.astro";
@@ -17,7 +18,9 @@ import {
       {[QUALIFIER_TIMETABLE, FINALS_TIMETABLE].map((timetable) => (
         <div class="block">
           <SubHeading>{timetable.title}</SubHeading>
-          <Timetable timetable={timetable} />
+          <FadeIn>
+            <Timetable timetable={timetable} />
+          </FadeIn>
         </div>
       ))}
     </Panel>

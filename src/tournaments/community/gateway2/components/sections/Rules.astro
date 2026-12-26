@@ -1,5 +1,6 @@
 ---
 import RulesDialog from "../rules/RulesDialog.astro";
+import FadeIn from "../ui/FadeIn.astro";
 import InfoTable from "../ui/InfoTable.astro";
 import Panel from "../ui/Panel.astro";
 import PillButton from "../ui/PillButton.astro";
@@ -26,7 +27,9 @@ const RULES_DIALOG_ID = "rules-dialog";
 
     <Panel>
       <SubHeading>出場資格</SubHeading>
-      <InfoTable rows={ELIGIBILITY} />
+      <FadeIn>
+        <InfoTable rows={ELIGIBILITY} />
+      </FadeIn>
 
       <div class="entry">
         <PillButton href={TEAM_ENTRY_FORM_URL} external size="large">
@@ -49,7 +52,9 @@ const RULES_DIALOG_ID = "rules-dialog";
       </div>
 
       <SubHeading>大会形式</SubHeading>
-      <InfoTable rows={FORMAT} />
+      <FadeIn>
+        <InfoTable rows={FORMAT} />
+      </FadeIn>
 
       <div class="more">
         <PillButton dialogId={RULES_DIALOG_ID}>詳しいルールはこちら</PillButton>

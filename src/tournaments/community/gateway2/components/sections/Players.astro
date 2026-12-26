@@ -1,5 +1,6 @@
 ---
 import TeamCard from "../players/TeamCard.astro";
+import FadeIn from "../ui/FadeIn.astro";
 import SectionTitle from "../ui/SectionTitle.astro";
 import { TEAMS } from "../../constants/teams";
 
@@ -20,10 +21,12 @@ const isAnnounced = 0 < TEAMS.length;
     </ul>
   ) : (
     // 本戦出場チームが決まるまでの案内
-    <p class="notice">
-      <strong>本戦出場チームは後日発表</strong>
-      <span>予選 DAY2の終了後に、本戦へ進む8チームをここで紹介します。</span>
-    </p>
+    <FadeIn>
+      <p class="notice">
+        <strong>本戦出場チームは後日発表</strong>
+        <span>予選 DAY2の終了後に、本戦へ進む8チームをここで紹介します。</span>
+      </p>
+    </FadeIn>
   )}
 </section>
 

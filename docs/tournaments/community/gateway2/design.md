@@ -14,6 +14,7 @@
 - `Panel`: 小セクションをまとめる、グランジを重ねた暗い背景
 - `PillButton`: 両端が丸いボタン。リンク（`href`）か、ダイアログを開くボタン（`dialogId`）として使う。リンク先が未定（`undefined`）のあいだは押せない
 - `InfoTable`: 項目名と内容を並べた表
+- `FadeIn`: 表や文章を包む入れ物。画面に入ると、中身がフェードインする（[アニメーション](#アニメーション)）
 - `KeyVisual`: 画面の高さいっぱいのキービジュアル。[Top セクション](./hero.md)と[エラーページ](./error.md)で使う
 - `FullScreenDialog`: [全画面のダイアログ](#全画面のダイアログ)
 
@@ -76,8 +77,9 @@
 ## アニメーション
 
 - セクションの見出しは、画面に入ると下から浮かび上がり、続いて星が回りながら現れる（`components/ui/SectionTitle.astro`）
+- 表と文章（Concept の本文、Rules の表、Schedule のタイムテーブル、Players の案内、Contents の説明文）は、画面に入るとその場でフェードインする。読むものなので、位置は動かさない（`components/ui/FadeIn.astro`）
 - 画面に入ったことの判定には、`utils/reveal.ts` を使う
-- 動かす要素には `overflow-anchor: none` を付ける。付けないと、ブラウザがその要素をスクロール位置の基準に選び、画面が勝手に動くことがある（Firefox で確認）
+- 位置を動かす要素には `overflow-anchor: none` を付ける（フェードインだけの要素には不要）。付けないと、ブラウザがその要素をスクロール位置の基準に選び、画面が勝手に動くことがある（Firefox で確認）
 - `prefers-reduced-motion: reduce` のときと、JavaScript が動かないときは、最初から表示しておく
 
 ## z-index
