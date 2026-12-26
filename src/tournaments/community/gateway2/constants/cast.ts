@@ -6,10 +6,6 @@ import mimozaImage from "../assets/cast/mimoza.webp";
 import oyatsuImage from "../assets/cast/oyatsu.webp";
 import tallemiEllaImage from "../assets/cast/tallemi-ella.webp";
 
-// TODO: 【リリース前に必須】`PLACEHOLDER_` の付いた値はすべて仮の内容。決まり次第、差し替える。
-// タルレミ・エラさんの日程。本戦 DAY2・DAY3 の見込みだが、未定
-const PLACEHOLDER_HOST_ROLE = "本戦（日程未定）";
-
 /** hoshimi さんは、実況・解説とウォッチパーティーの両方に出演する。 */
 const HOSHIMI = {
   name: "hoshimi",
@@ -58,7 +54,7 @@ export const CASTERS: readonly CastMember[] = [
 export const WATCH_PARTY_HOSTS: readonly CastMember[] = [
   {
     name: "タルレミ・エラ",
-    role: PLACEHOLDER_HOST_ROLE,
+    role: "本戦 DAY2・DAY3",
     description:
       "Overwatchの伝道師として多大な人気を誇るVtuber。影響力も非常に大きく、彼女の配信を通じて競技シーンに興味を持つファンも数多い。本大会では、若手プレイヤーたちの活躍を視聴者と一緒に見届けます！",
     image: tallemiEllaImage,
