@@ -1,0 +1,290 @@
+---
+import type { Timetable } from "../../types";
+import { formatDate, layoutTimetable } from "../../utils/timetable";
+
+interface Props {
+  timetable: Timetable;
+}
+
+const { timetable } = Astro.props;
+
+const { slotCount, hours, days } = layoutTimetable(timetable);
+---
+
+{/* 30 分を 1 行、1 日を 1 列とするタイムテーブル */}
+{/* TODO: 元のデザインが仮置きのため、見た目は仮。デザインが確定したら合わせて直す。 */}
+<div class="container">
+  <div
+    class:list={["timetable", { dense: 3 <= days.length }]}
+    style={`--days: ${days.length}; --slots: ${slotCount}`}
+  >
+    {/* 時刻の目盛りと罫線。時刻は各枠にも書いてあるので、読み上げない */}
+    <div class="axis" aria-hidden="true">
+      {hours.map((hour) => (
+        <>
+          {/* 1 行目は日の見出しなので、枠は 2 行目から始まる */}
+          <div class="line" style={`grid-row: ${hour.slot + 2}`} />
+          <div class="hour" style={`grid-row: ${hour.slot + 2}`}>
+            {hour.label}
+          </div>
+        </>
+      ))}
+    </div>
+
+    {days.map((day, dayIndex) => (
+      <div class="day" style={`grid-column: ${dayIndex + 2}`}>
+        <h4>
+          <span>{day.label}</span>{" "}
+          {day.date !== undefined && (
+            <time datetime={day.date}>
+              {formatDate(day.date).monthDay}
+              <small>({formatDate(day.date).weekday})</small>
+            </time>
+          )}
+        </h4>
+        {day.events.length === 0 ? (
+          <p class="event pending">詳細は後日公開</p>
+        ) : (
+          <ol>
+            {day.events.map((event) => (
+              <li
+                class:list={["event", { minor: event.minor === true }]}
+                style={`grid-row: ${event.startSlot + 1} / ${event.endSlot + 1}`}
+              >
+                <span class="event-time">
+                  <time>{event.start}</time>
+                  <span aria-hidden="true">{" - "}</span>
+                  <span class="visually-hidden">から</span>
+                  <time>{event.end}</time>
+                </span>
+                <span>{event.label}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    ))}
+  </div>
+</div>
+
+<style lang="scss">
+  @use "sass:math";
+  @use "../../styles" as *;
+
+  // モバイル用のレイアウトで、表の幅に合わせてなめらかに変わる長さ。
+  //
+  // 表の幅が `$from` 以下なら `$min`、`$to` 以上なら `$max`、その間は幅に比例する。
+  // 引数はすべて px 値（単位なし）で、結果は rem になる。
+  // 表が狭いうちに余白を広げると枠の文字が折り返すので、480px から少しずつ広げる。
+  @function by-table-width($min, $max, $from: 480, $to: 680) {
+    $slope: math.div($max - $min, $to - $from);
+    $intercept: $min - $slope * $from;
+    @return clamp(
+      #{math.div($min, 16) * 1rem},
+      #{math.div($intercept, 16) * 1rem} + #{$slope * 100cqw},
+      #{math.div($max, 16) * 1rem}
+    );
+  }
+
+  // 表の幅を基準にする（`by-table-width()`）ための入れ物
+  .container {
+    container-type: inline-size;
+  }
+
+  .timetable {
+    // 時刻の列の幅、日の列の外側（時刻と 1 日目のあいだ・最終日の右）、日と日のあいだ
+    --time-width: #{fluid(96, 166)};
+    --gap-outer: #{fluid(28, 80)};
+    --gap: #{fluid(20, 55)};
+    // 日の見出しの行と、30 分の枠の高さ
+    --head-height: #{fluid(60, 88)};
+    --slot-height: #{fluid(33, 42)};
+
+    display: grid;
+    // 列の間隔は `--gap` で揃え、日の列の外側だけ、足りないぶんを時刻の列と右端の列に含める。
+    // 右端の列は、罫線を最終日の右へ、1 日目の左と同じだけ伸ばすためのもの
+    grid-template-columns:
+      calc(var(--time-width) + var(--gap-outer) - var(--gap))
+      repeat(var(--days), minmax(0, 1fr))
+      calc(var(--gap-outer) - var(--gap));
+    // 文字が枠に収まらないときは、あふれさせずに行を伸ばす。
+    // 最後の 2 行は、終了時刻の目盛りを書くための余白。
+    grid-template-rows:
+      var(--head-height)
+      repeat(var(--slots), minmax(var(--slot-height), auto))
+      repeat(2, var(--slot-height));
+    column-gap: var(--gap);
+    padding: 0 fluid(20, 48) fluid(22, 32);
+    background-color: $color-deep-background;
+
+    @include mobile {
+      // スマートフォンでは詰め、タブレットなどの広めの幅では余白を広げる
+      --time-width: #{by-table-width(52, 72)};
+      --gap-outer: #{by-table-width(8, 24)};
+      --gap: #{by-table-width(6, 16)};
+      --head-height: 3.125rem;
+      --slot-height: 1.75rem;
+
+      padding: 0 by-table-width(8, 16) 1.125rem;
+    }
+  }
+
+  // 全体に重ねて、行と列を親のグリッドに揃える
+  .axis {
+    display: grid;
+    grid-area: 1 / 1 / -1 / -1;
+    grid-template: subgrid / subgrid;
+  }
+
+  .line {
+    grid-column: 1 / -1;
+    border-top: 1px solid rgba($color-text, 0.5);
+  }
+
+  .hour {
+    grid-column: 1;
+    width: var(--time-width);
+    box-sizing: border-box;
+    padding-top: 0.5em;
+    border-top: 2px solid $color-text;
+    font-size: fluid(15, 21);
+    line-height: 1.2;
+    text-align: center;
+    color: rgba($color-text, 0.8);
+
+    @include mobile {
+      font-size: 0.75rem;
+    }
+  }
+
+  // 1 日ぶんの列。行は親のグリッドに揃える
+  .day {
+    display: grid;
+    grid-row: 1 / -1;
+    // 列の幅を中身に合わせて広げない（広げると、折り返さない文字で隣の日に重なる）
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+  }
+
+  // 日の名前の横に日付を並べる。幅が足りないときは、日付を下の行に送る。
+  // モバイル用のレイアウトでは、表によって行数が変わらないように、いつも下の行に置く
+  h4 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0 0.5em;
+    grid-row: 1;
+    align-self: center;
+    margin: 0;
+    font-size: fluid(20, 31);
+    line-height: 1.3;
+    text-align: center;
+
+    @include mobile {
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.875rem;
+    }
+
+    time {
+      font-size: 0.8em;
+      white-space: nowrap;
+    }
+
+    small {
+      margin-left: 0.2em;
+      font-size: 0.75em;
+    }
+  }
+
+  ol {
+    display: grid;
+    grid-row: 2 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // 枠。上に内容、下に時刻を置く（HTML では時刻が先）
+  .event {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25em;
+    margin-block: 2px;
+    padding: 0.125rem 0.5rem;
+    background-color: $color-block;
+    font-size: fluid(15, 21);
+    line-height: 1.3;
+    text-align: center;
+    // 単語の途中や、最後の 1〜2 文字だけでの折り返しを避ける（対応ブラウザのみ）。
+    // ただし、単語が枠より長いときは、あふれさせずに途中で折り返す
+    word-break: auto-phrase;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+
+    @include mobile {
+      padding-inline: 0.25rem;
+      font-size: 0.75rem;
+    }
+
+    // 短い枠は、時刻と内容を 1 行に並べる。入りきらないときは折り返す
+    &.minor {
+      flex-flow: row wrap;
+      gap: 0 1em;
+      background-color: rgba($color-block, 0.5);
+      font-size: fluid(13, 17);
+
+      @include mobile {
+        font-size: 0.625rem;
+        line-height: 1.15;
+      }
+    }
+
+    // 進行が未定の日。時間帯の全体を覆う
+    &.pending {
+      grid-row: 2 / span var(--slots);
+    }
+  }
+
+  // 試合の枠の時刻は、内容より少し大きくする
+  .event:not(.minor) .event-time {
+    font-size: fluid(16, 22);
+
+    @include mobile {
+      font-size: 0.75rem;
+    }
+  }
+
+  // 3 日以上を並べる表は、狭い画面で 1 列が時刻（「16:00 - 18:00」）の幅を下回るので、
+  // 時刻の列と余白を詰め、試合の枠の時刻を表の幅に合わせて小さくする
+  .dense {
+    @include mobile {
+      --time-width: calc(
+        #{by-table-width(44, 52, 330, 430)} + #{by-table-width(0, 20)}
+      );
+
+      .event {
+        padding-inline: by-table-width(2, 4, 330, 430);
+      }
+
+      .event:not(.minor) .event-time {
+        font-size: by-table-width(10, 12, 284, 364);
+      }
+    }
+  }
+
+  // 画面には出さず、読み上げだけに使う
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

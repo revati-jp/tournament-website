@@ -1,0 +1,150 @@
+---
+import RulesDialog from "../rules/RulesDialog.astro";
+import FadeIn from "../ui/FadeIn.astro";
+import InfoTable from "../ui/InfoTable.astro";
+import Panel from "../ui/Panel.astro";
+import PillButton from "../ui/PillButton.astro";
+import SectionTitle from "../ui/SectionTitle.astro";
+import SubHeading from "../ui/SubHeading.astro";
+import {
+  INDIVIDUAL_ENTRY_FORM_URL,
+  TEAM_ENTRY_FORM_URL,
+} from "../../constants/links";
+import { ELIGIBILITY, FORMAT } from "../../constants/rules";
+
+const RULES_DIALOG_ID = "rules-dialog";
+---
+
+<section id="rules">
+  <SectionTitle en="Rules" ja="大会ルール" />
+
+  <div class="panel-wrapper">
+    <p class="callout">
+      個人<small>でも</small>チーム<small>でも</small>
+      <br />
+      応募<small>が</small>可能<small>です</small>！
+    </p>
+
+    <Panel>
+      <SubHeading>出場資格</SubHeading>
+      <FadeIn>
+        <InfoTable rows={ELIGIBILITY} />
+      </FadeIn>
+
+      <div class="entry">
+        <PillButton href={TEAM_ENTRY_FORM_URL} external size="large">
+          <span>
+            チーム応募はこちら <small>※Google Forms</small>
+          </span>
+          <span class="entry-period">
+            12/21<small>(月)</small> ~ 1/14<small>(木)</small>
+          </span>
+        </PillButton>
+        <PillButton href={INDIVIDUAL_ENTRY_FORM_URL} external size="large">
+          <span class="entry-partner">« Overmatch WITH 協力 »</span>
+          <span>
+            個人応募はこちら <small>※Google Forms</small>
+          </span>
+          <span class="entry-period">
+            12/21<small>(月)</small> ~ 1/12<small>(火)</small>
+          </span>
+        </PillButton>
+      </div>
+
+      <SubHeading>大会形式</SubHeading>
+      <FadeIn>
+        <InfoTable rows={FORMAT} />
+      </FadeIn>
+
+      <div class="more">
+        <PillButton dialogId={RULES_DIALOG_ID}>詳しいルールはこちら</PillButton>
+      </div>
+    </Panel>
+  </div>
+
+  <RulesDialog id={RULES_DIALOG_ID} />
+</section>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  .panel-wrapper {
+    position: relative;
+    margin-top: fluid(32, 44);
+
+    @include mobile {
+      margin-top: 2.5rem;
+    }
+  }
+
+  // パネルの右上にはみ出させる吹き出し。上へのはみ出し量は文字の大きさ（em）に合わせる。
+  .callout {
+    position: absolute;
+    z-index: 1;
+    top: -0.8em;
+    right: fluid(40, 100);
+    margin: 0;
+    font-size: fluid(18, 24);
+    line-height: 1.25;
+    text-align: center;
+    color: $color-accent;
+    rotate: 5deg;
+
+    small {
+      font-size: 0.75em;
+    }
+
+    @include mobile {
+      top: -2em;
+      right: 1.25rem;
+      font-size: 1rem;
+    }
+  }
+
+  // 幅が足りるときは横に並べ、足りないときは縦に積む
+  .entry {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+    gap: 0.75rem 1.25rem;
+    max-width: 52rem;
+    margin: fluid(32, 44) auto fluid(36, 48);
+
+    @include mobile {
+      margin-block: 1.75rem 2rem;
+    }
+
+    // ボタンの中の文字の大きさは、ボタンの文字サイズを基準に em で指定する
+    small {
+      @include font-mixed-400;
+      font-size: 0.75em;
+    }
+  }
+
+  .entry-partner {
+    font-size: 0.75em;
+    color: $color-accent;
+  }
+
+  // ホバーするとボタンの背景がアクセント色になるので、ほかの文字と同じ色にする
+  .entry :global(a:hover) .entry-partner {
+    color: inherit;
+  }
+
+  .entry-period {
+    font-size: 0.875em;
+
+    small {
+      @include font-mixed-700;
+      margin-left: 0.3em;
+      font-size: 0.75em;
+    }
+  }
+
+  .more {
+    margin-top: fluid(28, 40);
+
+    @include mobile {
+      margin-top: 1.5rem;
+    }
+  }
+</style>

@@ -1,0 +1,304 @@
+---
+import { Image } from "astro:assets";
+import TwitterXIcon from "@components/icons/TwitterXIcon.astro";
+import type { Team } from "../../types";
+import { getWatermark, startsWithWide } from "../../utils/watermark";
+
+import avatarPlaceholder from "../../assets/players/avatar-placeholder.webp";
+
+interface Props {
+  team: Team;
+}
+
+const { team } = Astro.props;
+
+/** カードの背景に敷く文字。 */
+const watermark = getWatermark(team);
+
+const playerCount = team.players.length;
+
+/** 選手の列の数。人数に合わせる。5 人に満たなくても、アイコンが大きくなりすぎないよう 5 列にする。 */
+const columns = Math.max(5, playerCount);
+
+/** スマートフォンで 1 行に並べる人数。人数によらず同じ並べ方にする（5 人なら 3 人 + 2 人）。 */
+const NARROW_COLUMNS = 3;
+
+// スマートフォンで最後の行が埋まらないときは、その行を中央に寄せる。
+// 1 人ぶんの幅を 2 列に分けておき、行の最初の選手を、足りない人数ぶんの列だけ右へずらす
+const lastRowCount = playerCount % NARROW_COLUMNS;
+const lastRowFirstIndex = playerCount - lastRowCount;
+const lastRowStartColumn = NARROW_COLUMNS - lastRowCount + 1;
+---
+
+{/* 本戦出場チームのカード。上辺のタブにチーム名を、その下に選手を並べる。 */}
+<article class="card">
+  <div class="frame">
+    <span
+      class:list={["watermark", { wide: startsWithWide(watermark) }]}
+      aria-hidden="true"
+    >
+      {watermark}
+    </span>
+    <h3 class="name">{team.name}</h3>
+    <ul
+      class="players"
+      style={`--columns: ${columns}; --narrow-tracks: ${NARROW_COLUMNS * 2}`}
+    >
+      {team.players.map((player, index) => (
+        // 選手ごとに「アイコン・名前・読み・X」の 4 行。
+        // 行を選手のあいだでそろえる（subgrid）ので、内容がなくても要素は 4 つ置く
+        <li
+          style={
+            index === lastRowFirstIndex
+              ? `--narrow-column-start: ${lastRowStartColumn}`
+              : undefined
+          }
+        >
+          {/* 画像を直接置かず、箱で包む（理由はスタイルの `.avatar` を参照） */}
+          <span class="avatar">
+            <Image
+              src={player.avatar ?? avatarPlaceholder}
+              alt=""
+              width={240}
+              height={240}
+              fit="cover"
+            />
+          </span>
+          <span class="player-name">{player.name}</span>
+          <span class="reading">
+            {player.reading !== undefined && `(${player.reading})`}
+          </span>
+          {player.twitterUrl === undefined ? (
+            <span class="no-social" aria-hidden="true">
+              -
+            </span>
+          ) : (
+            <a
+              class="social"
+              href={player.twitterUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${player.name}のX`}
+            >
+              <TwitterXIcon />
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</article>
+
+<style lang="scss">
+  @use "sass:math";
+  @use "../../styles" as *;
+
+  $border-width: 3px;
+  $watermark-letter-spacing: -0.03em;
+
+  // カードの幅に合わせてなめらかに変わる長さ。
+  //
+  // カードの幅が `$from` 以下なら `$min`、`$to` 以上なら `$max`、その間は幅に比例する。
+  // 引数はすべて px 値（単位なし）で、結果は rem になる。
+  // 既定の範囲は、スマートフォン（画面の幅 375px）でのカードの幅から、文字がいちばん大きくなるカードの幅まで。
+  // カードがそれより広くなっても（上限は `sections/Players.astro`）、文字は大きくせず、選手 1 人ぶんの幅だけを広げる。
+  // 画面ではなくカードの幅を基準にするのは、サイドバーの有無と列の数で、同じ画面の幅でもカードの幅が大きく変わるため。
+  @function by-card-width($min, $max, $from: 335, $to: 560) {
+    $slope: math.div($max - $min, $to - $from);
+    $intercept: $min - $slope * $from;
+    @return clamp(
+      #{math.div($min, 16) * 1rem},
+      #{math.div($intercept, 16) * 1rem} + #{$slope * 100cqi},
+      #{math.div($max, 16) * 1rem}
+    );
+  }
+
+  // カードの幅を基準にする（`by-card-width()` と `cqi`）ための入れ物。
+  // 入れ物自身の寸法には使えないので、枠は内側の `.frame` に持たせる
+  .card {
+    container-type: inline-size;
+    height: 100%;
+  }
+
+  .frame {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    box-sizing: border-box;
+    height: 100%;
+    border: $border-width solid $color-accent;
+    border-radius: 0.625rem;
+    background-color: $color-pale-background;
+  }
+
+  // カードの中央に薄く敷く文字。カードの幅に合わせて伸縮させる
+  .watermark {
+    @include font-mixed-bbh-bogle;
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    // 半角 4 文字で、カードの幅の 8 割ほどになる大きさ
+    font-size: 47cqi;
+    line-height: 1;
+    // モックアップは太字を合成していて、文字が太ったぶん字間が詰まって見えていた。その詰まり具合に寄せる
+    letter-spacing: $watermark-letter-spacing;
+    // 字間は最後の文字の後ろにも付くので、そのぶん右にずれるのを戻す
+    padding-right: -$watermark-letter-spacing;
+    white-space: nowrap;
+    color: #000;
+    // ソフトライト合成 30%
+    mix-blend-mode: soft-light;
+    opacity: 0.3;
+    user-select: none;
+    pointer-events: none;
+
+    // 全角は 1 文字の幅が半角の 2 倍以上あるので、2 文字で同じくらいの幅になる大きさにする
+    &.wide {
+      font-size: 38cqi;
+    }
+  }
+
+  // カードの上辺から下がるタブ。
+  // 長いチーム名が折り返したら、選手に重ならないよう、カードを伸ばす
+  .name {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    width: fit-content;
+    min-width: 40%;
+    max-width: 90%;
+    min-height: by-card-width(29, 46);
+    margin: 0 auto by-card-width(15, 21);
+    padding: by-card-width(5, 7) by-card-width(16, 24);
+    border-radius: 0 0 0.625rem 0.625rem;
+    font-size: by-card-width(16, 25);
+    line-height: 1.2;
+    text-align: center;
+    // 折り返すときは、文節で区切って行の長さをそろえる
+    word-break: auto-phrase;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    color: $color-pale-background;
+    background-color: $color-accent;
+  }
+
+  .players {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: 2.4%;
+    margin: 0;
+    padding: 0 5.2cqi by-card-width(14, 25);
+    list-style: none;
+
+    // 名前が折り返す選手がいても、読みと X の位置が横にそろうよう、行を選手のあいだで共有する
+    li {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      justify-items: center;
+      text-align: center;
+      line-height: 1.3;
+    }
+  }
+
+  // スマートフォンでは、1 行に並べるとほとんどの名前が折り返すので、3 人ずつに分ける。
+  // 分けるのは、カードを縦に 1 列に並べるレイアウトのときだけ。横に 2 枚並べるレイアウトでは、カードが縦に長くなりすぎる
+  @include mobile {
+    @container (width < 30rem) {
+      .players {
+        $row-gap: 1.125rem;
+
+        // 1 人ぶんの幅を 2 列に分ける。埋まらない最後の行を、半分ずつずらして中央に寄せるため
+        grid-template-columns: repeat(var(--narrow-tracks), minmax(0, 1fr));
+        // 最後の行の下にも付く行間のぶんを、打ち消す
+        margin-bottom: -$row-gap;
+
+        li {
+          grid-column: var(--narrow-column-start, auto) / span 2;
+          // 行のあいだを空ける。`row-gap` は選手の中の 4 行にも効いてしまうので、選手の下の余白にする
+          padding-bottom: $row-gap;
+        }
+
+        // 列が広くなるので、アイコンが大きくなりすぎないようにする
+        .avatar {
+          width: 64%;
+        }
+      }
+    }
+  }
+
+  // アイコンの箱。
+  // 画像を行に直接置くと、Firefox が行の高さを画像のもとの大きさ（240px）で見積もり、行のあいだが大きく空く。
+  // そのため、縦横比だけを持つ箱を行に置き、画像はその中に収める
+  .avatar {
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 0.25rem;
+    // 選択もドラッグもできないようにする
+    user-select: none;
+    pointer-events: none;
+
+    :global(img) {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .player-name {
+    // ほかの選手の名前が折り返して行が高くなったら、行の中で縦の中央に置く
+    align-self: center;
+    max-width: 100%;
+    margin-top: by-card-width(6, 8);
+    font-size: by-card-width(12, 18);
+    // 列に収まらない名前は、どこででも折り返し、行の長さをそろえる
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .reading {
+    max-width: 100%;
+    font-size: by-card-width(10, 14);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .social,
+  .no-social {
+    display: grid;
+    place-items: center;
+    height: by-card-width(20, 26);
+    margin-top: by-card-width(6, 8);
+    color: $color-text;
+  }
+
+  .no-social {
+    font-size: by-card-width(14, 21);
+  }
+
+  .social {
+    position: relative;
+    width: by-card-width(20, 26);
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: $color-accent;
+    }
+
+    // アイコンが小さいので、見た目を変えずに、押せる範囲だけを広げる（スマートフォンで 44px 四方）
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -0.75rem;
+    }
+
+    :global(svg) {
+      width: 100%;
+      height: 100%;
+    }
+  }
+</style>

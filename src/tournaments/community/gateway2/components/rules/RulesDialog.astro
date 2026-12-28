@@ -1,0 +1,71 @@
+---
+import FullScreenDialog from "../ui/FullScreenDialog.astro";
+import { Content as FullRules } from "../../constants/full-rules.md";
+
+interface Props {
+  /** 開くボタン（`PillButton` の `dialogId`）から指す id */
+  id: string;
+}
+
+const { id } = Astro.props;
+---
+
+{/* 大会ルールの全文のダイアログ。文章は `constants/full-rules.md` に書く。 */}
+<FullScreenDialog id={id} title="Rules">
+  <div class="rules">
+    <FullRules />
+  </div>
+</FullScreenDialog>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  // 中身は Markdown から作られ、このコンポーネントのスコープに入らないため、`:global` で指定する
+  .rules {
+    // 単語の途中や、最後の 1〜2 文字だけでの折り返しを避ける（対応ブラウザのみ）
+    word-break: auto-phrase;
+    text-wrap: pretty;
+
+    :global(h3) {
+      @include font-mixed-700;
+      margin: 2.5rem 0 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba($color-text, 0.3);
+      font-size: 1.2em;
+      line-height: 1.4;
+      color: $color-accent;
+    }
+
+    :global(h4) {
+      @include font-mixed-700;
+      margin: 1.5rem 0 0.5rem;
+      font-size: 1.0625em;
+      line-height: 1.4;
+    }
+
+    :global(p) {
+      margin: 0 0 1rem;
+    }
+
+    :global(:is(ul, ol)) {
+      margin: 0 0 1rem;
+      padding-left: 1.75em;
+    }
+
+    :global(li) {
+      margin-block: 0.25rem;
+    }
+
+    :global(li > :is(ul, ol)) {
+      margin-bottom: 0;
+    }
+
+    > :global(:first-child) {
+      margin-top: 0;
+    }
+
+    > :global(:last-child) {
+      margin-bottom: 0;
+    }
+  }
+</style>

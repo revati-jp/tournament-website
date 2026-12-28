@@ -1,0 +1,132 @@
+---
+import NavList from "./NavList.astro";
+import SocialLinks from "../SocialLinks.astro";
+import { ENTRY_BUTTON } from "../../constants/navigation";
+import { TOURNAMENT } from "../../constants/tournament";
+
+import Logo from "../../assets/logo.svg";
+---
+
+{
+  // ナビゲーションメニューの中身（ロゴ・項目・応募フォームへのボタン・SNS など）。
+  //
+  // 置かれた枠の高さいっぱいに広がり、上から順に並べて、ボタン以降を下端に寄せる。
+  // 位置や背景は持たないので、PC のサイドバー（`Sidebar.astro`）でも
+  // スマートフォンのドロワーメニューでも、枠の中に置くだけで使える。
+  // 表示する内容は `constants/navigation.ts` を参照。
+}
+<div class="menu">
+  <Logo role="img" aria-label={TOURNAMENT.label} class="logo" />
+
+  <NavList />
+
+  <div class="bottom">
+    <a class="entry-button" href={ENTRY_BUTTON.href}>
+      {ENTRY_BUTTON.label}
+    </a>
+
+    <div class="socials">
+      <SocialLinks />
+    </div>
+
+    <p class="credit">
+      Provided by
+      <br />
+      REVATI Studio, REVATI
+    </p>
+  </div>
+</div>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  // 縦の余白は、デザイン（画面の高さ 1280px）での値を上限に、画面の高さに合わせて縮める。
+  // `clamp(最小, デザインでの値 / 1280 * 100svh, デザインでの値)` と書く。
+  //
+  // PC のサイドバーでは、デザインの寸法だとコンテンツに対して大きすぎるので、全体を約 0.8 倍にする。
+  // スマートフォンのドロワーメニューは、指で押しやすいよう、デザインの寸法のままにする。
+
+  .menu {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding: clamp(32px, 82 / 1280 * 100svh, 82px) 30px
+      clamp(24px, 40 / 1280 * 100svh, 40px);
+
+    @include desktop {
+      padding-inline: 24px;
+    }
+  }
+
+  .logo {
+    display: block;
+    align-self: center;
+    // 狭い画面では、ドロワーメニューの右上の閉じるボタン（幅 65px）に重ならないよう縮める
+    width: min(210px, 100vw - 140px);
+    height: auto;
+    // SVG 自体の色（ライム色）を上書きする
+    color: $color-text;
+    margin-bottom: clamp(24px, 82 / 1280 * 100svh, 82px);
+    // 飾りとして見せるだけなので、ドラッグ・長押しのメニュー・選択をできなくする
+    pointer-events: none;
+    -webkit-user-select: none;
+    user-select: none;
+
+    @include desktop {
+      width: 168px;
+      margin-bottom: clamp(24px, 66 / 1280 * 100svh, 66px);
+    }
+  }
+
+  .bottom {
+    // 下端に寄せる。画面の高さが足りないときも、項目とのあいだを最低限空ける。
+    margin-top: auto;
+    padding-top: 24px;
+  }
+
+  // `PillButton` は背景がサイドバーと同じ色で埋もれるので使わず、形だけをそろえる
+  .entry-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 72px;
+    border-radius: 999px;
+    font-size: 22px;
+    color: $color-background;
+    text-decoration: none;
+    background-color: $color-accent;
+    transition: background-color 0.2s ease;
+
+    @include desktop {
+      height: 56px;
+      font-size: 18px;
+    }
+
+    &:hover {
+      background-color: $color-text;
+    }
+  }
+
+  .socials {
+    margin-top: clamp(24px, 54 / 1280 * 100svh, 54px);
+
+    @include desktop {
+      --social-links-scale: 0.8;
+      margin-top: clamp(20px, 43 / 1280 * 100svh, 43px);
+    }
+  }
+
+  .credit {
+    @include font-funnel-display-700;
+    margin: clamp(12px, 18 / 1280 * 100svh, 18px) 0 0;
+    font-size: 15px;
+    line-height: 1.35;
+    color: rgba($color-text, 0.7);
+    text-align: center;
+
+    @include desktop {
+      font-size: 12px;
+    }
+  }
+</style>

@@ -1,0 +1,630 @@
+---
+import NavigationMenu from "./NavigationMenu.astro";
+---
+
+{
+  // スマートフォン用のドロワーメニューと、画面の右上に固定するハンバーガーボタン。
+  //
+  // このコンポーネントが持つのは「枠」（位置・背景・開閉）とボタンだけで、
+  // 中身は PC のサイドバー（`Sidebar.astro`）と同じ `NavigationMenu` を使う。
+  //
+  // ドロワーメニューは modal な `<dialog>` にしてある。フォーカスを中に閉じ込める、
+  // 後ろのページを操作できなくする、Escape で閉じる、閉じたらフォーカスを開くボタンに戻す、
+  // といった動作はブラウザに任せている。
+  //
+  // 開いているあいだ、`<dialog>` の外にあるボタンは操作できない。そのため、開くボタンと
+  // 同じ位置に閉じるボタンを `<dialog>` の中にも置き、1 つのボタンが変形したように見せる。
+  //
+  // 開くときは、後ろのページが斜めの線で上下に割れ、奥からメニューが現れる。閉じるときはその逆。
+  // ページを 2 つに割るために、View Transitions API を使う。API が撮る「前」と「後」の画像には
+  // どちらも同じページが写るので、「後」を上半分、「前」を下半分に切り抜いて、別々に動かす。
+  // API に対応していないブラウザと、動きを減らす設定のときは、割れる動きを付けずに開閉する。
+  //
+  // お知らせバー（`TournamentAnnouncementBar`）のすぐ後ろに置くこと。
+  // ハンバーガーボタンは、バーが見えているあいだはその下に、スクロールしたあとは画面の上端に留まる。
+}
+<div class="fixed-buttons">
+  <button
+    class="menu-button open-button"
+    type="button"
+    aria-haspopup="dialog"
+    aria-controls="drawer"
+    aria-label="メニューを開く"
+    data-drawer-open
+  >
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+</div>
+
+<dialog id="drawer" class="drawer" aria-label="メニュー" data-drawer>
+  {/* 開いたときは、中の最初の操作できる要素にフォーカスが移る。閉じるボタンを先頭に置く。 */}
+  <button
+    class="menu-button close-button"
+    type="button"
+    aria-label="メニューを閉じる"
+    data-drawer-close
+  >
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+  <NavigationMenu />
+  {/* ページの割れ目に沿った線。ここでは何も表示せず、割れる動きのあいだだけ、style の疑似要素で描く。 */}
+  <span class="split-line upper" aria-hidden="true"></span>
+  <span class="split-line lower" aria-hidden="true"></span>
+</dialog>
+
+<script>
+  const drawer = document.querySelector<HTMLDialogElement>("[data-drawer]");
+  const openButton =
+    document.querySelector<HTMLButtonElement>("[data-drawer-open]");
+  const closeButton = document.querySelector<HTMLButtonElement>(
+    "[data-drawer-close]",
+  );
+
+  if (drawer !== null && openButton !== null && closeButton !== null) {
+    /** 項目を選んだとき、移動先の画像の読み込みを待つ時間の上限（ミリ秒） */
+    const IMAGE_TIMEOUT = 300;
+
+    const root = document.documentElement;
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+    /** 最後に始めた、ページが割れる（閉じ合わさる）動き */
+    let transition: ViewTransition | null = null;
+
+    const canSplit = () =>
+      "startViewTransition" in document && !reducedMotion.matches;
+
+    /**
+     * ページが割れる（閉じ合わさる）動きを付けて `update` を実行し、動きが終わるまで待つ。
+     *
+     * 動いているあいだは `html` に `data-drawer-motion` 属性を付ける。style はこの属性を見る。
+     */
+    const split = async (motion: "open" | "close", update?: () => void) => {
+      const current = document.startViewTransition(() => {
+        root.dataset.drawerMotion = motion;
+        update?.();
+      });
+      transition = current;
+      // 準備が終わる前に次の動きが始まると、`ready` は失敗する。想定内なので、エラーとして報告させない
+      current.ready.catch(() => undefined);
+      await current.finished;
+      // 途中で次の動きが始まっていたら、属性はその動きのものなので残す
+      if (transition === current) {
+        transition = null;
+        // 閉じるときは、属性より先に `<dialog>` を閉じないと、メニューが一瞬見えてしまう
+        if (motion === "close") drawer.close();
+        delete root.dataset.drawerMotion;
+      }
+    };
+
+    /**
+     * ページを閉じ合わせてから、ドロワーメニューを閉じる。
+     *
+     * @param ready 指定すると、ボタンを三本線に戻し始めてから、これが終わるのを待って閉じ合わせる
+     */
+    const closeWithSplit = async (ready?: Promise<unknown>) => {
+      if (drawer.hasAttribute("data-closing")) return;
+      if (!canSplit()) {
+        drawer.close();
+        return;
+      }
+      // ボタンを三本線に戻す（style を参照）
+      drawer.setAttribute("data-closing", "");
+      await ready;
+      // 待っているあいだに、ほかの経路で閉じられていたら何もしない
+      if (drawer.hasAttribute("data-closing")) await split("close");
+    };
+
+    /**
+     * 閉じるボタンを、開くボタンと同じ位置に合わせる。
+     *
+     * 開くボタンの位置は、お知らせバーが見えているかどうかで変わる。
+     */
+    const alignCloseButton = () => {
+      const { top, height } = openButton.getBoundingClientRect();
+      // PC レイアウトの幅では、開くボタンが無いので位置を測れない
+      if (0 < height) closeButton.style.top = `${top}px`;
+    };
+
+    /**
+     * 画面内の画像を読み込む。遅いときは、`IMAGE_TIMEOUT` で待つのをやめる。
+     *
+     * ページの下半分は静止画なので、遅延読み込みの画像が間に合わないと、閉じ終わるまで空白になる。
+     */
+    const loadVisibleImages = () => {
+      const images = [...document.querySelectorAll("main img")].filter(
+        (image): image is HTMLImageElement => {
+          const { top, bottom } = image.getBoundingClientRect();
+          return (
+            image instanceof HTMLImageElement &&
+            0 < bottom &&
+            top < window.innerHeight
+          );
+        },
+      );
+      return Promise.race([
+        Promise.allSettled(
+          images.map((image) => {
+            image.loading = "eager";
+            return image.decode();
+          }),
+        ),
+        new Promise((resolve) => setTimeout(resolve, IMAGE_TIMEOUT)),
+      ]);
+    };
+
+    /**
+     * ページ内の `hash` へ移動し、スクロールを待たずに `section` を表示する。
+     *
+     * リンクの URL ではなく `hash` だけを使う。いまの URL にクエリ（`?utm_source=…` など）が
+     * 付いているとき、クエリのない URL へ移動すると、ページが再読み込みされるため。
+     */
+    const jumpToSection = (hash: string, section: Element) => {
+      location.assign(hash);
+      // ページは `scroll-behavior: smooth` でゆっくり動き始めるので、すぐに移動先まで飛ばす
+      section.scrollIntoView({ behavior: "instant" });
+    };
+
+    /** 後ろのページを `section` へ移動させておいてから、ページを閉じ合わせる。 */
+    const closeAtSection = async (hash: string, section: Element) => {
+      jumpToSection(hash, section);
+      alignCloseButton();
+
+      await closeWithSplit(loadVisibleImages());
+
+      // 閉じるまでのあいだに、もう一度開いたり「戻る」で別の位置へ移動したりしていたら、何もしない
+      if (drawer.open || location.hash !== hash) return;
+      // 閉じるとフォーカスが開くボタンに戻る。もう一度同じ場所へ移動して、
+      // キーボード操作の続きが、移動先のセクションから始まるようにする。
+      // スクロールバーが戻ってページの幅が変わったときの、位置のずれもここで直る。
+      jumpToSection(hash, section);
+    };
+
+    openButton.addEventListener("click", (event) => {
+      alignCloseButton();
+      // iOS の Safari は、タップで開いたときも、閉じるボタンにフォーカスの枠を表示する。
+      // 枠が要るのはキーボードで開いたとき（`detail` が 0）だけなので、それ以外では隠す（style を参照）。
+      drawer.toggleAttribute("data-opened-by-pointer", 0 < event.detail);
+      if (canSplit()) {
+        void split("open", () => {
+          if (!drawer.open) drawer.showModal();
+        });
+      } else {
+        drawer.showModal();
+      }
+    });
+    closeButton.addEventListener("click", () => {
+      void closeWithSplit();
+    });
+    // 途中でキーボード操作に切り替えたら、枠を表示する
+    // （開く途中にページを押すと、フォーカスがメニューの外に移るので、`document` で受け取る）
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Tab") {
+        drawer.removeAttribute("data-opened-by-pointer");
+      }
+    });
+    // Escape やスマートフォンの「戻る」操作。そのままだとすぐに閉じるので、動きを付けた閉じ方に置き換える。
+    drawer.addEventListener("cancel", (event) => {
+      if (event.cancelable) {
+        event.preventDefault();
+        void closeWithSplit();
+      }
+    });
+    drawer.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest("a");
+      if (link === null) return;
+
+      // 閉じ始めたあとは、どの項目も選べないようにする
+      if (drawer.hasAttribute("data-closing")) {
+        event.preventDefault();
+        return;
+      }
+
+      const section =
+        link.pathname === location.pathname && link.hash !== ""
+          ? document.getElementById(link.hash.slice(1))
+          : null;
+      const opensNewTab =
+        link.target === "_blank" ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey;
+
+      if (section === null || opensNewTab) {
+        // ほかのページや新しいタブで開くリンクでは、動きを付けずにすぐ閉じる
+        drawer.close();
+        return;
+      }
+
+      event.preventDefault();
+      if (canSplit()) {
+        void closeAtSection(link.hash, section);
+      } else {
+        // 移動より前に閉じておくことで、キーボード操作の続きが、
+        // 開くボタンからではなく移動先のセクションから始まる
+        drawer.close();
+        location.assign(link.hash);
+      }
+    });
+    // 動きの途中でも、閉じたらすぐに元の状態へ戻す
+    drawer.addEventListener("close", () => {
+      drawer.removeAttribute("data-closing");
+      transition?.skipTransition();
+    });
+  }
+</script>
+
+<style lang="scss">
+  @use "sass:math";
+  @use "../../styles" as *;
+
+  // 寸法は、スマートフォンで `html` の文字サイズが変わっても崩れないよう px で指定する。
+
+  // 割れ目の傾き。ボタンの上下の辺と三本線の傾きもこれに合わせる
+  $angle: 6deg;
+  $split-duration: 0.6s;
+  $split-easing: cubic-bezier(0.77, 0, 0.175, 1);
+  $line-width: 4px;
+
+  $button-duration: 0.3s;
+  $button-easing: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  // 開いているあいだは、後ろのページをスクロールさせない
+  :global(html:has([data-drawer][open])) {
+    overflow: hidden;
+  }
+
+  .drawer {
+    // ブラウザ既定のスタイル（中央寄せ・大きさの上限・枠・余白・色）を打ち消して、画面いっぱいに広げる
+    inset: 0;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: $color-text;
+    background-color: $color-pale-background;
+
+    overflow-y: auto;
+    // `html` の `overflow` が効かないブラウザでも、メニューの端から後ろのページへスクロールを伝えない
+    overscroll-behavior: contain;
+
+    view-transition-name: drawer;
+
+    // iOS の Safari は、中身がはみ出していない要素では `overscroll-behavior` を無視する。
+    // 中身が画面に収まるときも後ろのページがスクロールしないよう、常に 1px だけはみ出させる。
+    // ほかのブラウザでは不要で、スクロールバーが出てしまうので、iOS だけに絞る
+    // （`-webkit-touch-callout` に対応しているのは iOS のブラウザだけ）。
+    @supports (-webkit-touch-callout: none) {
+      &::after {
+        content: "";
+        display: block;
+        height: 1px;
+      }
+    }
+
+    // 後ろを暗くする幕は使わない（メニューが画面全体を覆うため）
+    &::backdrop {
+      background: none;
+    }
+  }
+
+  // ---- ページが割れる動き ----
+
+  .split-line {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+
+    &.upper {
+      view-transition-name: drawer-line-upper;
+    }
+
+    &.lower {
+      view-transition-name: drawer-line-lower;
+    }
+  }
+
+  // 割れ目が、画面の中央から左右の端までに上下する量
+  $slant: math.tan($angle) * 50vw;
+  // 割れ目の左端と右端の高さ
+  $split-left: calc(50% + #{$slant});
+  $split-right: calc(50% - #{$slant});
+
+  // 半分に切ったページと線が、画面の外へ出るまでの移動
+  @keyframes drawer-split-upper {
+    to {
+      transform: translateY(calc(-50% - #{$slant} - #{$line-width}));
+    }
+  }
+
+  @keyframes drawer-split-lower {
+    to {
+      transform: translateY(calc(50% + #{$slant} + #{$line-width}));
+    }
+  }
+
+  @keyframes drawer-hide {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  :global(html[data-drawer-motion]) {
+    &:global(::view-transition) {
+      background-color: $color-pale-background;
+    }
+
+    // 上から順に、ボタン・ページ・線・メニューを重ねる。
+    // 線をページの下に置くと、割れ目が線より狭いあいだは、割れ目の幅のぶんだけ線が見える。
+    // そのため、閉じ終わりでは線がだんだん細くなって消える（開き始めはその逆）。
+    &:global(::view-transition-group(root)) {
+      z-index: 2;
+    }
+
+    &:global(::view-transition-group(drawer-line-upper)),
+    &:global(::view-transition-group(drawer-line-lower)) {
+      z-index: 1;
+    }
+
+    &:global(::view-transition-group(drawer-button)) {
+      z-index: 3;
+    }
+
+    // メニューとボタンは、画像どうしを切り替えず、いまの表示をそのまま見せる
+    &:global(::view-transition-group(drawer)),
+    &:global(::view-transition-group(drawer-button)),
+    &:global(::view-transition-new(drawer)),
+    &:global(::view-transition-new(drawer-button)) {
+      animation: none;
+    }
+
+    &:global(::view-transition-old(drawer)),
+    &:global(::view-transition-old(drawer-button)),
+    &:global(::view-transition-image-pair(drawer-line-upper)),
+    &:global(::view-transition-image-pair(drawer-line-lower)) {
+      display: none;
+    }
+
+    &:global(::view-transition-old(root)),
+    &:global(::view-transition-new(root)),
+    &:global(::view-transition-group(drawer-line-upper)),
+    &:global(::view-transition-group(drawer-line-lower)) {
+      width: 100%;
+      height: 100%;
+      // 名前を省いた `animation` は、ビルド時の圧縮で `none` に変えられてしまうので、個別に書く
+      animation-duration: $split-duration;
+      animation-timing-function: $split-easing;
+      animation-fill-mode: both;
+      mix-blend-mode: normal;
+    }
+
+    // 閉じるときに移動先のセクションの見出しが浮かび上がる動き（`SectionTitle.astro`）が見えるよう、
+    // 見出しのある上半分に、動き続ける「後」の画像を使う（「前」の画像は静止画）
+    &:global(::view-transition-new(root)) {
+      clip-path: polygon(0 0, 100% 0, 100% $split-right, 0 $split-left);
+      animation-name: drawer-split-upper;
+    }
+
+    &:global(::view-transition-old(root)) {
+      // 閉じ終わりに継ぎ目が透けないよう、上半分に 1px だけ重ねる
+      clip-path: polygon(
+        0 calc($split-left - 1px),
+        100% calc($split-right - 1px),
+        100% 100%,
+        0 100%
+      );
+      animation-name: drawer-split-lower;
+    }
+
+    // 線は、画面と同じ大きさの枠を塗り、割れ目に沿って細く切り抜いて描く
+    &:global(::view-transition-group(drawer-line-upper)),
+    &:global(::view-transition-group(drawer-line-lower)) {
+      transform: none;
+      background-color: $color-accent;
+
+      // 強制カラーモードでは、線もページもメニューも同じ背景色になるので、文字の色で描く
+      @media (forced-colors: active) {
+        background-color: CanvasText;
+      }
+    }
+
+    &:global(::view-transition-group(drawer-line-upper)) {
+      clip-path: polygon(
+        0 $split-left,
+        100% $split-right,
+        100% calc($split-right + $line-width),
+        0 calc($split-left + $line-width)
+      );
+      animation-name: drawer-split-upper;
+    }
+
+    &:global(::view-transition-group(drawer-line-lower)) {
+      clip-path: polygon(
+        0 calc($split-left - $line-width),
+        100% calc($split-right - $line-width),
+        100% $split-right,
+        0 $split-left
+      );
+      animation-name: drawer-split-lower;
+    }
+  }
+
+  :global(html[data-drawer-motion="close"]) {
+    &:global(::view-transition-old(root)),
+    &:global(::view-transition-new(root)),
+    &:global(::view-transition-group(drawer-line-upper)),
+    &:global(::view-transition-group(drawer-line-lower)) {
+      animation-direction: reverse;
+    }
+
+    // ページが閉じ合わさってから `<dialog>` を閉じるまでのあいだに、メニューが一瞬見えないようにする
+    .drawer {
+      animation: drawer-hide $split-duration both;
+    }
+  }
+
+  // ---- 画面の右上に固定するハンバーガーボタン ----
+
+  // 高さ 0 の枠を `sticky` で画面の上端に留め、ボタンはその中に置く。
+  // `fixed` と違い、ページの先頭ではお知らせバーの下に来るので、バーの閉じるボタンに重ならない。
+  .fixed-buttons {
+    position: sticky;
+    z-index: 100;
+    top: 0;
+    height: 0;
+
+    // PC ではサイドバー（`Sidebar.astro`）を表示するので、開くボタンを出さない。
+    //
+    // ドロワーメニューそのものは隠さない。開いたまま PC の幅になったときに隠すと、
+    // 後ろのページを操作できないまま、閉じる手段が無くなるため。
+    @include desktop {
+      display: none;
+    }
+
+    // 押しても開けないので表示しない。フッターに同じ項目がある
+    @media (scripting: none) {
+      display: none;
+    }
+  }
+
+  .menu-button {
+    // 線の太さと間隔。× にするときに上下の線を中央へ寄せる量にも使う
+    --line: 6px;
+    --gap: 4px;
+
+    $width: 65px;
+    $height: 58px;
+    // 左の辺を、右の辺より上下にこれだけ短くする
+    $inset: math.tan($angle) * $width;
+
+    position: absolute;
+    top: 20px;
+    right: 0;
+    box-sizing: border-box;
+    width: $width;
+    height: $height;
+    padding: 0;
+    border: 0;
+    color: $color-panel;
+    background: none;
+    // ダブルタップによる拡大防止
+    touch-action: manipulation;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--gap);
+    cursor: pointer;
+
+    // 台形の背景。ボタン自体を切り抜くとフォーカスの枠も切れるので、疑似要素に描く
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: $color-accent;
+      clip-path: polygon(0 $inset, 100% 0, 100% 100%, 0 calc(100% - $inset));
+    }
+
+    span {
+      position: relative;
+      width: 38px;
+      height: var(--line);
+      background-color: currentColor;
+      transform: rotate(-$angle);
+      transition:
+        transform $button-duration $button-easing,
+        opacity $button-duration $button-easing;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+
+    // 強制カラーモードでは背景色が塗りつぶされて線と背景が消えるので、システムカラーで描く
+    @media (forced-colors: active) {
+      border: 2px solid ButtonText;
+      border-right: 0;
+      // 後ろの画像は残るので、背景を塗らないと線が埋もれる
+      background-color: ButtonFace;
+
+      &::before {
+        display: none;
+      }
+
+      span {
+        background-color: ButtonText;
+      }
+    }
+  }
+
+  .open-button {
+    view-transition-name: drawer-button;
+  }
+
+  // 開いているあいだは、閉じるボタンが代わりに表示される。
+  // 隠しておかないと、割れたページに写り込んで一緒に動いてしまう。
+  :global(html:has([data-drawer][open])) .open-button {
+    visibility: hidden;
+    view-transition-name: none;
+  }
+
+  // 開くボタンと同じ位置に重ねる。`top` はスクリプトで合わせる。
+  .close-button {
+    position: fixed;
+    z-index: 1;
+    view-transition-name: drawer-button;
+    // 閉じるときにメニューが先に隠れても（`drawer-hide`）、ボタンは残す
+    visibility: visible;
+
+    // 項目を選んで、お知らせバーが見える位置から見えない位置へ移動したときに、なめらかに動かす
+    @media (prefers-reduced-motion: no-preference) {
+      transition: top $button-duration $button-easing;
+    }
+  }
+
+  .drawer[data-opened-by-pointer] .close-button:focus-visible {
+    outline: none;
+  }
+
+  // 閉じるボタンの線は、開いているあいだ × にする。
+  // 開いた瞬間と閉じていくあいだは三本線なので、開くボタンが変形したように見える。
+  .drawer[open]:not([data-closing]) .menu-button span {
+    &:nth-child(1) {
+      transform: translateY(calc(var(--line) + var(--gap))) rotate(45deg);
+
+      @starting-style {
+        transform: rotate(-$angle);
+      }
+    }
+
+    &:nth-child(2) {
+      opacity: 0;
+      transform: rotate(-$angle) scaleX(0);
+
+      @starting-style {
+        opacity: 1;
+        transform: rotate(-$angle);
+      }
+    }
+
+    &:nth-child(3) {
+      transform: translateY(calc(-1 * (var(--line) + var(--gap))))
+        rotate(-45deg);
+
+      @starting-style {
+        transform: rotate(-$angle);
+      }
+    }
+  }
+</style>

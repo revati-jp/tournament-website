@@ -1,0 +1,61 @@
+---
+import type { Sponsor } from "../../types";
+
+interface Props {
+  name: Sponsor["name"];
+  logo: Sponsor["logo"];
+  /** 押したときに開くダイアログの id。省略すると、押せないロゴになる。 */
+  dialogId?: string | undefined;
+}
+
+const { name, logo, dialogId } = Astro.props;
+
+const image = {
+  src: logo.src,
+  width: logo.width,
+  height: logo.height,
+  loading: "lazy",
+  decoding: "async",
+} as const;
+---
+
+{/* スポンサーなどのロゴ。詳細があるときは、ダイアログを開くボタンにする。 */}
+{/* `<Image>` は使わない。可逆圧縮で軽くしたロゴが、ビルド時に非可逆で圧縮し直され、かえって重くなるため */}
+{dialogId === undefined ? (
+  <img {...image} alt={name} />
+) : (
+  // `command` に対応していないブラウザでは、`components/ui/PillButton.astro` のスクリプトがページ内のすべてのボタンをまとめて補う
+  <button
+    type="button"
+    aria-haspopup="dialog"
+    aria-label={`${name}の詳細を見る`}
+    commandfor={dialogId}
+    command="show-modal"
+  >
+    <img {...image} alt="" />
+  </button>
+)}
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease;
+
+    &:hover {
+      box-shadow: 0 0 0 4px $color-accent;
+    }
+  }
+</style>

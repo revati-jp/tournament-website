@@ -42,12 +42,15 @@
 │   ├── SPECIFICATION.md — 全体の仕様書
 │   └── tournaments — 各大会の仕様書
 │       └── community
-│           └── gateway.md
+│           ├── gateway.md
+│           ├── gateway2.md
+│           └── gateway2 — gateway2.md から分けた、セクションごとの仕様
 ├── eslint.config.js
 ├── package.json
 ├── pnpm-lock.yaml
 ├── pnpm-workspace.yaml
 ├── public — 静的ファイル
+│   └── _headers — 静的ファイルに付けるレスポンスヘッダー（フォントのキャッシュ）
 ├── scripts — ビルドやデプロイ用のスクリプト
 ├── src
 │   ├── assets
@@ -60,26 +63,29 @@
 │   ├── middleware.ts — 開発サーバーで大会ごとの 404 ページを表示
 │   ├── pages
 │   │   ├── community ― 大会種類 "Community CUP" のディレクトリ
-│   │   │   └── gateway ― Community CUP の大会 "Gateway" のページ
+│   │   │   ├── gateway ― Community CUP の大会 "Gateway" のページ
+│   │   │   └── gateway2 ― Community CUP の大会 "GATEWAY" #2 のページ
 │   │   └── index.astro — 最新の大会ホームへリダイレクト
 │   ├── styles — 全体共通の SCSS
 │   ├── tournaments — 大会専用のファイル（ページ・favicon・仕様書以外）
 │   │   └── community
-│   │       └── gateway
-│   │           ├── assets
-│   │           ├── components
-│   │           ├── constants
-│   │           │   └── tournament.ts — 大会の情報とルートパス（`BASE_PATH`）
-│   │           ├── layouts
-│   │           │   └── Layout.astro — 大会のレイアウト
-│   │           ├── styles — 大会専用の SCSS（`_index.scss` を `@use` する）
-│   │           ├── types
-│   │           └── utils
+│   │       ├── gateway
+│   │       │   ├── assets
+│   │       │   ├── components
+│   │       │   ├── constants
+│   │       │   │   └── tournament.ts — 大会の情報とルートパス（`BASE_PATH`）
+│   │       │   ├── layouts
+│   │       │   │   └── Layout.astro — 大会のレイアウト
+│   │       │   ├── styles — 大会専用の SCSS（`_index.scss` を `@use` する）
+│   │       │   ├── types
+│   │       │   └── utils
+│   │       └── gateway2 — 中の構成は gateway と同じ
 │   ├── types
 │   └── utils
 ├── worker
 │   └── main.ts — Cloudflare Worker のエントリーポイント
 ├── vite.config.ts — Vite+ のツールチェーン設定（整形など）
+├── vitest.config.ts — ユニットテストの設定
 ├── svelte.config.js
 ├── tsconfig.json
 └── wrangler.jsonc
@@ -90,7 +96,7 @@
 - `src/tournaments/<大会種類>/<大会>/`: ページ・favicon・仕様書以外のすべて
 - `src/pages/<大会種類>/<大会>/`: ページ
 - `public/images/<大会種類>/<大会>/`: favicon
-- `docs/tournaments/<大会種類>/<大会>.md`: 仕様書
+- `docs/tournaments/<大会種類>/<大会>.md`: 仕様書（長くなるときは、`docs/tournaments/<大会種類>/<大会>/` にセクションごとのファイルを置いて分ける）
 
 `src/assets/` や `src/components/` などの直下には、全大会で共通のものだけを置く。
 
@@ -120,6 +126,7 @@
   - `production`: プロダクション
     - `production` へのマージは本番環境への適用を意味する
 - 整形等: Vite+（Oxfmt）+ ESLint
+- ユニットテスト: Vite+（Vitest）
 - デプロイ: Cloudflare Workers
 - バージョニング: 無し
 
@@ -153,6 +160,7 @@
 大会ごとに異なる仕様は、`docs/tournaments/<大会種類>/<大会>.md` に書く。
 
 - [REVATI Community CUP "Gateway"](./tournaments/community/gateway.md)
+- [REVATI Community CUP "GATEWAY" #2](./tournaments/community/gateway2.md)
 
 各大会の仕様書には、次の内容を書く。
 
@@ -160,3 +168,6 @@
 - サイトマップ（その大会のページ一覧）
 - デザイン（カラーパレット、フォントの用途、大会専用のブレイクポイント）
 - z-index の一覧
+
+仕様書が長くなるときは、`docs/tournaments/<大会種類>/<大会>/` にセクションごとのファイルを置き、`<大会>.md` には概要・サイトマップ・各ファイルへのリンク・書く場所の決まりだけを残す（例: [GATEWAY #2](./tournaments/community/gateway2.md#仕様書の構成)）。
+機能ごとのブランチが同じファイルの同じ場所を変更せずに済み、コンフリクトが起きにくくなる。

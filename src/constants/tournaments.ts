@@ -3,6 +3,13 @@ import type { Tournament, TournamentType } from "@app-types";
 // より新しい大会が前に来るようにすること。
 export const TOURNAMENTS = [
   {
+    label: 'REVATI Community CUP "GATEWAY" #2',
+    slug: "gateway2",
+    type: "community",
+    startDate: "2027-01-16",
+    endDate: "2027-01-30",
+  },
+  {
     label: 'REVATI Community CUP "Gateway"',
     slug: "gateway",
     type: "community",
