@@ -186,6 +186,11 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
     @media (prefers-reduced-motion: reduce) {
       transition: none;
     }
+
+    // 印刷では、隠しているボタンが各ページの端に現れて本文に重なるので、取り除く
+    @media print {
+      display: none;
+    }
   }
 
   .content {

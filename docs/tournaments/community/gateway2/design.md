@@ -80,7 +80,7 @@
 - 表と文章（Concept の本文、Rules の表、Schedule のタイムテーブル、Players の案内、Contents の説明文）は、画面に入るとその場でフェードインする。読むものなので、位置は動かさない（`components/ui/FadeIn.astro`）
 - 画面に入ったことの判定には、`utils/reveal.ts` を使う
 - 位置を動かす要素には `overflow-anchor: none` を付ける（フェードインだけの要素には不要）。付けないと、ブラウザがその要素をスクロール位置の基準に選び、画面が勝手に動くことがある（Firefox で確認）
-- `prefers-reduced-motion: reduce` のときと、JavaScript が動かないときは、最初から表示しておく
+- `prefers-reduced-motion: reduce` のとき、JavaScript が動かないとき、印刷するときは、最初から表示しておく
 
 ## z-index
 

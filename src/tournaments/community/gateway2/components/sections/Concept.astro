@@ -161,8 +161,9 @@ const TICKER_TEXT = "REVATI COMMUNITY CUP GATEWAY";
     }
   }
 
-  // JavaScript が動かないときと、動きを減らす設定のときは、最初から表示しておく
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  // JavaScript が動かないときと、動きを減らす設定のときは、最初から表示しておく。
+  // 印刷では、まだ画面に入っていない内容も表示する
+  @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
     .tagline::after {
       transition: scale 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
     }
