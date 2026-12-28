@@ -1,6 +1,6 @@
 ---
 interface LinkProps {
-  /** リンク先。未定のときは `undefined` にすると、押せない表示になる。 */
+  /** リンク先。未定のときや、受付を終えたときは `undefined` にすると、薄く表示され、押せなくなる。 */
   href: string | undefined;
   /** 別タブで開く */
   external?: boolean;
@@ -97,6 +97,7 @@ const { href, external = false, dialogId, size = "medium" } = Astro.props;
     &[aria-disabled="true"] {
       color: $color-text;
       background-color: $color-pale-background;
+      opacity: 0.5;
       cursor: not-allowed;
     }
   }
