@@ -6,8 +6,9 @@ export const ELIGIBILITY = [
     label: "大会出場歴",
     value: "OWCS 2025 Stage3以前のOWCSメインステージへの出場経験がないこと",
   },
-  { label: "年齢", value: "満25歳以下であること" },
+  { label: "年齢", value: "大会開始時点で満25歳以下であること" },
   { label: "国籍", value: "日本国籍を有していること" },
+  { label: "プレイ環境", value: "Overwatch（PC版）で大会に参加できること" },
   { label: "ロスター", value: "1チームにつき最大6名の選手を登録可能" },
 ] as const satisfies InfoRow[];
 
