@@ -98,8 +98,9 @@ const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
       ) {
         return;
       }
-      // サーバーの障害中は、ホームの URL のままエラーページが表示される。移動先のセクションがないので、
-      // ブラウザに任せてホームを読み込み直す。
+      // サーバーの障害中は、ホームの URL のままエラーページが表示され、移動先のセクションがない。
+      // その場合はブラウザに任せる。いまの URL にクエリがあればホームを読み込み直すが、
+      // なければ読み込み直さない（読み込み直すには「ホームへ戻る」ボタンを使う）。
       if (document.getElementById(link.hash.slice(1)) === null) return;
 
       const opensNewTab =
