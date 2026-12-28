@@ -62,11 +62,24 @@ const titleId = `${id}-title`;
 </dialog>
 
 <script>
-  for (const dialog of document.querySelectorAll("[data-full-screen-dialog]")) {
-    const scroller = dialog.querySelector(".scroller");
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>(
+    "[data-full-screen-dialog]",
+  )) {
+    const scroller = dialog.querySelector<HTMLElement>(".scroller");
     const body = dialog.querySelector(".body");
     const hint = dialog.querySelector(".scroll-hint");
     if (scroller === null || body === null || hint === null) continue;
+
+    // WebKit は、`visibility` で隠していた本文を開いた時点ではまだ隠れているとみなし、`autofocus` を無視する。
+    // フォーカスがダイアログの中に移っていなければ、開いたあとで本文に当てる。
+    dialog.addEventListener("toggle", (event) => {
+      if (
+        event.newState === "open" &&
+        !dialog.contains(document.activeElement)
+      ) {
+        scroller.focus();
+      }
+    });
 
     // 少しでも下にスクロールしたら消す。上に戻っても、再び表示することはない。
     scroller.addEventListener("scroll", () => {
