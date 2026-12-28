@@ -136,7 +136,7 @@ const titleId = `${id}-title`;
     // 画面の幅が小数だと `pc` にも `sp` にも当てはまらないことがあるので、こちらを基本にする。
     grid-template:
       "title close" auto
-      "body body" minmax(0, 1fr) / 1fr auto;
+      "body body" minmax(0, 1fr) / minmax(0, 1fr) auto;
     align-items: center;
 
     // 左から、見出し・本文・閉じるボタン。本文は読みやすい幅までにして、余りは見出し側に回す。
@@ -223,6 +223,8 @@ const titleId = `${id}-title`;
     margin: 0;
     padding: fluid(36, 64) 0 0 fluid(28, 112);
     color: $color-accent;
+    // 文字を拡大しても閉じるボタンが画面の外に出ないように、入りきらない見出しは単語の途中でも折り返す
+    overflow-wrap: anywhere;
 
     @include sp {
       padding: 0 0 0 1.25rem;
