@@ -218,6 +218,12 @@ import NavigationMenu from "./NavigationMenu.astro";
       const link = event.target.closest("a");
       if (link === null) return;
 
+      // 閉じ始めたあとは、どの項目も選べないようにする
+      if (drawer.hasAttribute("data-closing")) {
+        event.preventDefault();
+        return;
+      }
+
       const section =
         link.pathname === location.pathname && link.hash !== ""
           ? document.getElementById(link.hash.slice(1))
@@ -236,7 +242,6 @@ import NavigationMenu from "./NavigationMenu.astro";
       }
 
       event.preventDefault();
-      if (drawer.hasAttribute("data-closing")) return;
       if (canSplit()) {
         void closeAtSection(link.hash, section);
       } else {
