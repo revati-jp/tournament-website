@@ -19,7 +19,7 @@ export const QUALIFIER_TIMETABLE = {
       label: "予選 DAY2",
       date: "2027-01-17",
       events: [
-        { start: "14:00", end: "17:00", label: "ダブルエリミネーション" },
+        { start: "14:00", end: "17:00", label: "シングルエリミネーション" },
       ],
     },
   ],
