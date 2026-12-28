@@ -1,0 +1,10 @@
+# 静的ファイルに付けるレスポンスヘッダー（Cloudflare Workers の設定）
+# https://developers.cloudflare.com/workers/static-assets/headers/
+
+# フォントは 1 ページで数十個に分かれているので、再訪のたびに確認し直さずに済むようにする。
+# ファイル名は取得元の URL のハッシュなので、フォントの取得元が新しい版の URL に変われば、ここでの URL も変わる。
+#
+# この設定は 404 の応答にも適用される。デプロイの途中などに一時的に出た 404 が残ると、CSS や JavaScript では
+# 表示が崩れたままになるので、`/_astro/*` 全体には広げない。
+/_astro/fonts/*
+  Cache-Control: public, max-age=2592000

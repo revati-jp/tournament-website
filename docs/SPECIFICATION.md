@@ -50,6 +50,7 @@
 ├── pnpm-lock.yaml
 ├── pnpm-workspace.yaml
 ├── public — 静的ファイル
+│   └── _headers — 静的ファイルに付けるレスポンスヘッダー（フォントのキャッシュ）
 ├── scripts — ビルドやデプロイ用のスクリプト
 ├── src
 │   ├── assets
