@@ -491,6 +491,11 @@ import NavigationMenu from "./NavigationMenu.astro";
     @include desktop {
       display: none;
     }
+
+    // 押しても開けないので表示しない。フッターに同じ項目がある
+    @media (scripting: none) {
+      display: none;
+    }
   }
 
   .menu-button {
