@@ -1,0 +1,24 @@
+@use "sass:math";
+
+// px 値を rem に変換する。（このファイルの中だけで使う）
+@function -rem($px) {
+  @return math.div($px, 16) * 1rem;
+}
+
+// 画面幅に合わせてなめらかに変わる長さ。文字サイズ・余白・幅に使う。
+//
+// 画面幅が `$from` 以下なら `$min`、`$to` 以上なら `$max`、その間は幅に比例する。
+// 引数はすべて px 値（単位なし）で、結果は rem になる。
+// 既定の範囲は PC レイアウトの下限（1024px）からデザインカンプの幅（1920px）まで。
+@function fluid($min, $max, $from: 1024, $to: 1920) {
+  $slope: math.div($max - $min, $to - $from);
+  $intercept: $min - $slope * $from;
+  @return clamp(
+    #{-rem($min)},
+    #{-rem($intercept)} + #{$slope * 100}vw,
+    #{-rem($max)}
+  );
+}
+
+// コンテンツ領域の左右の余白（PC レイアウト）
+$content-padding-inline: fluid(28, 53);

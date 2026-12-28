@@ -1,0 +1,174 @@
+---
+import { NAV_ITEMS } from "../../constants/navigation";
+
+// ページを開いた直後（スクロール前）は、ページの先頭（`#top`）を指す項目を現在地にしておく。
+// スクロールしたあとの現在地は、下の script が更新する。
+const initialCurrentHref = `${Astro.url.pathname}#top`;
+---
+
+{
+  // ナビゲーションの項目の一覧。表示中のセクションを指す項目を、現在地として強調する。
+  // 現在地は aria-current で表し、見た目（style）も更新（script）もこの属性だけを見る。
+  //
+  // 現在地を示す点は、項目ごとに持たせず、一覧に 1 つだけ置く。
+  // 現在地が変わると、その 1 つの点が項目のあいだを移動する。
+}
+<nav aria-label="メインメニュー">
+  <ul>
+    {NAV_ITEMS.map((item) => (
+      <li>
+        <a
+          href={item.href}
+          data-nav-link
+          aria-current={item.href === initialCurrentHref ? "true" : undefined}
+        >
+          {item.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+  <span class="indicator" data-nav-indicator aria-hidden="true" hidden></span>
+</nav>
+
+<script>
+  // 表示中のセクションを指す項目を、現在地（aria-current）にし、現在地を示す点をその項目へ動かす。
+  // 対象は、このページ内のセクションを指す項目だけ。
+
+  /** セクションの上端がこの位置（画面の高さに対する割合）より上に来たら、そのセクションを現在地とみなす。 */
+  const CURRENT_LINE_RATIO = 0.4;
+
+  const targets = [
+    ...document.querySelectorAll<HTMLAnchorElement>("[data-nav-link]"),
+  ].flatMap((link) => {
+    if (link.pathname !== location.pathname) return [];
+    const section = document.getElementById(link.hash.slice(1));
+    return section === null ? [] : [{ link, section }];
+  });
+
+  const indicators = document.querySelectorAll<HTMLElement>(
+    "[data-nav-indicator]",
+  );
+
+  /** 現在地を示す点を、同じ一覧の中の現在地の項目の高さへ動かす。現在地が無ければ隠す。 */
+  function moveIndicator(indicator: HTMLElement) {
+    const link =
+      indicator.parentElement?.querySelector<HTMLElement>("[aria-current]") ??
+      null;
+
+    indicator.hidden = link === null;
+    if (link !== null) {
+      const center = link.offsetTop + link.offsetHeight / 2;
+      indicator.style.translate = `0 ${center}px`;
+    }
+  }
+
+  function updateCurrent() {
+    // ページの末尾では、判定線に届かない短いセクションも現在地にできるよう、最後の項目を現在地にする。
+    const isAtBottom =
+      document.documentElement.scrollHeight - 1 <=
+      window.scrollY + window.innerHeight;
+    const line = isAtBottom
+      ? Infinity
+      : window.innerHeight * CURRENT_LINE_RATIO;
+
+    // 項目はページ内の並び順どおりなので、判定線より上にある最後のセクションが現在地。
+    const current = targets.findLast(
+      ({ section }) => section.getBoundingClientRect().top <= line,
+    )?.section;
+
+    for (const { link, section } of targets) {
+      if (section === current) {
+        link.setAttribute("aria-current", "true");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    }
+
+    indicators.forEach(moveIndicator);
+  }
+
+  if (0 < targets.length) {
+    updateCurrent();
+    // scroll と resize は 1 フレームに 1 回までしか発火しないので、間引かずにそのまま更新する
+    window.addEventListener("scroll", updateCurrent, { passive: true });
+    window.addEventListener("resize", updateCurrent);
+
+    // 表示されていない一覧では、項目の位置を測れない。
+    // 一覧が表示されたとき（閉じていたドロワーメニューが開いたとき）に、点を置き直す。
+    const listObserver = new ResizeObserver(() => {
+      for (const indicator of indicators) {
+        // 現在地が変わったわけではないので、移動の動きは付けずにその場へ置く
+        indicator.style.transition = "none";
+        moveIndicator(indicator);
+        // 動きを戻す前に、ここまでのスタイルを確定させる
+        void indicator.offsetHeight;
+        indicator.style.transition = "";
+      }
+    });
+    for (const indicator of indicators) {
+      if (indicator.parentElement !== null) {
+        listObserver.observe(indicator.parentElement);
+      }
+    }
+  }
+</script>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  nav {
+    // 現在地を示す点の位置の基準
+    position: relative;
+  }
+
+  a {
+    @include font-funnel-display-700;
+    display: block;
+    // 項目の間隔は、デザイン（画面の高さ 1280px）での値を上限に、画面の高さに合わせて縮める
+    padding-block: clamp(6px, 12 / 1280 * 100svh, 12px);
+    // 現在地を示す点のぶんを空ける
+    padding-left: 25px;
+    font-size: 28px;
+    line-height: 1;
+    color: $color-text;
+    text-decoration: none;
+    transition: color 0.2s ease;
+
+    @include desktop {
+      padding-left: 20px;
+      font-size: 22px;
+    }
+
+    &:hover,
+    &[aria-current] {
+      color: $color-accent;
+    }
+  }
+
+  // 現在地を示す点。縦の位置（translate）は script が設定する。
+  .indicator {
+    $size: 6px;
+
+    position: absolute;
+    // 点の中心を、一覧の上端に合わせておく
+    top: -$size * 0.5;
+    left: 3px;
+    width: $size;
+    height: $size;
+    border-radius: 50%;
+    background-color: $color-accent;
+    // 点の上をクリックしても、下にある項目が反応するようにする
+    pointer-events: none;
+    transition: translate 0.2s cubic-bezier(0.65, 0, 0.35, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+</style>

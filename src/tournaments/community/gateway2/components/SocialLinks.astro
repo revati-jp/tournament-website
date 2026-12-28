@@ -1,0 +1,50 @@
+---
+import { Image } from "astro:assets";
+import { SOCIAL_LINKS } from "../constants/navigation";
+---
+
+{/* REVATI のウェブサイトや SNS へのリンクの一覧。ナビゲーションメニューとフッターで使う。 */}
+<ul>
+  {SOCIAL_LINKS.map((item) => (
+    <li>
+      <a href={item.href} target="_blank" rel="noopener noreferrer">
+        {/* SVG は拡大しても粗くならないので、高解像度用の画像を作らない */}
+        <Image
+          src={item.icon}
+          alt={item.label}
+          class="icon"
+          height={item.height}
+          style={`--height: ${item.height}px`}
+          densities={item.icon.format === "svg" ? undefined : [1, 2]}
+        />
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style lang="scss">
+  // 大きさは、置く側で `--social-links-scale`（倍率。既定は 1）を指定して変えられる
+  ul {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: calc(15px * var(--social-links-scale, 1));
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    display: block;
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+
+  .icon {
+    display: block;
+    width: auto;
+    height: calc(var(--height) * var(--social-links-scale, 1));
+  }
+</style>

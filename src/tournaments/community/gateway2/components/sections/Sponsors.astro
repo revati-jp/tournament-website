@@ -1,0 +1,137 @@
+---
+import SponsorDialog from "../sponsors/SponsorDialog.astro";
+import SponsorLogo from "../sponsors/SponsorLogo.astro";
+import Panel from "../ui/Panel.astro";
+import SectionTitle from "../ui/SectionTitle.astro";
+import SubHeading from "../ui/SubHeading.astro";
+import { ORGANIZERS, PARTNERS, SPONSORS } from "../../constants/sponsors";
+
+const GROUPS = [
+  { title: "スポンサー", label: "Sponsor", kind: "sponsors", items: SPONSORS },
+  { title: "パートナー", label: "Partner", kind: "partners", items: PARTNERS },
+  { title: "運営", label: "Organizer", kind: "organizers", items: ORGANIZERS },
+].map(({ items, ...group }) => ({
+  ...group,
+  items: items.map((sponsor, index) => ({
+    ...sponsor,
+    label: group.label,
+    dialogId: `${group.kind}-dialog-${index}`,
+  })),
+}));
+---
+
+<section id="sponsors">
+  <SectionTitle en="Sponsors & Partners" ja="スポンサー・パートナー" />
+
+  <div class="panel-wrapper">
+    <Panel>
+      <div class="container">
+        <div class="groups">
+          {GROUPS.map((group) => (
+            <div class={group.kind}>
+              <SubHeading>{group.title}</SubHeading>
+              <ul>
+                {group.items.map(({ name, logo, details, dialogId }) => (
+                  <li>
+                    <SponsorLogo
+                      name={name}
+                      logo={logo}
+                      dialogId={details === undefined ? undefined : dialogId}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Panel>
+  </div>
+
+  {GROUPS.flatMap((group) => group.items).map(
+    ({ label, name, logo, details, dialogId }) =>
+      details !== undefined && (
+        <SponsorDialog
+          id={dialogId}
+          label={label}
+          name={name}
+          logo={logo}
+          details={details}
+        />
+      ),
+  )}
+</section>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  // パートナーと運営のあいだ
+  $group-gap: fluid(24, 44);
+  // 運営のロゴのあいだ
+  $logo-gap: fluid(12, 18);
+
+  .panel-wrapper {
+    margin-top: fluid(32, 44);
+
+    @include mobile {
+      margin-top: 1.5rem;
+    }
+  }
+
+  // 並べ方を、画面ではなくこの入れ物の幅で切り替える（コンテナクエリ）。
+  // サイドバーの有無で、同じ画面の幅でも、ロゴを並べられる幅が大きく変わるため
+  .container {
+    container-type: inline-size;
+    // Cast のカードを並べる幅とそろえる
+    max-width: 68rem;
+    margin: 0 auto;
+  }
+
+  .groups {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: fluid(38, 61) $group-gap;
+
+    @include mobile {
+      row-gap: 2.25rem;
+    }
+
+    // 上の行にスポンサー、下の行にパートナー（1 枠）と運営（2 枠）を置く。
+    // 下の行の 3 枠が同じ幅になるように、パートナーの幅を決める
+    @container (min-width: 30rem) {
+      grid-template-columns:
+        calc((100% - #{$group-gap} - #{$logo-gap}) / 3)
+        minmax(0, 1fr);
+    }
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $logo-gap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  // 狭い幅では、パートナーや運営より大きく見えるように、1 列にする
+  .sponsors ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  @container (min-width: 30rem) {
+    .sponsors {
+      grid-column: 1 / -1;
+
+      ul {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: fluid(28, 66);
+      }
+    }
+
+    .partners ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

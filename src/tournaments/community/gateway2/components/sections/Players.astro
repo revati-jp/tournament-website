@@ -1,0 +1,109 @@
+---
+import TeamCard from "../players/TeamCard.astro";
+import FadeIn from "../ui/FadeIn.astro";
+import SectionTitle from "../ui/SectionTitle.astro";
+import { TEAMS } from "../../constants/teams";
+
+/** 本戦出場チームが決まっているか。決まるまでは、カードの代わりに案内を表示する。 */
+const isAnnounced = 0 < TEAMS.length;
+---
+
+<section id="players" class:list={{ pending: !isAnnounced }}>
+  <SectionTitle en="Players" ja="本戦出場選手" />
+
+  {isAnnounced ? (
+    <ul class="teams">
+      {TEAMS.map((team) => (
+        <li>
+          <TeamCard team={team} />
+        </li>
+      ))}
+    </ul>
+  ) : (
+    // 本戦出場チームが決まるまでの案内
+    <FadeIn>
+      <p class="notice">
+        <strong>本戦出場チームは後日発表</strong>
+        <span>予選 DAY2の終了後に、本戦へ進む8チームをここで紹介します。</span>
+      </p>
+    </FadeIn>
+  )}
+</section>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  .teams {
+    box-sizing: content-box;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: fluid(16, 24) fluid(18, 30);
+    // カードの幅の上限は約 650px。モックアップ（約 740px）は大きすぎ、560px では選手 1 人ぶんの幅が狭いので、その中間にする。
+    // 広い画面では、両側に余白ができる
+    max-width: 83rem;
+    margin: fluid(36, 52) auto 0;
+    padding: 0 $content-padding-inline fluid(24, 40);
+    list-style: none;
+
+    @include mobile {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.875rem;
+      max-width: 40.625rem;
+      margin-top: 2rem;
+      padding: 0 1.25rem 1.25rem;
+    }
+  }
+
+  // 案内だけではセクションが低くなり、ナビゲーションで Players を選んでも、
+  // 次のセクションが現在地になってしまう（`components/navigation/NavList.astro` は、
+  // 画面の上から 40% の位置より上に来たセクションを現在地とみなす）。
+  // そのため、案内を表示しているあいだは、セクションの高さを確保する。
+  .pending {
+    box-sizing: border-box;
+    min-height: 45svh;
+    padding-bottom: fluid(24, 40);
+
+    @include mobile {
+      padding-bottom: 1.25rem;
+    }
+  }
+
+  // 本戦出場チームが決まるまでの案内。チームカード（`components/players/TeamCard.astro`）と同じ枠にする
+  .notice {
+    box-sizing: border-box;
+    display: grid;
+    gap: 0.5em;
+    width: min(40rem, 100% - 2 * $content-padding-inline);
+    margin: fluid(36, 52) auto 0;
+    padding: fluid(28, 40) fluid(20, 32);
+    border: 3px solid $color-accent;
+    border-radius: 0.625rem;
+    line-height: 1.6;
+    text-align: center;
+    background-color: $color-pale-background;
+
+    @include mobile {
+      width: calc(100% - 2.5rem);
+      margin-top: 2rem;
+      padding: 1.5rem 1rem;
+    }
+
+    strong {
+      @include font-mixed-700;
+      font-size: fluid(20, 28);
+      line-height: 1.3;
+      color: $color-accent;
+
+      @include mobile {
+        font-size: 1.125rem;
+      }
+    }
+
+    span {
+      @include font-mixed-400;
+      // 単語の途中や、最後の 1〜2 文字だけでの折り返しを避ける（対応ブラウザのみ）
+      word-break: auto-phrase;
+      text-wrap: pretty;
+    }
+  }
+</style>

@@ -1,0 +1,219 @@
+---
+import { Font } from "astro:assets";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import TournamentAnnouncementBar from "@components/TournamentAnnouncementBar.astro";
+import { WEBSITE_BASE_URL } from "@utils";
+import Footer from "../components/Footer.astro";
+import Drawer from "../components/navigation/Drawer.astro";
+import Sidebar from "../components/navigation/Sidebar.astro";
+import { BASE_PATH, TOURNAMENT } from "../constants/tournament";
+
+import keyVisual from "../assets/kv.webp";
+
+interface Props {
+  title: string;
+  meta: {
+    description: string;
+  };
+  seo?: {
+    noindex?: boolean;
+    disableCanonical?: boolean;
+  };
+}
+
+const { title, meta, seo } = Astro.props;
+
+const absThumbnailPath = WEBSITE_BASE_URL + keyVisual.src;
+---
+
+<BaseLayout
+  title={title}
+  siteName={TOURNAMENT.label}
+  description={meta.description}
+  noindex={seo?.noindex ?? false}
+  disableCanonical={seo?.disableCanonical ?? false}
+>
+  <Fragment slot="head">
+    <meta name="thumbnail" content={absThumbnailPath} />
+
+    {/* ↓ Sass 変数 `$color-accent`（`styles/_color.scss`） */}
+    <meta name="theme-color" content="#e4ff00" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image" content={absThumbnailPath} />
+
+    <Font cssVariable="--font-line-seed-jp" />
+    <Font cssVariable="--font-funnel-display" />
+    <Font cssVariable="--font-bbh-bogle" />
+    <Font cssVariable="--font-line-seed-jp-800" />
+    {/* favicon は `public/images/<大会種類>/<大会>/` に置く */}
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href={`/images${BASE_PATH}/favicon-32x32.png`}
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="16x16"
+      href={`/images${BASE_PATH}/favicon-16x16.png`}
+    />
+  </Fragment>
+
+  <div class="layout">
+    {/* キーボード操作でナビゲーションを飛ばすためのリンク。最初にフォーカスが当たるよう、先頭に置く */}
+    <a href="#main-content" class="skip-link">
+      コンテンツへ進む
+    </a>
+    <Sidebar />
+    <div class="content">
+      <TournamentAnnouncementBar tournament={TOURNAMENT} />
+      {/* ハンバーガーボタンをお知らせバーの下に置くため、バーのすぐ後ろに置く */}
+      <Drawer />
+      <main id="main-content">
+        <slot />
+      </main>
+      <Footer />
+    </div>
+  </div>
+
+  <script>
+    // ページ内のセクションを指すリンクでは、いまの URL のクエリを残したまま、`#…` の部分だけで移動する。
+    //
+    // メニューのリンク先は `/community/gateway2#cast` のように、クエリのない URL で書いてある。
+    // いまの URL にクエリ（`?utm_source=…` など）が付いていると、ブラウザは別のページへの移動とみなして
+    // 再読み込みするため、代わりにここで移動させる。
+    document.addEventListener("click", (event) => {
+      // ドロワーメニューの項目は、`Drawer.astro` が先に処理している
+      if (event.defaultPrevented || !(event.target instanceof Element)) return;
+
+      const link = event.target.closest("a");
+      if (
+        link === null ||
+        link.hash === "" ||
+        link.search !== "" ||
+        link.origin !== location.origin ||
+        link.pathname !== location.pathname
+      ) {
+        return;
+      }
+      // サーバーの障害中は、ホームの URL のままエラーページが表示され、移動先のセクションがない。
+      // その場合はブラウザに任せる。いまの URL にクエリがあればホームを読み込み直すが、
+      // なければ読み込み直さない（読み込み直すには「ホームへ戻る」ボタンを使う）。
+      if (document.getElementById(link.hash.slice(1)) === null) return;
+
+      const opensNewTab =
+        link.target === "_blank" ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey;
+      if (opensNewTab) return;
+
+      event.preventDefault();
+      location.assign(link.hash);
+    });
+  </script>
+</BaseLayout>
+
+<style lang="scss">
+  @use "../styles" as *;
+
+  :global(*) {
+    scrollbar-color: $color-accent $color-pale-background;
+    // ヘッダーナビゲーションが上部にないため、今回は恐らく不要
+    // scroll-margin-top: calc($header-height + 12px);
+  }
+
+  :global(:focus-visible) {
+    outline: 3px solid #ffc400;
+    outline-offset: 3px;
+  }
+
+  :global(::selection) {
+    color: $color-background;
+    background: $color-accent;
+  }
+
+  :global(a) {
+    color: $color-accent;
+  }
+
+  :global(html) {
+    background-color: $color-background;
+    scroll-behavior: smooth;
+
+    @media (prefers-reduced-motion: reduce) {
+      scroll-behavior: auto;
+    }
+  }
+
+  .layout {
+    @include font-mixed-700;
+    font-style: normal;
+    font-optical-sizing: auto;
+    color: $color-text;
+
+    // 左にサイドバー（PC のみ）、右にコンテンツを並べる。
+    // サイドバーを画面の高さいっぱいに保つため、お知らせバーはコンテンツ側に置く。
+    display: flex;
+    min-height: 100svh;
+  }
+
+  // ふだんは画面の上に隠しておき、キーボード操作でフォーカスが当たったときだけ表示する
+  .skip-link {
+    position: fixed;
+    z-index: 102;
+    top: 0;
+    left: 0;
+    padding: 18px 40px;
+    border-radius: 0 0 12px 0;
+    font-size: 18px;
+    line-height: 1;
+    color: $color-background;
+    background-color: $color-accent;
+    text-decoration: none;
+    transform: translateY(-100%);
+    transition: transform 0.3s ease;
+
+    &:focus-visible {
+      transform: none;
+      // 画面の端で切れないよう、フォーカスの枠は内側に描く
+      outline-color: $color-background;
+      outline-offset: -8px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    // 印刷では、隠しているボタンが各ページの端に現れて本文に重なるので、取り除く
+    @media print {
+      display: none;
+    }
+  }
+
+  .content {
+    flex: 1;
+    // 幅の広い内容があっても、サイドバーを押し縮めたり横にはみ出したりしないようにする
+    min-width: 0;
+
+    // お知らせバーの高さは折り返しや非表示で変わるため、main が残りの高さを埋める
+    display: flex;
+    flex-direction: column;
+  }
+
+  main {
+    flex: 1;
+    font-size: 1rem;
+
+    @include wide {
+      font-size: 1.125rem;
+    }
+
+    @include mobile {
+      font-size: 0.875rem;
+    }
+  }
+</style>

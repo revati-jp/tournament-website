@@ -1,0 +1,170 @@
+---
+import Panel from "../ui/Panel.astro";
+import SubHeading from "../ui/SubHeading.astro";
+
+// TODO: 前回大会の映像。表示を戻す前に、今回の大会の映像に差し替える。
+// 圧縮の方法は、`docs/tournaments/community/gateway2/concept.md` の「動画の圧縮」を参照。
+import teaserAv1 from "../../assets/concept/teaser_av1.mp4";
+import teaserH264 from "../../assets/concept/teaser_h264.mp4";
+import teaserPoster from "../../assets/concept/teaser_poster.webp";
+---
+
+{
+  // ティザー映像。画面に入ると読み込んで再生し、画面から出ると止める。
+  // 背景にも、同じ映像をぼかして流す。
+}
+<Panel>
+  <div class="backdrop" aria-hidden="true">
+    {/* ぼかして表示するので、解像度は低くてよい */}
+    <canvas width="160" height="90" data-teaser-backdrop></canvas>
+  </div>
+
+  <SubHeading>Teaser Movie</SubHeading>
+  {/* 映像に音声はない。source は上にあるものほど優先されるので、ファイルの小さい AV1 を先に書く。 */}
+  {/* 操作ボタン（controls）は、自動で再生できるときは script で消す。 */}
+  <video
+    width="854"
+    height="480"
+    poster={teaserPoster.src}
+    aria-label="ティザー映像"
+    preload="none"
+    controls
+    loop
+    muted
+    playsinline
+    data-teaser-movie
+  >
+    <source src={teaserAv1} type='video/mp4; codecs="av01.0.04M.08"' />
+    <source src={teaserH264} type='video/mp4; codecs="avc1.640028"' />
+  </video>
+</Panel>
+
+<script>
+  /**
+   * 映像を丸ごと読み込んで、video に設定する。
+   *
+   * iOS の Safari は、Range リクエストに対応していないサーバーの映像を再生できない。
+   * Cloudflare Workers の静的ファイルの配信は対応していないので、Blob にしてから渡す。
+   * 失敗したときは例外を投げる。
+   */
+  async function loadMovie(video: HTMLVideoElement) {
+    const source = [...video.querySelectorAll("source")].find(
+      ({ type }) => video.canPlayType(type) !== "",
+    );
+    if (source === undefined) throw new Error("対応している形式がない");
+
+    const response = await fetch(source.src);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    video.src = URL.createObjectURL(await response.blob());
+  }
+
+  /** 映像のコマが進むたびに、同じコマを背景の canvas に描く。 */
+  function mirrorToBackdrop(
+    video: HTMLVideoElement,
+    canvas: HTMLCanvasElement,
+  ) {
+    // 対応していないブラウザ（Firefox 131 以前など）では、背景の映像だけを省く
+    if (!("requestVideoFrameCallback" in video)) return;
+
+    const context = canvas.getContext("2d");
+    if (context === null) return;
+
+    const draw = () => {
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      video.requestVideoFrameCallback(draw);
+    };
+    video.requestVideoFrameCallback(draw);
+  }
+
+  function setUpTeaser(video: HTMLVideoElement, canvas: HTMLCanvasElement) {
+    let loading: Promise<void> | undefined;
+    let isVisible = false;
+    // 画面に入ったときに再生するかどうか。利用者が自分で止めたあとは、勝手に再生しない。
+    let shouldPlay = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // 操作ボタンは、自動で再生しないときだけ、読み込みが終わってから表示する。
+    // 先に表示すると、読み込み中に始めた再生が、video.src の設定で中断される。
+    video.controls = false;
+
+    const observer = new IntersectionObserver(
+      async ([entry]) => {
+        isVisible = entry.isIntersecting;
+
+        if (!isVisible) {
+          if (!video.paused) {
+            shouldPlay = true;
+            video.pause();
+          }
+          return;
+        }
+
+        try {
+          loading ??= loadMovie(video);
+          await loading;
+        } catch (error) {
+          console.warn("ティザー映像の読み込みに失敗:", error);
+          // 次に画面に入ったときに、読み込み直す
+          loading = undefined;
+          video.controls = true;
+          return;
+        }
+
+        if (!shouldPlay) video.controls = true;
+        // 読み込んでいるあいだに画面から出ていたら、次に入ったときに再生する
+        if (!isVisible || !shouldPlay) return;
+
+        shouldPlay = false;
+        video.play().catch((error: unknown) => {
+          // 再生が始まる前に画面から出て、止めただけ
+          if (error instanceof DOMException && error.name === "AbortError")
+            return;
+          // 省電力モードなどで自動再生が拒否されたら、操作ボタンを出して利用者に任せる
+          video.controls = true;
+        });
+      },
+      { threshold: 0.25 },
+    );
+
+    mirrorToBackdrop(video, canvas);
+    observer.observe(video);
+  }
+
+  const video = document.querySelector<HTMLVideoElement>("[data-teaser-movie]");
+  const canvas = document.querySelector<HTMLCanvasElement>(
+    "[data-teaser-backdrop]",
+  );
+  if (video !== null && canvas !== null) setUpTeaser(video, canvas);
+</script>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  .backdrop {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    // ぼかしがパネルの外にはみ出さないようにする
+    overflow: hidden;
+    // 映像の明るさだけを、パネルの背景色にうっすら足す
+    mix-blend-mode: screen;
+    opacity: 0.2;
+    pointer-events: none;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) blur(10px);
+    // ぼかしで薄くなる縁を、パネルの外に出す
+    scale: 1.05;
+  }
+
+  video {
+    display: block;
+    width: min(53.375rem, 100%);
+    height: auto;
+    margin: 0 auto fluid(8, 24);
+  }
+</style>

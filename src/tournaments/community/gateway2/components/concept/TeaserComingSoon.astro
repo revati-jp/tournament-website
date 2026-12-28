@@ -1,0 +1,31 @@
+---
+import Panel from "../ui/Panel.astro";
+import SubHeading from "../ui/SubHeading.astro";
+---
+
+{/* ティザー映像が用意できるまでの案内。用意できたら `TeaserMovie.astro` に戻す。 */}
+<Panel>
+  <SubHeading>Teaser Movie</SubHeading>
+  <p>近日公開</p>
+</Panel>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  // 差し替えても高さが変わらないように、映像（`TeaserMovie.astro`）と同じ大きさにする
+  p {
+    @include font-mixed-700;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    width: min(53.375rem, 100%);
+    aspect-ratio: 854 / 480;
+    margin: 0 auto fluid(8, 24);
+    border: 3px solid $color-accent;
+    border-radius: 0.625rem;
+    font-size: fluid(28, 44);
+    line-height: 1.3;
+    color: $color-accent;
+    background-color: $color-pale-background;
+  }
+</style>

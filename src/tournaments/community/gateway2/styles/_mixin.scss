@@ -1,0 +1,82 @@
+// フォント "LINE Seed JP"
+//
+// 日本語用。（太さ 700）
+@mixin font-line-seed-jp-700() {
+  font-family: var(--font-line-seed-jp), sans-serif;
+  font-weight: 700;
+}
+
+// フォント "Funnel Display"
+//
+// 英語用。（太さ 700）
+@mixin font-funnel-display-700() {
+  font-family: var(--font-funnel-display), sans-serif;
+  font-weight: 700;
+}
+
+// 和欧混植（太さ 700）
+//
+// 英数字は "Funnel Display"、日本語は "LINE Seed JP" で表示する。基本のフォント。
+@mixin font-mixed-700() {
+  font-family: var(--font-funnel-display), var(--font-line-seed-jp), sans-serif;
+  font-weight: 700;
+}
+
+// 和欧混植（太さ 400）
+//
+// 表の内容や説明文など、長めの文章に使う。
+@mixin font-mixed-400() {
+  font-family: var(--font-funnel-display), var(--font-line-seed-jp), sans-serif;
+  font-weight: 400;
+}
+
+// 和欧混植（チームカードの背景の文字用）
+//
+// 英数字は "BBH Bogle"（太さは 400 だけ）、日本語は "LINE Seed JP"（太さ 800）で表示する。
+// 太さ 800 は、背景の文字に使う文字だけを、別の変数で読み込んでいる（`astro.config.mjs`）。
+@mixin font-mixed-bbh-bogle() {
+  font-family:
+    var(--font-bbh-bogle), var(--font-line-seed-jp-800),
+    var(--font-line-seed-jp), sans-serif;
+  font-weight: 800;
+  // "BBH Bogle" には太さ 800 がないので、ブラウザーが機械的に太らせないようにする
+  font-synthesis-weight: none;
+}
+
+// サイドバーの有無と、コンテンツのレイアウトの切り替え
+//
+// 全体共通の `pc` / `sp`（788px）は使わない。788〜1023px には、縦向きのタブレットのほか、
+// 開いた折りたたみスマートフォンや横向きの大型スマートフォン（幅は最大で約 1010px）が入る。
+// サイドバーを出すとコンテンツが狭くなり、画面の高さも足りなくなるため、ドロワーメニューにする。
+$bp-desktop: 1024px;
+
+// 広い画面で、本文・表・ボタンを一回り大きくする幅
+$bp-wide: 1600px;
+
+@mixin desktop {
+  @media screen and (min-width: $bp-desktop) {
+    @content;
+  }
+}
+
+@mixin mobile {
+  @media screen and (max-width: #{$bp-desktop - 1}) {
+    @content;
+  }
+}
+
+@mixin wide {
+  @media screen and (min-width: $bp-wide) {
+    @content;
+  }
+}
+
+// キービジュアル（`components/ui/KeyVisual.astro`）が縦長のとき。スマートフォンのデザインに切り替える。
+//
+// サイドバーの有無で領域の形が変わるため、画面の幅ではなく、キービジュアルの縦横比で判断する。
+// `KeyVisual` の中に置いた要素で使う。
+@mixin key-visual-portrait {
+  @container key-visual (max-aspect-ratio: 1 / 1) {
+    @content;
+  }
+}

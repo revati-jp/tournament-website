@@ -1,0 +1,78 @@
+---
+import type { InfoRow } from "../../types";
+
+interface Props {
+  rows: readonly InfoRow[];
+}
+
+const { rows } = Astro.props;
+---
+
+{/* 項目名と内容を並べた表 */}
+<dl class="table">
+  {rows.map((row) => (
+    <div class="row">
+      <dt>{row.label}</dt>
+      <dd>{row.value}</dd>
+    </div>
+  ))}
+</dl>
+
+<style lang="scss">
+  @use "../../styles" as *;
+
+  $border: 1px solid rgba($color-text, 0.5);
+
+  .table {
+    width: min(60rem, 100%);
+    margin: 0 auto;
+    border-bottom: $border;
+    font-size: 1rem;
+
+    @include wide {
+      font-size: 1.125rem;
+    }
+
+    @include mobile {
+      font-size: 0.875rem;
+    }
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    align-items: center;
+    min-height: 3.5rem;
+    box-sizing: border-box;
+    padding: 0.625rem 0.625rem 0.625rem 1.5rem;
+    border-top: $border;
+
+    @include wide {
+      grid-template-columns: 9.5rem minmax(0, 1fr);
+      min-height: 4rem;
+      padding-left: 2rem;
+    }
+
+    @include mobile {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.25rem;
+      min-height: 0;
+      padding: 0.75rem 0.625rem;
+    }
+  }
+
+  dt {
+    @include mobile {
+      color: $color-accent;
+    }
+  }
+
+  dd {
+    @include font-mixed-400;
+    margin: 0;
+    line-height: 1.4;
+    // 単語の途中や、最後の 1〜2 文字だけでの折り返しを避ける（対応ブラウザのみ）
+    word-break: auto-phrase;
+    text-wrap: pretty;
+  }
+</style>

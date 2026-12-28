@@ -8,6 +8,8 @@ import {
   getLatestTournament,
   getPathToErrorPage,
 } from "./src/constants/tournaments.ts";
+import { TEAMS } from "./src/tournaments/community/gateway2/constants/teams.ts";
+import { collectWideCharacters } from "./src/tournaments/community/gateway2/utils/watermark.ts";
 import { collectLicenses } from "./scripts/collect-licenses.ts";
 import { SCSS_PRELUDE } from "./svelte.config.js";
 
@@ -59,6 +61,21 @@ function licensesJson() {
   };
 }
 
+/** gateway2 のチームカードの背景の文字に使う、全角の文字。 */
+const watermarkCharacters = collectWideCharacters(TEAMS);
+
+/**
+ * LINE Seed JP の太さ 800。背景の文字に使う文字だけを読み込む。
+ *
+ * 日本語のフォントは 100 個以上のファイルに分かれていて、太さを 1 つ足すと、
+ * その数だけの `@font-face` が全ページの HTML に入る（約 95KB）。数文字のために足すには大きすぎる。
+ *
+ * 使う文字がないあいだ（表示するチームが空のとき）も、設定は外さず、仮の 1 文字を渡す。
+ * 設定の有無で `<Font>` の型やスタイルを切り替えずに済ませるため。読み込まれるのは `@font-face` 1 個だけ。
+ */
+const LINE_SEED_JP_800_GLYPHS =
+  0 < watermarkCharacters.length ? watermarkCharacters.join("") : "あ";
+
 // https://astro.build/config
 export default defineConfig({
   trailingSlash: "never",
@@ -66,7 +83,7 @@ export default defineConfig({
     {
       name: "Noto Sans JP",
       cssVariable: "--font-noto-sans-jp",
-      provider: fontProviders.fontsource(),
+      provider: fontProviders.google(),
       subsets: ["japanese", "latin"],
     },
     {
@@ -80,6 +97,40 @@ export default defineConfig({
       cssVariable: "--font-sofia-sans-extra-condensed",
       provider: fontProviders.fontsource(),
       weights: [800, 900],
+    },
+    {
+      name: "LINE Seed JP",
+      cssVariable: "--font-line-seed-jp",
+      provider: fontProviders.google(),
+      subsets: ["japanese", "latin"],
+      weights: [400, 700],
+    },
+    {
+      name: "LINE Seed JP",
+      cssVariable: "--font-line-seed-jp-800",
+      provider: fontProviders.google(),
+      weights: [800],
+      options: { experimental: { glyphs: [LINE_SEED_JP_800_GLYPHS] } },
+      // 載っていない文字を、後ろに続けたふつうの LINE Seed JP で表示できるようにする
+      fallbacks: [],
+    },
+    {
+      name: "Funnel Display",
+      cssVariable: "--font-funnel-display",
+      provider: fontProviders.fontsource(),
+      weights: [400, 700],
+      // 和欧混植で、後ろに日本語のフォントを続けられるようにする。
+      // 既定の `sans-serif` があると、日本語がそこで表示されてしまう。
+      fallbacks: [],
+    },
+    {
+      name: "BBH Bogle",
+      cssVariable: "--font-bbh-bogle",
+      provider: fontProviders.google(),
+      subsets: ["latin"],
+      weights: [400],
+      // Funnel Display と同じく、後ろに日本語のフォントを続けられるようにする。
+      fallbacks: [],
     },
   ],
   vite: {
