@@ -26,7 +26,8 @@ const { startDate, endDate } = TOURNAMENT;
         {/* 開始日と終了日が同じ月なので、終了日は日だけを表示する */}
         <time datetime={startDate}>
           {startDate.replaceAll("-", ".")}
-        </time> - <time datetime={endDate}>{endDate.slice(-2)}</time>
+        </time> -{" "}
+        <time datetime={endDate}>{endDate.slice(-2)}</time>
       </p>
     </div>
 
