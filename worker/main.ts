@@ -10,6 +10,7 @@ import {
   isTournamentEnded,
   TOURNAMENTS,
 } from "@constants/tournaments";
+import { removeTrailingSlash } from "@utils/pathname";
 import type { Tournament, TournamentType } from "@app-types";
 
 const latest = getPathToTournament(getLatestTournament());
@@ -130,7 +131,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 
   // 末尾スラッシュ付きURLは、ルート以外を末尾スラッシュなしへ統一
   if (url.pathname !== "/" && url.pathname.endsWith("/")) {
-    return redirect(`${url.pathname.slice(0, -1)}${url.search}`);
+    return redirect(`${removeTrailingSlash(url.pathname)}${url.search}`);
   }
 
   let response = await env.ASSETS.fetch(request);
