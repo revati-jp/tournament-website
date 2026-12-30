@@ -1,5 +1,5 @@
 ---
-# 「詳しいルールはこちら」で開くダイアログ（`components/regulations/RegulationsDialog.astro`）に表示する、大会ルールの概要。
+# 「ルールの概要はこちら」で開くダイアログ（`components/regulations/RegulationsDialog.astro`）に表示する、大会ルールの概要。
 # ダイアログのタイトルが h2 なので、見出しは `###` から始める。
 ---
 

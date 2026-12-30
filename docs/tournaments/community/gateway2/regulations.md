@@ -15,9 +15,10 @@
 
 ## 大会ルールの概要のダイアログ
 
-「詳しいルールはこちら」で、大会ルールの概要を、[全画面のダイアログ](./design.md#全画面のダイアログ)に表示する（`components/regulations/RegulationsDialog.astro`）。
+「ルールの概要はこちら」で、大会ルールの概要を、[全画面のダイアログ](./design.md#全画面のダイアログ)に表示する（`components/regulations/RegulationsDialog.astro`）。
 
 - 文章は Markdown（`constants/regulations-summary.md`）に書く
+- 規約の全文は、その下の「大会規約（全文）はこちら」から、外部の Google ドキュメントを別タブで開く（URL は `constants/links.ts`）
 
 ## z-index
 
