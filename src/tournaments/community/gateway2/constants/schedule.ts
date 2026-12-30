@@ -6,20 +6,20 @@ import type { Timetable } from "../types";
 export const QUALIFIER_TIMETABLE = {
   title: "予選スケジュール",
   start: "14:00",
-  end: "17:00",
+  end: "18:00",
   days: [
     {
       label: "予選 DAY1",
       date: "2027-01-16",
       events: [
-        { start: "14:00", end: "17:00", label: "グループ別ラウンドロビン" },
+        { start: "14:00", end: "18:00", label: "グループ別ラウンドロビン" },
       ],
     },
     {
       label: "予選 DAY2",
       date: "2027-01-17",
       events: [
-        { start: "14:00", end: "17:00", label: "ダブルエリミネーション" },
+        { start: "14:00", end: "18:00", label: "ダブルエリミネーション" },
       ],
     },
   ],
@@ -51,7 +51,7 @@ export const FINALS_TIMETABLE = {
       events: [
         {
           start: "14:00",
-          end: "18:00",
+          end: "19:00",
           label: "エキシビションマッチ・決勝戦",
         },
       ],
