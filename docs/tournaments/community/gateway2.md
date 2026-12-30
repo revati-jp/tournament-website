@@ -14,7 +14,7 @@
 
 `/community/gateway2` 配下のページ。
 
-- `/` - **ホーム**: 1 ページ構成。上から Top / Concept / Rules / Schedule / Players / Contents / Cast / Sponsors の順にセクションを並べる（`components/sections/`）
+- `/` - **ホーム**: 1 ページ構成。上から Top / Concept / Regulations / Schedule / Players / Contents / Cast / Sponsors の順にセクションを並べる（`components/sections/`）
 - `/404` - **404 ページ**
 - `/500` - **エラーページ**
 
@@ -22,19 +22,19 @@
 
 詳細は、このファイルではなく [`gateway2/`](./gateway2/) の各ファイルに書く。デザインは Discord 上の資料を参照。
 
-| ファイル                                    | 内容                                                           |
-| ------------------------------------------- | -------------------------------------------------------------- |
-| [`design.md`](./gateway2/design.md)         | 共通部品・色・フォント・寸法・ブレイクポイント・アニメーション |
-| [`navigation.md`](./gateway2/navigation.md) | サイドバー・ドロワーメニュー・フッター                         |
-| [`hero.md`](./gateway2/hero.md)             | Top セクション（ファーストビュー）                             |
-| [`concept.md`](./gateway2/concept.md)       | Concept セクション                                             |
-| [`rules.md`](./gateway2/rules.md)           | Rules セクション、大会ルールの全文のダイアログ                 |
-| [`schedule.md`](./gateway2/schedule.md)     | Schedule セクション（タイムテーブル）                          |
-| [`players.md`](./gateway2/players.md)       | Players セクション                                             |
-| [`contents.md`](./gateway2/contents.md)     | Contents セクション                                            |
-| [`cast.md`](./gateway2/cast.md)             | Cast セクション                                                |
-| [`sponsors.md`](./gateway2/sponsors.md)     | Sponsors セクション                                            |
-| [`error.md`](./gateway2/error.md)           | 404 ページ・エラーページ                                       |
+| ファイル                                      | 内容                                                           |
+| --------------------------------------------- | -------------------------------------------------------------- |
+| [`design.md`](./gateway2/design.md)           | 共通部品・色・フォント・寸法・ブレイクポイント・アニメーション |
+| [`navigation.md`](./gateway2/navigation.md)   | サイドバー・ドロワーメニュー・フッター                         |
+| [`hero.md`](./gateway2/hero.md)               | Top セクション（ファーストビュー）                             |
+| [`concept.md`](./gateway2/concept.md)         | Concept セクション                                             |
+| [`regulations.md`](./gateway2/regulations.md) | Regulations セクション、大会ルールの概要のダイアログ           |
+| [`schedule.md`](./gateway2/schedule.md)       | Schedule セクション（タイムテーブル）                          |
+| [`players.md`](./gateway2/players.md)         | Players セクション                                             |
+| [`contents.md`](./gateway2/contents.md)       | Contents セクション                                            |
+| [`cast.md`](./gateway2/cast.md)               | Cast セクション                                                |
+| [`sponsors.md`](./gateway2/sponsors.md)       | Sponsors セクション                                            |
+| [`error.md`](./gateway2/error.md)             | 404 ページ・エラーページ                                       |
 
 ### 書く場所の決まり
 
