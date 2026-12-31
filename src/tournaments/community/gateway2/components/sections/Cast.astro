@@ -3,7 +3,7 @@ import CastCard from "../cast/CastCard.astro";
 import Panel from "../ui/Panel.astro";
 import SectionTitle from "../ui/SectionTitle.astro";
 import SubHeading from "../ui/SubHeading.astro";
-import { CASTERS, WATCH_PARTY_HOSTS } from "../../constants/cast";
+import { CASTERS } from "../../constants/cast";
 
 // `sizes` は、style で決まるカードの幅（画面の幅から、サイドバー・パネルの余白・カードのあいだを引いて、列数で割った長さ）に合わせる。
 // 1024px 未満の区切り（43.5rem と 31.5rem）は、下のコンテナクエリで列が増える幅に、パネルの左右の余白とスクロールバーの幅を足した画面の幅。
@@ -16,13 +16,14 @@ const GROUPS = [
     sizes:
       "(min-width: 1024px) min(15.5rem, 21.2vw - 2.875rem), (min-width: 43.5rem) calc(25vw - 1.3125rem), calc(50vw - 1.625rem)",
   },
-  {
-    title: "ウォッチパーティー",
-    kind: "hosts",
-    members: WATCH_PARTY_HOSTS,
-    sizes:
-      "(min-width: 1024px) min(21rem, 28.3vw - 3.5rem), (min-width: 31.5rem) calc(33.4vw - 1.4375rem), calc(50vw - 1.625rem)",
-  },
+  // TODO: ウォッチパーティーは発表前なので非公開。発表したら、コメントを外して `WATCH_PARTY_HOSTS` を import する。
+  // {
+  //   title: "ウォッチパーティー",
+  //   kind: "hosts",
+  //   members: WATCH_PARTY_HOSTS,
+  //   sizes:
+  //     "(min-width: 1024px) min(21rem, 28.3vw - 3.5rem), (min-width: 31.5rem) calc(33.4vw - 1.4375rem), calc(50vw - 1.625rem)",
+  // },
 ];
 ---
 

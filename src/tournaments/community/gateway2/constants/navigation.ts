@@ -38,7 +38,7 @@ interface SocialLink {
 export const NAV_ITEMS: NavItem[] = [
   { label: "Top", href: `${BASE_PATH}#top` },
   { label: "Concept", href: `${BASE_PATH}#concept` },
-  { label: "Rules", href: `${BASE_PATH}#rules` },
+  { label: "Regulations", href: `${BASE_PATH}#regulations` },
   { label: "Schedule", href: `${BASE_PATH}#schedule` },
   { label: "Players", href: `${BASE_PATH}#players` },
   { label: "Contents", href: `${BASE_PATH}#contents` },
@@ -50,12 +50,12 @@ export const NAV_ITEMS: NavItem[] = [
 /**
  * 応募フォームへのボタン。
  *
- * 応募フォームはチーム用と個人用の 2 つがあるので、両方のボタンがある Rules セクションを指す。
+ * 応募フォームはチーム用と個人用の 2 つがあるので、両方のボタンがある Regulations セクションを指す。
  * 応募の前に出場資格が目に入るよう、ボタンの位置ではなくセクションの先頭にする。
  */
 export const ENTRY_BUTTON = {
   label: "大会に応募する",
-  href: `${BASE_PATH}#rules`,
+  href: `${BASE_PATH}#regulations`,
 };
 
 export const SOCIAL_LINKS: SocialLink[] = [

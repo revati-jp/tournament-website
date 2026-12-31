@@ -34,7 +34,7 @@ export const CASTERS: readonly CastMember[] = [
     name: "おやつ",
     role: "実況 - 本戦 DAY3",
     description:
-      "OWCS公式キャスターとして、世界大会をはじめ数々の大会で実況を担当。ハースストーン日本代表、ポケモン世界大会出場の経歴を持ち、競技者の目線も活かした熱い実況が魅力。",
+      "OWCS公式キャスターとして、世界大会をはじめ数々の大会で実況を担当。ハースストーン日本代表の経歴を持ち、競技者の目線も活かした熱い実況が魅力。",
     image: oyatsuImage,
     twitterUrl: "https://x.com/oyaaa",
     twitchUrl: "https://www.twitch.tv/oyatsu",

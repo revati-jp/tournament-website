@@ -1,6 +1,6 @@
 ---
 import FullScreenDialog from "../ui/FullScreenDialog.astro";
-import { Content as FullRules } from "../../constants/full-rules.md";
+import { Content as RegulationsSummary } from "../../constants/regulations-summary.md";
 
 interface Props {
   /** 開くボタン（`PillButton` の `dialogId`）から指す id */
@@ -10,10 +10,10 @@ interface Props {
 const { id } = Astro.props;
 ---
 
-{/* 大会ルールの全文のダイアログ。文章は `constants/full-rules.md` に書く。 */}
-<FullScreenDialog id={id} title="Rules">
-  <div class="rules">
-    <FullRules />
+{/* 大会ルールの概要のダイアログ。文章は `constants/regulations-summary.md` に書く。 */}
+<FullScreenDialog id={id} title="Regulations" titleSize="medium">
+  <div class="regulations">
+    <RegulationsSummary />
   </div>
 </FullScreenDialog>
 
@@ -21,7 +21,7 @@ const { id } = Astro.props;
   @use "../../styles" as *;
 
   // 中身は Markdown から作られ、このコンポーネントのスコープに入らないため、`:global` で指定する
-  .rules {
+  .regulations {
     // 単語の途中や、最後の 1〜2 文字だけでの折り返しを避ける（対応ブラウザのみ）
     word-break: auto-phrase;
     text-wrap: pretty;

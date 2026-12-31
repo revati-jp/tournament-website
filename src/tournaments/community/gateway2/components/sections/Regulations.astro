@@ -1,5 +1,6 @@
 ---
-import RulesDialog from "../rules/RulesDialog.astro";
+import BoxArrowUpRightIcon from "@components/icons/BoxArrowUpRightIcon.astro";
+import RegulationsDialog from "../regulations/RegulationsDialog.astro";
 import FadeIn from "../ui/FadeIn.astro";
 import InfoTable from "../ui/InfoTable.astro";
 import Panel from "../ui/Panel.astro";
@@ -8,15 +9,16 @@ import SectionTitle from "../ui/SectionTitle.astro";
 import SubHeading from "../ui/SubHeading.astro";
 import {
   INDIVIDUAL_ENTRY_FORM_URL,
+  TERMS_DOCUMENT_URL,
   TEAM_ENTRY_FORM_URL,
 } from "../../constants/links";
-import { ELIGIBILITY, FORMAT } from "../../constants/rules";
+import { ELIGIBILITY, FORMAT } from "../../constants/regulations";
 
-const RULES_DIALOG_ID = "rules-dialog";
+const REGULATIONS_DIALOG_ID = "regulations-dialog";
 ---
 
-<section id="rules">
-  <SectionTitle en="Rules" ja="大会ルール" />
+<section id="regulations">
+  <SectionTitle en="Regulations" ja="大会ルール" />
 
   <div class="panel-wrapper">
     <p class="callout">
@@ -57,12 +59,20 @@ const RULES_DIALOG_ID = "rules-dialog";
       </FadeIn>
 
       <div class="more">
-        <PillButton dialogId={RULES_DIALOG_ID}>詳しいルールはこちら</PillButton>
+        <PillButton
+          dialogId={REGULATIONS_DIALOG_ID}
+        >ルールの概要はこちら</PillButton>
+        <PillButton href={TERMS_DOCUMENT_URL} external>
+          <span class="terms-label">
+            大会規約（全文）はこちら
+            <BoxArrowUpRightIcon size={14} />
+          </span>
+        </PillButton>
       </div>
     </Panel>
   </div>
 
-  <RulesDialog id={RULES_DIALOG_ID} />
+  <RegulationsDialog id={REGULATIONS_DIALOG_ID} />
 </section>
 
 <style lang="scss">
@@ -140,11 +150,28 @@ const RULES_DIALOG_ID = "rules-dialog";
     }
   }
 
+  // 幅が足りるときは横に並べ、足りないときは縦に積む。列の幅は、ボタン（`PillButton` の medium）の幅に合わせる。
   .more {
-    margin-top: fluid(28, 40);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: 0.75rem 1.25rem;
+    max-width: 37.25rem;
+    margin: fluid(28, 40) auto 0;
+
+    @include wide {
+      grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+      max-width: 41.25rem;
+    }
 
     @include mobile {
       margin-top: 1.5rem;
     }
+  }
+
+  .terms-label {
+    display: flex;
+    gap: 0.4em;
+    align-items: center;
+    white-space: nowrap;
   }
 </style>
